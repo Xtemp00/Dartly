@@ -6,6 +6,14 @@ Application web de défis quotidiens de fléchettes en français. L’horloge de
 
 ![Écran d’accueil de Dartly avec le défi et les statistiques](docs/desktop.png)
 
+## Calendrier des défis
+
+Ouvrir **Calendrier** depuis l’accueil, la série en cours ou le classement. Balayer les dates horizontalement ou utiliser les boutons pour changer de mois. Le bouton **Aujourd’hui** revient au défi du jour. Une fois la grille sélectionnée, les flèches du clavier changent la date et les touches Page précédente et Page suivante changent le mois.
+
+Le compteur indique les défis réussis dans le mois affiché. Choisir une date pour jouer, reprendre une partie, consulter un résultat ou voir le classement. Les défis à venir sont consultables et s’ouvrent à minuit, heure de Paris.
+
+<img src="docs/calendrier.png" width="325" alt="Calendrier de décembre et défi du jour sur téléphone">
+
 ## Saisir une volée
 
 Dans **Jouer**, sélectionne un mode. Touche chaque zone atteinte ou maintiens le doigt et glisse pour viser avec la loupe. Relâche pour inscrire la fléchette. Touche sa case sous la cible pour la corriger avant validation. Le clavier accepte aussi les totaux de volée pour les parties classiques. Seuls les impacts saisis sur la cible alimentent la carte de précision.

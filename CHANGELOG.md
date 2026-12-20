@@ -1,5 +1,12 @@
 # Historique des versions
 
+## [0.8.0] — Calendrier mensuel
+
+- Vue par mois, semaines du lundi au dimanche, navigation tactile et au clavier, retour direct à aujourd’hui.
+- Compteur de réussites, repères pour les défis à rattraper, résultats et aperçu des défis à venir.
+- Lancement et reprise de partie depuis le jour choisi. Consultation des classements antérieurs aux 30 derniers jours.
+- Tests des années bissextiles, des changements de mois et du passage à la nouvelle année.
+
 ## [0.7.0] — Mobile et comptes
 
 - Installation sur l’écran d’accueil, cache de l’application et synchronisation des résultats au retour du réseau.
@@ -56,3 +63,5 @@ Le mode démo affiche le code de validation sur l’écran. Utiliser des identif
 [0.5.0]: https://github.com/Xtemp00/Dartly/tree/v0.5.0
 [0.6.0]: https://github.com/Xtemp00/Dartly/tree/v0.6.0
 [0.7.0]: https://github.com/Xtemp00/Dartly/releases/tag/v0.7.0
+
+[0.8.0]: https://github.com/Xtemp00/Dartly/releases/tag/v0.8.0

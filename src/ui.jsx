@@ -23,7 +23,10 @@ import {
   UserPlus,
   RefreshCw,
 } from "lucide-react";
-import { daily, modes, DAY, play, metric, today } from "./game.js";
+import { daily, modes, play, metric, today } from "./game.js";
+
+import { date, remaining } from "./calendar.js";
+export { date } from "./calendar.js";
 
 export async function api(route, body) {
   const res = await fetch(
@@ -42,16 +45,7 @@ export async function api(route, body) {
   if (!res.ok) throw Error(data.error);
   return data;
 }
-export function date(day, short = false) {
-  const v = new Date(day * DAY).toLocaleDateString("fr-FR", {
-    timeZone: "UTC",
-    weekday: short ? undefined : "long",
-    day: "numeric",
-    month: short ? "short" : "long",
-  });
-  return v[0].toUpperCase() + v.slice(1);
-}
-export function Modal({ close, children }) {
+export function Modal({ close, children, titleId }) {
   const ref = useRef();
   useEffect(() => {
     const el = ref.current;
@@ -61,6 +55,7 @@ export function Modal({ close, children }) {
   return (
     <dialog
       ref={ref}
+      aria-labelledby={titleId}
       onCancel={close}
       onClick={(e) => e.target === ref.current && close()}
     >
@@ -82,23 +77,6 @@ export const Start = ({ children, onClick, disabled }) => (
     {children}
   </button>
 );
-function remaining(day) {
-  let low = Date.now(),
-    high = low + DAY * 4;
-  while (high - low > 1000) {
-    const mid = (high + low) / 2;
-    if (today(new Date(mid)) >= day + 3) high = mid;
-    else low = mid;
-  }
-  const min = Math.max(0, Math.ceil((high - Date.now()) / 60000)),
-    h = Math.floor(min / 60);
-  return (
-    "Encore " +
-    (h >= 24
-      ? Math.floor(h / 24) + " j " + (h % 24) + " h"
-      : (h ? h + " h " : "") + (min % 60) + " min")
-  );
-}
 export function Home({ state, go, setup, modal, rank, info }) {
   const { day, epoch, games } = state;
   const mode = daily(day, epoch),
@@ -218,43 +196,6 @@ export function Home({ state, go, setup, modal, rank, info }) {
       <button className="link wide" onClick={() => modal({ type: "mobile" })}>
         Installer Dartly et gérer mes rappels
       </button>
-    </>
-  );
-}
-export function Calendar({ state, rank, setup }) {
-  const { games, day, epoch } = state;
-  return (
-    <>
-      <h2>Calendrier des défis</h2>
-      <p>
-        Tu as trois jours par défi, jusqu’à minuit, heure de Paris. Les
-        résultats restent consultables ensuite.
-      </p>
-      {Array.from({ length: Math.min(day - epoch + 3, 30) }, (_, i) => {
-        const d = day - i,
-          mode = daily(d, epoch),
-          ok = games.some((g) => g.day === d);
-        return (
-          <button
-            key={i}
-            className="listItem"
-            onClick={() => (i >= 3 || ok ? rank(d) : setup(mode, d))}
-          >
-            <Badge id={modes[mode].badge} />
-            <div>
-              <small>{date(d)}</small>
-              <strong>{modes[mode].title}</strong>
-            </div>
-            {ok ? (
-              <Check color="var(--green)" />
-            ) : i >= 3 ? (
-              <Trophy />
-            ) : (
-              <ChevronRight />
-            )}
-          </button>
-        );
-      })}
     </>
   );
 }
@@ -467,13 +408,22 @@ export function Rankings({ state, initial, setup, modal, go }) {
           <Trophy />
           Classement
         </h2>
-        <button
-          aria-label="Actualiser"
-          className="circle"
-          onClick={() => reload((v) => v + 1)}
-        >
-          <RefreshCw size={17} />
-        </button>
+        <div className="row">
+          <button
+            className="circle"
+            aria-label="Calendrier des défis"
+            onClick={() => modal({ type: "calendar", day })}
+          >
+            <CalendarDays size={18} />
+          </button>
+          <button
+            aria-label="Actualiser"
+            className="circle"
+            onClick={() => reload((v) => v + 1)}
+          >
+            <RefreshCw size={17} />
+          </button>
+        </div>
       </div>
       {state.cloud && state.user && (
         <details className="panel padded">
@@ -489,6 +439,11 @@ export function Rankings({ state, initial, setup, modal, go }) {
             value={day}
             onChange={(e) => setDay(Number(e.target.value))}
           >
+            {state.day - day >= 30 && (
+              <option value={day}>
+                {date(day, true)} {new Date(day * 86400000).getUTCFullYear()}
+              </option>
+            )}
             {Array.from(
               { length: Math.min(30, state.day - state.epoch + 3) },
               (_, i) => (

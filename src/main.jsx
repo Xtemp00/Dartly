@@ -22,13 +22,13 @@ import {
   api,
   Modal,
   Home,
-  Calendar,
   Stats,
   Rankings,
   Friends,
   Log,
   Badge,
 } from "./ui.jsx";
+import { Calendar } from "./Calendar.jsx";
 import { Library, Setup, Result } from "./match.jsx";
 
 import { Scorer as Match } from "./Scorer.jsx";
@@ -527,7 +527,11 @@ function App() {
         )}
       </main>
       {popup && (
-        <Modal close={close} key={show}>
+        <Modal
+          close={close}
+          key={show}
+          titleId={show === "calendar" ? "calendar-title" : undefined}
+        >
           {show === "import" ? (
             <ImportGuest
               state={state}
@@ -619,7 +623,7 @@ function App() {
           ) : show === "setup" ? (
             <Setup {...popup} user={user} start={start} />
           ) : show === "calendar" ? (
-            <Calendar {...props} />
+            <Calendar {...props} initial={popup.day} draft={draft} />
           ) : show === "history" ? (
             <>
               <h2>{modes[popup.game.mode].title}</h2>

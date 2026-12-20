@@ -127,6 +127,89 @@ try {
   await page.locator(".cricket").waitFor();
   await page.waitForTimeout(400);
   await snap("cricket");
+  // On New Year's Day both catch-up dates are in December.
+  const calendar = await browser.newPage({
+    viewport: { width: 375, height: 667 },
+    hasTouch: true,
+    serviceWorkers: "block",
+  });
+  calendar.on("pageerror", (e) => errors.push(e.message));
+  calendar.setDefaultTimeout(12000);
+  const day = Date.UTC(2027, 0, 1) / 86400000;
+  await calendar.clock.setFixedTime(new Date("2027-01-01T10:00:00Z"));
+  await calendar.route("**/api/state", (route) =>
+    route.fulfill({
+      json: {
+        user: null,
+        games: [],
+        links: [],
+        cloud: true,
+        day,
+        epoch: day - 40,
+      },
+    }),
+  );
+  await calendar.route("**/api/ranking/**", (route) =>
+    route.fulfill({ json: { rows: [], count: 0 } }),
+  );
+  await calendar.addInitScript(
+    (day) =>
+      localStorage.setItem(
+        "guest",
+        JSON.stringify([
+          {
+            day: day - 1,
+            created: (day - 1) * 86400000,
+            id: "example-1",
+            names: ["Moi"],
+            mode: "count",
+            turns: Array(8).fill({ value: 60 }),
+          },
+        ]),
+      ),
+    day,
+  );
+  await calendar.goto(host);
+  const dialog = calendar.getByRole("dialog");
+  const click = (name) =>
+    calendar.getByRole("button", { name, exact: true }).tap();
+  await click("Calendrier");
+  await dialog.getByText("janvier 2027").waitFor();
+  await dialog.getByText("0 défi réussi").waitFor();
+  await click("Mois précédent");
+  await dialog.getByText("décembre 2026").waitFor();
+  await dialog.getByText("1 défi réussi").waitFor();
+  await dialog.getByText("Défi réussi · 480 pts").waitFor();
+  await dialog.getByRole("button", { name: /30 décembre/ }).tap();
+  await click("Rattraper le défi");
+  await dialog.getByText("Commencer").waitFor();
+  await click("Fermer");
+  await click("Calendrier");
+  await click("Mois suivant");
+  await dialog.getByText("février 2027").waitFor();
+  assert.equal(await dialog.locator(".calChoice button").count(), 0);
+  await click("Aujourd’hui");
+  await dialog.locator("[aria-current=date]").focus();
+  await calendar.keyboard.press("ArrowLeft");
+  await dialog.getByText("Défi réussi · 480 pts").waitFor();
+  await click("Mois précédent");
+  await click("Voir le classement");
+  const picker = calendar.getByLabel("Choisir le défi");
+  assert.equal(await picker.inputValue(), String(day - 32));
+  await click("Calendrier des défis");
+  await dialog.getByText("novembre 2026").waitFor();
+  assert.equal(
+    await dialog.locator(".calDay[aria-pressed=true]").textContent(),
+    "30",
+  );
+  assert.equal(
+    await dialog.evaluate((el) => el.scrollWidth > el.clientWidth),
+    false,
+  );
+  await calendar.close();
+  console.log(
+    "Calendar navigation, carry-over, scores and archived ranking OK",
+  );
   assert.deepEqual(errors, []);
   console.log(
     "Touch input, shot correction, offline finish and sync, heat map, achievements, QR duels, leagues and Cricket OK",
