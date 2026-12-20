@@ -1,12 +1,22 @@
 # Dartly
 
-Application web de défis quotidiens de fléchettes en français. Le premier jour de chaque installation commence avec un 501 Classique. L'horloge de référence est celle de Paris.
+Application web de défis quotidiens de fléchettes en français. L’horloge de référence est celle de Paris.
 
 [Versions](CHANGELOG.md) · [Guide de publication](docs/versions.md) · [Aperçu mobile](docs/mobile.png)
 
 ![Écran d’accueil de Dartly avec le défi et les statistiques](docs/desktop.png)
 
-## Lancement
+## Déploiement Netlify
+
+Le site de production utilise Vite, Netlify Functions et PostgreSQL. La configuration se trouve dans `netlify.toml`. Netlify sert uniquement le contenu compilé de `dist`. Les routes `/api/*` vont à `netlify/functions/dartly.mjs`, qui vérifie les sessions et les parties côté serveur. Les migrations ordonnées de `netlify/database/migrations` sont appliquées par Netlify au déploiement.
+
+- Un invité peut jouer sans créer de compte. Les parties invité restent propres au navigateur et au domaine.
+- Sans SMTP, la création de compte utilise un pseudo public et un mot de passe. Aucun e-mail n’est recueilli. La récupération de mot de passe n’est pas disponible.
+- Pour demander une adresse vérifiée aux nouvelles inscriptions, configurer les deux variables secrètes `SMTP_URL` et `MAIL_FROM` pour les fonctions Netlify puis redéployer. Les anciens comptes pourront toujours utiliser leur pseudo.
+- La démo locale et le site Netlify utilisent des bases séparées. Ne jamais téléverser le dossier `data`, les fichiers SQLite ou les fichiers de secrets.
+- La version initiale est déployée manuellement pour maîtriser les crédits. Les tests GitHub Actions et les tags Git ne publient pas une nouvelle version sur Netlify.
+
+## Lancement local
 
 Utiliser Node.js 24 et npm. Exécuter les commandes depuis la racine du dépôt.
 
@@ -18,7 +28,7 @@ npm run preview
 
 Ouvrir http://localhost:3000. Le serveur écoute sur toutes les interfaces. Réserver la démonstration à un réseau privé. Elle affiche le code de confirmation dans l'interface et utilise une base SQLite distincte dans data/demo.sqlite. Utiliser uniquement des identifiants fictifs. Lancer à nouveau la compilation après avoir modifié les sources du client.
 
-## Hébergement avec vérification par e-mail
+## Hébergement autonome avec SQLite et vérification par e-mail
 
 Prévoir un serveur Node.js, HTTPS et un volume persistant. Une seule instance suffit pour cette version. Définir les variables d'environnement ci-dessous dans le gestionnaire de secrets de l'hébergeur et démarrer avec `npm start` après compilation.
 
@@ -30,7 +40,7 @@ Prévoir un serveur Node.js, HTTPS et un volume persistant. Une seule instance s
 | MAIL_FROM | Adresse d'envoi autorisée chez le fournisseur SMTP |
 | PORT | Port HTTP interne, par défaut 3000 |
 
-Sans configuration SMTP, les inscriptions sont bloquées hors démonstration. Les mots de passe sont dérivés avec scrypt et un sel individuel. Le code expire au bout de dix minutes ou de cinq essais. Les sessions durent trente jours. Les demandes de confirmation en attente sont conservées en mémoire. Un redémarrage impose de recommencer l'inscription en cours.
+Sur le serveur autonome, les inscriptions sont bloquées hors démonstration sans configuration SMTP. Les mots de passe sont dérivés avec scrypt et un sel individuel. Le code expire au bout de dix minutes ou de cinq essais. Les sessions durent trente jours. Les demandes de confirmation en attente sont conservées en mémoire. Un redémarrage impose de recommencer l'inscription en cours.
 
 Avant une ouverture au public, prévoir les sauvegardes SQLite, une politique de confidentialité et de conservation, la suppression de compte, la récupération de mot de passe, des limites de trafic adaptées au proxy et un dispositif de modération. Vérifier la disponibilité commerciale du nom. Ne pas exposer le répertoire data.
 
@@ -49,7 +59,7 @@ Avant une ouverture au public, prévoir les sauvegardes SQLite, une politique de
 npm run check
 ```
 
-Cette commande lance les tests de règles, la compilation, le test SMTP et le parcours navigateur. Le test SMTP utilise un serveur de réception local et une base temporaire. Le test navigateur demande une compilation préalable et Chromium sous /usr/bin/chromium ou un chemin fourni via CHROMIUM. Il utilise un serveur séparé et trois comptes fictifs. Les ports 3717 et 3718 doivent être disponibles.
+Cette commande lance les tests de règles et de l’API cloud sur PostgreSQL embarqué, la compilation, le test SMTP et le parcours navigateur. Le test SMTP utilise un serveur de réception local et une base temporaire. Le test navigateur demande une compilation préalable et Chromium sous /usr/bin/chromium ou un chemin fourni via CHROMIUM. Il utilise un serveur séparé et trois comptes fictifs. Les ports 3717 et 3718 doivent être disponibles.
 
 ## Structure
 
