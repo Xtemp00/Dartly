@@ -2,6 +2,10 @@
 
 Application web de défis quotidiens de fléchettes en français. Le premier jour de chaque installation commence avec un 501 Classique. L'horloge de référence est celle de Paris.
 
+[Versions](CHANGELOG.md) · [Guide de publication](docs/versions.md) · [Aperçu mobile](docs/mobile.png)
+
+![Écran d’accueil de Dartly avec le défi et les statistiques](docs/desktop.png)
+
 ## Lancement
 
 Utiliser Node.js 24 et npm. Exécuter les commandes depuis la racine du dépôt.
@@ -42,17 +46,16 @@ Avant une ouverture au public, prévoir les sauvegardes SQLite, une politique de
 ## Vérification
 
 ```sh
-npm test
-npm run mailtest
-npm run smoke
+npm run check
 ```
 
-Le test SMTP utilise un serveur de réception local et une base temporaire. Le test navigateur demande une compilation préalable et Chromium sous /usr/bin/chromium ou un chemin fourni via CHROMIUM. Il utilise un serveur séparé et trois comptes fictifs. Les ports 3717 et 3718 doivent être disponibles.
+Cette commande lance les tests de règles, la compilation, le test SMTP et le parcours navigateur. Le test SMTP utilise un serveur de réception local et une base temporaire. Le test navigateur demande une compilation préalable et Chromium sous /usr/bin/chromium ou un chemin fourni via CHROMIUM. Il utilise un serveur séparé et trois comptes fictifs. Les ports 3717 et 3718 doivent être disponibles.
 
 ## Structure
 
 - server.js gère les sessions, l'inscription, la persistance et les classements.
 - src/game.js porte les règles communes au client et à l'API.
 - src/main.jsx, src/ui.jsx et src/match.jsx contiennent l'interface React.
+- artwork conserve les illustrations sources en PNG.
 - public contient le logo SVG, les illustrations WebP créées pour le projet, les icônes et le manifeste.
 - Les polices Inter et Barlow Condensed sont servies localement via Fontsource. Les icônes d'interface proviennent de Lucide.
