@@ -1,3 +1,4 @@
+import {playPractice, practices} from "./practice.js"
 import { visit } from "./darts.js";
 export const modes = {
   501: {
@@ -34,7 +35,7 @@ export const modes = {
     badge: 3,
     desc: "Passe de 701 à 0 en terminant sur un double.",
   },
-};
+...practices};
 export const DAY = 86400000;
 export function today(date = new Date()) {
   return (
@@ -48,6 +49,7 @@ export function daily(day, epoch) {
 }
 export function rules(mode) {
   const m = modes[mode];
+  if(m.precise)return [m.desc,m.help,"Indique chaque impact sur la cible puis valide la volée."]
   return [
     m.desc,
     "Lance jusqu’à 3 fléchettes à ton tour, puis saisis le total de la volée.",
@@ -96,6 +98,7 @@ export function play({ mode, names, turns }) {
     turns.length > 1000
   )
     throw Error("Partie invalide");
+  if(m.precise)return playPractice(mode,names,turns)
   const players = names.map((name) => ({
     name,
     score: m.start,
@@ -160,6 +163,7 @@ export function play({ mode, names, turns }) {
   };
 }
 export function metric(mode, n) {
+  if(modes[mode].precise&&mode!=="around")return n+" pts"
   return n + (modes[mode].rounds ? " pts" : " fléchette" + (n > 1 ? "s" : ""));
 }
 export function streak(games, day) {

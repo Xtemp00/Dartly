@@ -1,3 +1,4 @@
+import {Cup,advance} from "./Cup.jsx"
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -272,7 +273,8 @@ function App() {
   }, [state?.day]);
   function go(v) {
     modal(null);
-    setView(v);
+    if(v==="cup")modal({type:"cup"})
+    setView(v==="cup"?"play":v);
     changeGame(null);
     warn("");
     setRank(undefined);
@@ -298,7 +300,10 @@ function App() {
   function update(g) {
     localStorage.setItem(draftKey, JSON.stringify(g));
     changeGame(g);
-    if (play(g).done) save(g);
+    if (play(g).done){
+ if(g.cup){advance(state.user,g,play(g));localStorage.removeItem(draftKey)}
+ else save(g)
+}
   }
   async function save(g) {
     warn("");
@@ -469,7 +474,7 @@ function App() {
               }}
               close={close}
             />
-          ) : show==="invite"?<Invite code={popup.code}/>:show==="compare"?<Compare user={user} other={popup.other} info={info}/>:show==="closet"?<Closet info={info} look={look} apply={apply}/>:show === "auth" ? (
+          ) : show==="cup"?<Cup user={user} start={start}/>:show==="invite"?<Invite code={popup.code}/>:show==="compare"?<Compare user={user} other={popup.other} info={info}/>:show==="closet"?<Closet info={info} look={look} apply={apply}/>:show === "auth" ? (
             <Auth state={state} finish={finish} />
           ) : show === "profile" ? (
             <>

@@ -1,0 +1,90 @@
+import {decode,visit,checkout} from './darts.js'
+export const practices={
+ around:{title:'Around the Clock',badge:3,desc:'Touche les numéros de 1 à 20 dans l’ordre.',help:'Un simple, double ou triple du numéro demandé fait avancer d’une case. Le premier à 20 gagne.'},
+ cricket:{title:'Cricket',badge:1,desc:'Ferme le 15 au 20 et le centre.',help:'Trois marques ferment un secteur. Doubles et triples valent 2 et 3 marques. Les marques en plus rapportent des points si un adversaire n’a pas fermé. Ferme tout en ayant au moins autant de points que chacun pour gagner.'},
+ shanghai:{title:'Shanghai',badge:0,rounds:7,desc:'Du 1 au 7, un secteur par volée.',help:'Seul le secteur de la volée rapporte des points. Un simple, un double et un triple du même numéro en une volée donnent la victoire immédiate.'},
+ killer:{title:'Killer',badge:1,min:2,start:3,desc:'Protège tes trois vies en duel ou en trio.',help:'Les numéros attribués sont 20, 6 et 11. Touche ton double pour devenir killer. Chaque touche sur le numéro adverse retire autant de vies que le multiplicateur. Attention, ton propre numéro te coûte aussi des vies une fois killer. Le dernier en vie gagne.'},
+ bob:{title:"Bob’s 27",badge:0,rounds:20,start:27,desc:'Pars de 27 et vise les doubles du 1 au 20.',help:'Tu ajoutes la valeur du double à chaque touche. Si tu rates les trois, sa valeur est soustraite une fois. Sous zéro, tu es éliminé.'},
+ doubles:{title:'Tour des doubles',badge:3,rounds:20,desc:'Trois essais par double, du 1 au 20.',help:'Chaque double imposé réussi te rapporte un point. Le meilleur total après 20 tours gagne.'},
+ finish:{title:'Finitions',badge:1,rounds:10,desc:'Réussis dix sorties sur un double.',help:'Tu as une volée par sortie, de 40 à 121. Un point par sortie, termine sur un double ou le centre à 50.'},
+ weekend:{title:'Défi du week-end',badge:2,rounds:5,desc:'Cinq volées pour faire le plein de bulles.',help:'Le centre extérieur rapporte 25, le cœur 50. Les autres impacts valent zéro. Compare ton score en partageant la carte de résultat.'}
+}
+for(const v of Object.values(practices)){v.precise=true;v.start??=0}
+const targets=[40,32,50,60,61,72,81,90,100,121]
+export const sectors=[20,19,18,17,16,15,25]
+function evaluate(mode,players,i,shots){
+ if(!Array.isArray(shots)||shots.length>3)throw Error('Impacts requis')
+ const p=players[i],r=p.rounds+1,hits=shots.map(decode)
+ const start=p.score
+ let finish=false,bust=false,hint,aim,value=hits.reduce((s,h)=>s+h.value,0)
+ const count=hits.filter(h=>h.n===r&&h.k===2).length
+ if(mode==='finish'){
+  const v=visit(targets[r-1],shots,{double:true})
+  const path=checkout(v.remaining,3-hits.length,true)
+  hint=v.finish?'Sortie réussie !':v.bust?'Sortie ratée':'Reste '+v.remaining+' · '+(path.join(' → ')||'Double obligatoire')
+  finish=v.finish;bust=v.bust
+  if(finish)p.score++
+ }else if(mode==='bob'||mode==='doubles'){
+  aim={n:r,double:true};hint='Vise le double '+r
+  p.score+=mode==='bob'?2*r*(count===0&&hits.length===3?-1:count):count
+ }else if(mode==='weekend'){
+  hint='Vise le centre · 25 ou 50'
+  p.score+=hits.filter(h=>h.n===25).reduce((s,h)=>s+h.value,0)
+ }else if(mode==='shanghai'){
+  const valid=hits.filter(h=>h.n===r)
+  p.score+=valid.reduce((s,h)=>s+h.value,0)
+  aim={n:r};finish=new Set(valid.map(h=>h.k)).size===3
+  hint=finish?'Shanghai !':'Secteur '+r+' · Simple, double, triple'
+ }else for(const h of hits){
+  if(finish)throw Error('Tour terminé')
+  if(mode==='around'){
+   if(h.n===p.score+1)p.score++
+   finish=p.score===20
+  }else if(mode==='killer'){
+   if(!p.killer){if(h.n===p.number&&h.k===2)p.killer=true}
+   else{
+    const victim=players.find(o=>o.number===h.n)
+    if(victim)victim.score=Math.max(0,victim.score-h.k)
+   }
+   finish=players.filter(o=>o.score>0).length===1||!p.score
+  }else if(mode==='cricket'&&sectors.includes(h.n)){
+   const sum=p.marks[h.n]+h.k
+   if(sum>3&&players.some(o=>o!==p&&o.marks[h.n]<3))p.score+=(sum-3)*h.n
+   p.marks[h.n]=Math.min(3,sum)
+   finish=sectors.every(n=>p.marks[n]===3)&&players.every(o=>p.score>=o.score)
+  }
+ }
+ if(mode==='around'){hint=finish?'Terminé !':'Vise le '+(p.score+1);aim={n:p.score+1}}
+ if(mode==='cricket')hint='Ferme les sept secteurs · 3 marques chacun'
+ if(mode==='killer'){hint=p.killer?'Killer · vise un adversaire':'Active ton double '+p.number;if(!p.killer)aim={n:p.number,double:true}}
+ return {value,ready:finish||bust||hits.length===3,finish,bust,remaining:p.score,points:p.score-start,hint,aim}
+}
+export function preview(mode,state,shots){
+ const players=structuredClone(state.players)
+ return {...evaluate(mode,players,state.active,shots),players}
+}
+export function playPractice(mode,names,turns){
+ const m=practices[mode]
+ if(names.length<(m.min||1))throw Error('Nombre de joueurs invalide')
+ const players=names.map((name,i)=>({name,score:m.start,points:0,rounds:0,best:0,darts:0,marks:Object.fromEntries(sectors.map(n=>[n,0])),number:[20,6,11][i]}))
+ let active=0,done=false,winners=[]
+ const history=turns.map(t=>{
+   if(done)throw Error('Partie terminée')
+   const player=active,p=players[player],v=evaluate(mode,players,active,t.shots)
+   if(!v.ready||t.value!==v.value)throw Error('Volée invalide')
+   p.rounds++;p.darts+=t.shots.length;p.points=p.score;p.best=Math.max(p.best,v.points)
+   if(v.finish&&['around','cricket','shanghai'].includes(mode)){winners=[p];done=true}
+   else if(mode==='killer'&&players.filter(o=>o.score>0).length===1){winners=players.filter(o=>o.score>0);done=true}
+   else{
+    const eligible=o=>!(mode==='killer'&&o.score===0)&&!(mode==='bob'&&o.score<0)&&(!m.rounds||o.rounds<m.rounds)
+    if(!players.some(eligible)){
+     done=true
+     const best=Math.max(...players.map(o=>o.score))
+     winners=players.filter(o=>o.score===best)
+    }else do{active=(active+1)%players.length}while(!eligible(players[active]))
+   }
+   return {player,round:p.rounds,points:v.points,remaining:p.score,shots:t.shots,bust:v.bust}
+ })
+ const result=done?(mode==='around'||mode==='cricket'&&names.length===1?(winners.includes(players[0])?players[0].darts:null):players[0].score):null
+ return {players,active,done,winners,history,result}
+}

@@ -61,3 +61,20 @@ test("Suggested checkouts use a legal double", () => {
     );
   }
 });
+function hit(n,k=1){return polar(k===2?190:k===3?119:160,wheel.indexOf(n)*18)}
+function turn(...shots){return {shots,value:shots.reduce((a,s)=>a+identify(...s).value,0)}}
+function run(mode,turns,names=['Moi']){return play({names,mode,turns})}
+test('Practice modes require real hits and enforce win conditions',()=>{
+ assert.throws(()=>run('doubles',[{value:3}]))
+ const all=Array.from({length:20},(_,i)=>turn(hit(i+1,2),miss,miss))
+ assert.equal(run('doubles',all).result,20)
+ assert.equal(run('bob',all).result,447)
+ assert(run('bob',Array(5).fill(turn(miss,miss,miss))).done)
+ assert(run('shanghai',[turn(hit(1),hit(1,2),hit(1,3))]).done)
+ assert.equal(run('killer',[turn(hit(20,2),hit(6,3))],['A','B']).winners[0].name,'A')
+ assert.equal(run('cricket',[turn(hit(20,3),hit(19,3),hit(18,3)),turn(hit(17,3),hit(16,3),hit(15,3)),turn([0,0],[0,16])]).result,8)
+ const clock=Array.from({length:7},(_,i)=>turn(...[1,2,3].map(n=>n+i*3).filter(n=>n<=20).map(n=>hit(n))))
+ assert.equal(run('around',clock).result,20)
+ assert.equal(run('finish',[turn(hit(20,2)),...Array(9).fill(turn(miss,miss,miss))]).result,1)
+ assert.equal(run('weekend',Array(5).fill(turn([0,0],[0,16],miss))).result,375)
+})

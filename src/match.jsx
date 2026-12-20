@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { play, modes, possible, finishes, metric } from "./game.js";
 import { Start, Log, Badge, Modal } from "./ui.jsx";
-export function Library({ setup }) {
+export function Library({ setup, modal }) {
   return (
     <>
       <h2 className="first">
@@ -21,6 +21,7 @@ export function Library({ setup }) {
       <p>
         Choisis un mode pour jouer seul ou à plusieurs sur le même appareil.
       </p>
+      <button className="panel quick" onClick={()=>modal({type:'cup'})}><Gamepad2/>Tournoi local · 4 ou 8 joueurs<ArrowRight/></button>
       <div className="grid2 library">
         {Object.entries(modes).map(([v, m]) => (
           <button
@@ -48,7 +49,7 @@ export function Setup({ mode, day, user, start }) {
       "Joueur 2",
       "Joueur 3",
     ]),
-    [count, setCount] = useState(1);
+    [count, setCount] = useState(modes[mode].min||1);
   const m = modes[mode],
     chosen = names.slice(0, count).map((n) => n.trim());
   return (
@@ -61,7 +62,7 @@ export function Setup({ mode, day, user, start }) {
         {["Solo", "Duo", "Trio"].map((t, i) => (
           <button
             key={i}
-            className={count === i + 1 ? "on" : ""}
+            disabled={i+1<(m.min||1)} className={count === i + 1 ? "on" : ""}
             onClick={() => setCount(i + 1)}
           >
             {t}
@@ -264,12 +265,13 @@ export function Result({ game, games, look, save, rank, go, setup, error, undo }
   const { winners, result, players } = play(game);
   const m = modes[game.mode],
     valid = game.day !== null && result !== null;
+  if(game.cup)return <div className="panel result narrow"><Badge id={2}/><h3>{winners[0].name} gagne !</h3><button className="primary wide" onClick={()=>go("cup")}>Voir le tableau</button></div>
   const past = games
     .filter((g) => g.id !== game.id && g.mode === game.mode)
     .map((g) => play(g).result)
     .filter((n) => n !== null);
   const best =
-    result !== null && past.every((v) => (m.rounds ? v < result : v > result));
+    result !== null && past.every((v) => (m.rounds || m.precise&&game.mode!=="around" ? v < result : v > result));
   return (
     <div className={"panel result narrow party"+(look?.party||0)}>
       <div className="impact" aria-hidden="true">
@@ -307,7 +309,7 @@ export function Result({ game, games, look, save, rank, go, setup, error, undo }
         <h3>{metric(game.mode, result ?? winners[0].darts)}</h3>
         {players.map((p, i) => (
           <p key={i}>
-            {p.name} · {p.points} pts · Meilleure volée {p.best}
+            {p.name} · {m.precise?p.score+" pts · "+p.darts+" fléchettes":p.points+" pts · Meilleure volée "+p.best}
           </p>
         ))}
         {game.day !== null && !valid && (

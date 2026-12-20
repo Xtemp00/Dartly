@@ -1,3 +1,4 @@
+import {preview,sectors} from "./practice.js"
 import React, { useEffect, useState } from "react";
 import {
   Target,
@@ -68,8 +69,9 @@ export function Scorer({ game, update, pause, modal, style = {}, extra }) {
     }
   }, [flash]);
   const shots = game.pending || [];
-  const v = m.precise ? extra.preview : visit(p.score, shots, m),
+  const v = m.precise ? preview(game.mode,state,shots) : visit(p.score, shots, m),
     last = history.at(-1);
+  if(m.precise)extra={preview:v,hint:editing>=0?"Remplace la fléchette":v.hint,aim:v.aim,detail:game.mode==="cricket"?<div className="cricket">{sectors.map(n=><div key={n}><b>{n===25?"B":n}</b>{v.players.map((pl,i)=><span className={i===active?"good":""} key={i}>{["·","/","×","⊗"][pl.marks[n]]}</span>)}</div>)}</div>:game.mode==="killer"?<div className="killer">{v.players.map(o=><small key={o.name}>{o.name} · {o.number} {o.killer?"⚡":""} · {o.score} ♥</small>)}</div>:null}
   const route =
     !m.rounds && !v.ready && !m.precise
       ? checkout(v.remaining, 3 - shots.length, m.double)
@@ -103,9 +105,9 @@ export function Scorer({ game, update, pause, modal, style = {}, extra }) {
       editing === -1
         ? [...shots, xy]
         : shots.map((s, i) => (i === editing ? xy : s));
-    if (editing >= 0 && !m.precise) {
+    if (editing >= 0) {
       for (let i = 1; i < list.length; i++)
-        if (visit(p.score, list.slice(0, i), m).ready) {
+        if ((m.precise?preview(game.mode,state,list.slice(0,i)):visit(p.score,list.slice(0,i),m)).ready) {
           list.length = i;
           break;
         }

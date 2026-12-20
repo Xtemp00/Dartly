@@ -37,3 +37,8 @@
 .qr p{text-align:center}
 .standings .picker{gap:4px}
 .standings .picker button{padding:10px;font-size:12px}
+.cricket,.killer{display:flex;justify-content:space-between;font-size:12px;padding:8px 14px;background:#1f1e2d;border-radius:12px;margin:6px 0}
+.cricket span{font-size:19px;text-align:center;display:block}
+.bracket{padding:10px 12px;border-left:3px solid #8e6bf0;background:#ffffff07;margin-top:8px}
+.bracket .listItem{padding:8px 0}
+.result>.badge{margin:0 auto 15px}

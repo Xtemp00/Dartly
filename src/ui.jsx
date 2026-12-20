@@ -154,6 +154,7 @@ export function Home({ state, go, setup, modal, rank }) {
           </div>
         </div>
       </section>
+      {[0,6].includes(new Date(day*86400000).getUTCDay())&&<button className="panel quick" onClick={()=>setup('weekend',null)}><Trophy/>Défi du week-end · Bull<ChevronRight/></button>}
       <div className="sectionTitle">
         <h2>
           <History />
