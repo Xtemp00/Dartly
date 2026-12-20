@@ -322,10 +322,10 @@ export function Result({ game, games, look, save, rank, go, setup, error, undo }
             <button className="primary" onClick={() => save(game)}>
               Réessayer
             </button>
-            {valid && (
+            {(valid||game.duel) && (
               <button
                 className="outline"
-                onClick={() => save({ ...game, day: null })}
+                onClick={() => save({ ...game, day: null,duel:null })}
               >
                 Sauver en partie libre
               </button>
@@ -339,10 +339,10 @@ export function Result({ game, games, look, save, rank, go, setup, error, undo }
             <button
               className="primary"
               onClick={() =>
-                valid ? rank(game.day) : setup(game.mode, game.day)
+                valid ? rank(game.day) : game.duel?go("friends"):setup(game.mode, game.day)
               }
             >
-              {valid ? "Voir le classement" : "Rejouer"}
+              {valid ? "Voir le classement" : game.duel?"Voir le duel":"Rejouer"}
               <ArrowRight size={18} />
             </button>
             <button className="link" onClick={() => go("home")}>

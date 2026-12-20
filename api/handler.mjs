@@ -1,3 +1,4 @@
+import {club} from "./club.mjs"
 import {
   randomBytes,
   randomInt,
@@ -188,7 +189,7 @@ export async function handle(request, { sql, ip, sendCode }) {
     const user = session
       ? (
           await sql(
-            "select id,nickname as name from dartly.sessions join dartly.players on player=id where token_hash=$1 and expires>now()",
+            "select id,nickname as name,look,public_stats from dartly.sessions join dartly.players on player=id where token_hash=$1 and expires>now()",
             [session],
           )
         )[0] || null
@@ -209,7 +210,11 @@ export async function handle(request, { sql, ip, sendCode }) {
       if (!user) fail("Connecte-toi pour continuer.", 401);
       if (body.owner !== user.id)
         fail("Session modifiée. Actualise la page.", 409);
-      if (route === "friends") {
+      if (route==="club"){
+ await limit(sql,'club:'+user.id,180)
+ return json(await club(sql,user,body))
+}
+if (route === "friends") {
         await limit(sql, "friends:" + user.id, 60);
         return json(await friendAction(sql, user.id, body));
       }

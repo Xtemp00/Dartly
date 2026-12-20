@@ -1,3 +1,4 @@
+import {Club,Standings} from "./Club.jsx"
 import {Level,Details} from "./Progress.jsx"
 import {breakdown} from "./progress.js"
 import { decode } from "./darts.js";
@@ -442,7 +443,7 @@ export function Rankings({ state, initial, setup, modal, go }) {
           <RefreshCw size={17} />
         </button>
       </div>
-      <div className="panel rankTop">
+      {state.cloud&&state.user&&<details className="panel padded"><summary>Classements hebdomadaires et mensuels</summary><Standings user={state.user} modal={modal}/></details>}<div className="panel rankTop">
         <Badge id={modes[mode].badge} />
         <div>
           <select
@@ -503,7 +504,7 @@ export function Rankings({ state, initial, setup, modal, go }) {
             >
               <b>#{r.rank}</b>
               <div>
-                {r.name}
+                {state.cloud&&state.user?<button className="link" onClick={()=>modal({type:"compare",other:r.id})}>{r.name}</button>:r.name}
                 {r.id === state.user?.id ? " (toi)" : ""}
               </div>
               <b>{metric(mode, r.result)}</b>
@@ -539,7 +540,7 @@ export function Rankings({ state, initial, setup, modal, go }) {
     </section>
   );
 }
-export function Friends({ state, modal, load }) {
+export function Friends({ state, modal, load, start }) {
   useEffect(() => {
     if (state.user) load();
   }, [state.user?.id]);
@@ -577,7 +578,7 @@ export function Friends({ state, modal, load }) {
         />
       ) : (
         <>
-          <section className="panel padded">
+          {state.cloud&&<Club state={state} modal={modal} start={start}/>}<section className="panel padded">
             <h2>Ajouter un ami</h2>
             <p>
               Partage ton pseudo <b className="good">@{state.user.name}</b> pour
@@ -619,7 +620,7 @@ export function Friends({ state, modal, load }) {
                         : "Invitation reçue"}
                   </small>
                 </div>
-                {!l.accepted && l.sender !== state.user.id && (
+                {state.cloud&&l.accepted&&<button className="link" onClick={()=>modal({type:"compare",other:l.id})}>Comparer</button>}{!l.accepted && l.sender !== state.user.id && (
                   <button
                     className="link"
                     onClick={() => change("accept", l.name)}

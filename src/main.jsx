@@ -32,6 +32,7 @@ import { Library, Setup, Result } from "./match.jsx";
 import {Scorer as Match} from "./Scorer.jsx";
 import {Closet} from "./Progress.jsx"
 import {breakdown,picture} from "./progress.js"
+import {Compare,Invite,Visibility,inviteCode} from "./Club.jsx";
 const nav = [
   ["home", "Accueil", House],
   ["play", "Jouer", Gamepad2],
@@ -238,7 +239,7 @@ function ImportGuest({ state, finish, close }) {
 }
 function App() {
   const [state, setState] = useState(null),
-    [view, setView] = useState("home"),
+    [view, setView] = useState(inviteCode()?"friends":"home"),
     [popup, modal] = useState(null),
     [ranking, setRank] = useState(),
     [game, changeGame] = useState(null),
@@ -344,7 +345,7 @@ function App() {
   const look=state.look||JSON.parse(localStorage.getItem(equipKey)||'{"avatar":0}')
   const props = { state, modal, go, rank, setup, load, info,look, start };
   const apply=async style=>{
-    if(user&&state.cloud)await api('style',{owner:user.id,style})
+    if(user&&state.cloud)await api('club',{owner:user.id,action:'style',style})
     localStorage.setItem(equipKey,JSON.stringify(style))
     setState({...state,look:style})
     modal(null)
@@ -468,12 +469,12 @@ function App() {
               }}
               close={close}
             />
-          ) : show==="closet"?<Closet info={info} look={look} apply={apply}/>:show === "auth" ? (
+          ) : show==="invite"?<Invite code={popup.code}/>:show==="compare"?<Compare user={user} other={popup.other} info={info}/>:show==="closet"?<Closet info={info} look={look} apply={apply}/>:show === "auth" ? (
             <Auth state={state} finish={finish} />
           ) : show === "profile" ? (
             <>
               <img className="avatar large" src="/avatar.webp" alt="" />
-              <h2>{user.name}</h2><button className="link wide" onClick={()=>modal({type:'closet'})}>Équipement et succès</button>
+              <h2>{user.name}</h2>{state.cloud&&<Visibility state={state} load={load}/>}<button className="link wide" onClick={()=>modal({type:'closet'})}>Équipement et succès</button>
               <p>
                 {state.preview ? "Compte de démonstration · " : ""}
                 {games.length} partie(s)

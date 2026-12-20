@@ -1,6 +1,6 @@
 {
   "name": "dartly",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Défis quotidiens de fléchettes",
   "main": "server.js",
   "scripts": {
@@ -22,8 +22,10 @@
     "express": "^5.3.0",
     "lucide-react": "^1.94.0",
     "nodemailer": "^10.6.8",
+    "qrcode": "^1.5.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",

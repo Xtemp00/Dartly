@@ -15,6 +15,7 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
       "utf8",
     ),
   );
+  await db.exec(await readFile("netlify/database/migrations/20261220120000_club.sql","utf8"))
   const sql = async (q, p) => (await db.query(q, p)).rows;
   function client(sendCode) {
     let cookie = "";
@@ -80,6 +81,19 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
   await a("friends", { owner: A.id, action: "add", name: B.name });
   await b("friends", { owner: B.id, action: "accept", name: A.name });
   assert.equal((await b(route + "?friends=1")).count, 1);
+  const clubCall=(f,owner,action,data={},status=200)=>f("club",{owner,action,...data},status)
+  const {code}=await clubCall(a,A.id,'create',{title:'Friday'})
+  await clubCall(b,B.id,'table',{code},403)
+  await clubCall(b,B.id,'join',{code})
+  assert.equal((await clubCall(b,B.id,'table',{code})).rows[0].points,5)
+  await clubCall(b,B.id,'react',{other:A.id,day,emoji:'🔥'})
+  assert.equal((await clubCall(a,A.id,'list')).reactions.length,1)
+  assert((await clubCall(b,B.id,'profile',{other:A.id})).hidden)
+  await clubCall(a,A.id,'visibility',{visible:true})
+  assert.equal((await clubCall(b,B.id,'profile',{other:A.id})).stats.total,1)
+  const duel=(await clubCall(a,A.id,'duel',{mode,other:B.id})).code
+  await b('game',{...game,owner:B.id,id:'987654321',day:null,duel})
+  assert.equal((await clubCall(a,A.id,'list')).duels[0].theirs,(await guest(route)).rows[0].result)
   await a("friends", { owner: A.id, action: "remove", name: B.name });
   assert.equal((await b("state")).links.length, 0);
   await a("logout", {});

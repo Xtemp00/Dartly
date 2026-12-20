@@ -25,3 +25,15 @@
 .party2 .impact{filter:hue-rotate(280deg) drop-shadow(0 0 22px #ec63ff)}
 .party2 .impact i{border-radius:50%;width:11px}
 @media(max-width:700px){.advanced{display:block}.advanced .map{margin-top:24px}.records{gap:5px}.records div{padding:9px}.medals{gap:12px 6px}}
+.club .featureRow,.visibility,.summaryProfile{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0}
+.club .featureRow:first-child{margin:0}
+.club select{flex:1;min-width:0;padding:12px 8px}
+.club summary{color:#c3aaff;font-weight:600;font-size:14px}
+.club .listItem{margin-top:8px}
+.club .listItem button{padding:9px}
+.club .listItem small,.visibility small,.summaryProfile small{display:block;margin-top:5px}
+.visibility input{width:24px;height:24px;margin:0;accent-color:var(--green)}
+.qr canvas{display:block;margin:auto;border-radius:12px}
+.qr p{text-align:center}
+.standings .picker{gap:4px}
+.standings .picker button{padding:10px;font-size:12px}
