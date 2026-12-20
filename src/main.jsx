@@ -30,6 +30,8 @@ import {
 import { Library, Setup, Result } from "./match.jsx";
 
 import {Scorer as Match} from "./Scorer.jsx";
+import {Closet} from "./Progress.jsx"
+import {breakdown,picture} from "./progress.js"
 const nav = [
   ["home", "Accueil", House],
   ["play", "Jouer", Gamepad2],
@@ -337,7 +339,16 @@ function App() {
   const { user, games, day } = state,
     run = streak(games, day),
     isGame = view === "game";
-  const props = { state, modal, go, rank, setup, load };
+  const info=breakdown(games)
+  const equipKey='look-'+(user?.id||'guest')
+  const look=state.look||JSON.parse(localStorage.getItem(equipKey)||'{"avatar":0}')
+  const props = { state, modal, go, rank, setup, load, info,look, start };
+  const apply=async style=>{
+    if(user&&state.cloud)await api('style',{owner:user.id,style})
+    localStorage.setItem(equipKey,JSON.stringify(style))
+    setState({...state,look:style})
+    modal(null)
+  }
   const hasGuest = JSON.parse(localStorage.getItem("guest") || "[]").length > 0;
   const finish = async () => {
     const data = await load();
@@ -385,7 +396,7 @@ function App() {
               aria-label={user ? "Mon profil" : "Connexion"}
               onClick={() => modal({ type: user ? "profile" : "auth" })}
             >
-              <img className="avatar" alt="" src="/avatar.webp" />
+              <img className="avatar" alt="" src={picture(look.avatar)} style={{borderColor:["#ac81f8","#4de7ff","#ffcb52"][look.frame]}}/>
               <span>{user?.name || "Connexion"}</span>
               <ChevronDown size={16} />
             </button>
@@ -439,6 +450,7 @@ function App() {
         ) : (
           <Match
             game={game}
+            style={look}
             update={update}
             modal={modal}
             pause={() => go("home")}
@@ -456,12 +468,12 @@ function App() {
               }}
               close={close}
             />
-          ) : show === "auth" ? (
+          ) : show==="closet"?<Closet info={info} look={look} apply={apply}/>:show === "auth" ? (
             <Auth state={state} finish={finish} />
           ) : show === "profile" ? (
             <>
               <img className="avatar large" src="/avatar.webp" alt="" />
-              <h2>{user.name}</h2>
+              <h2>{user.name}</h2><button className="link wide" onClick={()=>modal({type:'closet'})}>Équipement et succès</button>
               <p>
                 {state.preview ? "Compte de démonstration · " : ""}
                 {games.length} partie(s)

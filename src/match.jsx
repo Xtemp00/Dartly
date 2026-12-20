@@ -1,3 +1,4 @@
+import {Victory} from "./Progress.jsx"
 import React, { useEffect, useState } from "react";
 import {
   ArrowRight,
@@ -259,7 +260,7 @@ export function Pad({ game, update, state }) {
     </>
   );
 }
-export function Result({ game, games, save, rank, go, setup, error, undo }) {
+export function Result({ game, games, look, save, rank, go, setup, error, undo }) {
   const { winners, result, players } = play(game);
   const m = modes[game.mode],
     valid = game.day !== null && result !== null;
@@ -270,7 +271,7 @@ export function Result({ game, games, save, rank, go, setup, error, undo }) {
   const best =
     result !== null && past.every((v) => (m.rounds ? v < result : v > result));
   return (
-    <div className="panel result narrow">
+    <div className={"panel result narrow party"+(look?.party||0)}>
       <div className="impact" aria-hidden="true">
         <div className="board">
           {Array.from({ length: 20 }, (_, i) => (
@@ -334,7 +335,7 @@ export function Result({ game, games, save, rank, go, setup, error, undo }) {
             </button>
           </>
         ) : games.some((g) => g.id === game.id) ? (
-          <>
+          <><Victory game={game} games={games}/>
             <button
               className="primary"
               onClick={() =>

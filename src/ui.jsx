@@ -1,3 +1,5 @@
+import {Level,Details} from "./Progress.jsx"
+import {breakdown} from "./progress.js"
 import { decode } from "./darts.js";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -198,7 +200,7 @@ export function Home({ state, go, setup, modal, rank }) {
           Tout voir <ArrowRight size={17} />
         </button>
       </div>
-      <Numbers games={games} />
+      <Numbers games={games} /><Level info={breakdown(state.games)} open={()=>modal({type:"closet"})}/>
       <button className="panel quick" onClick={() => go("play")}>
         <Gamepad2 />
         Partie libre <span>Joue à ton rythme, seul ou à plusieurs.</span>
@@ -245,7 +247,7 @@ export function Calendar({ state, rank, setup }) {
   );
 }
 function Numbers({ games }) {
-  const players = games.map((g) => play(g).players[0]);
+  const players = games.filter(g=>!modes[g.mode].precise).map((g) => play(g).players[0]);
   const sum = (k) => players.reduce((s, p) => s + p[k], 0);
   const stats = [
     [Gamepad2, "Parties jouées", games.length],
@@ -281,9 +283,10 @@ function Numbers({ games }) {
 }
 export function Stats({ state, go, modal }) {
   const [filter, set] = useState("");
-  const games = state.games.filter((g) => !filter || g.mode === filter);
+  const [windowDays,period]=useState(0)
+ const games=state.games.filter(g=>(!filter||g.mode===filter)&&(!windowDays||today(new Date(g.created))>state.day-windowDays))
   const recent = games
-    .slice(0, 10)
+    .filter(g=>!modes[g.mode].precise).slice(0, 10)
     .reverse()
     .map((g) => play(g).players[0]);
   return (
@@ -303,14 +306,15 @@ export function Stats({ state, go, modal }) {
           ))}
         </select>
       </div>
-      <Numbers games={games} />
+      <Numbers games={games} /><Level info={breakdown(state.games)} open={()=>modal({type:"closet"})}/>
+      <div className="picker">{[0,7,30,90].map(n=><button key={n} className={windowDays===n?'selected':''} onClick={()=>period(n)}>{n?n+' jours':'Tout'}</button>)}</div>
       <p>
         Statistiques du premier joueur. La moyenne est calculée sur trois
         fléchettes.
       </p>
       {games.length ? (
         <>
-          <section className="panel graph">
+          <Details games={games}/><section className="panel graph">
             <h2>Progression</h2>
             <p>Moyenne par volée sur tes dernières parties</p>
             <div className="bars">
