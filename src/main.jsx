@@ -42,7 +42,8 @@ function Auth({ state, finish }) {
     [error, warn] = useState(""),
     [busy, wait] = useState(false);
   const verify = action === "verify",
-    login = action === "login";
+    login = action === "login",
+    usernameAuth = state.usernameAuth;
   const bind = (field) => ({
     value: draft[field],
     onChange: (e) => change({ ...draft, [field]: e.target.value }),
@@ -115,21 +116,36 @@ function Auth({ state, finish }) {
                 code s’affiche ici.
               </p>
             )}
-            {!login && (
+            {(!login || usernameAuth) && (
               <label>
-                Pseudo public
+                {login ? "Pseudo" : "Pseudo public"}
                 <input
-                  autoComplete="nickname"
+                  autoComplete={usernameAuth ? "username" : "nickname"}
                   placeholder="3 à 18 caractères"
                   maxLength="18"
                   {...bind("name")}
                 />
               </label>
             )}
-            <label>
-              Adresse e-mail
-              <input type="email" autoComplete="email" {...bind("email")} />
-            </label>
+            {!usernameAuth && (
+              <label>
+                {login && state.allowNickname
+                  ? "Adresse e-mail ou pseudo"
+                  : "Adresse e-mail"}
+                <input
+                  type={login && state.allowNickname ? "text" : "email"}
+                  autoComplete={login ? "username" : "email"}
+                  {...bind("email")}
+                />
+              </label>
+            )}
+            {usernameAuth && !login && (
+              <p>
+                Ton pseudo apparaît au classement. Garde ton mot de passe en
+                lieu sûr, la récupération par e-mail n’est pas encore
+                disponible.
+              </p>
+            )}
             <label>
               Mot de passe
               <input
@@ -150,7 +166,9 @@ function Auth({ state, finish }) {
               ? "Confirmer"
               : login
                 ? "Se connecter"
-                : "Obtenir mon code"}
+                : usernameAuth
+                  ? "Valider mon inscription"
+                  : "Obtenir mon code"}
         </button>
       </form>
       <button
