@@ -30,6 +30,8 @@ try {
   }
   const btn = (p, name) => p.getByRole("button", { name, exact: true }).click();
   const score = async (p, n) => {
+    if (await p.locator(".dartboard").count())
+      await btn(p, "Clavier et scores rapides");
     for (const v of String(n)) await btn(p, v);
     await btn(p, "Valider");
   };

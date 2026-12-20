@@ -114,7 +114,7 @@ export function Setup({ mode, day, user, start }) {
     </>
   );
 }
-function Pad({ game, update, state }) {
+export function Pad({ game, update, state }) {
   const [input, setInput] = useState(""),
     [error, warn] = useState(""),
     [finish, setFinish] = useState(false);
@@ -184,6 +184,13 @@ function Pad({ game, update, state }) {
               : last.points + " points pour " + game.names[last.player]
             : "Saisis le total de ta volée")}
       </div>
+      <div className="quickScores">
+        {[26, 45, 60, 81, 100, 140, 180].map((n) => (
+          <button key={n} onClick={() => edit(String(n))}>
+            {n}
+          </button>
+        ))}
+      </div>
       <div className="pad">
         {[
           "1",
@@ -250,48 +257,6 @@ function Pad({ game, update, state }) {
         </Modal>
       )}
     </>
-  );
-}
-export function Match({ game, update, pause, modal }) {
-  const state = play(game),
-    m = modes[game.mode];
-  return (
-    <section className="narrow match">
-      <div className="sectionTitle first">
-        <button onClick={pause} className="circle" aria-label="Mettre en pause">
-          <Pause size={18} />
-        </button>
-        <h2>{m.title}</h2>
-        <button
-          aria-label="Règles"
-          onClick={() => modal({ type: "rules", mode: game.mode })}
-          className="circle"
-        >
-          <CircleHelp size={20} />
-        </button>
-      </div>
-      <div className="scores">
-        {state.players.map((p, i) => (
-          <div
-            key={i}
-            className={"panel " + (state.active === i ? "turn" : "")}
-          >
-            <small>{p.name}</small>
-            <h3 key={p.score}>{p.score}</h3>
-            <small>{m.rounds ? "points" : "restants"}</small>
-          </div>
-        ))}
-      </div>
-      <section className="panel keypad">
-        <Pad game={game} update={update} state={state} />
-      </section>
-      {!!game.turns.length && (
-        <details className="panel padded">
-          <summary>Volées ({game.turns.length})</summary>
-          <Log game={game} />
-        </details>
-      )}
-    </section>
   );
 }
 export function Result({ game, games, save, rank, go, setup, error, undo }) {

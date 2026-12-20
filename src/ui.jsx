@@ -1,3 +1,4 @@
+import { decode } from "./darts.js";
 import React, { useEffect, useRef, useState } from "react";
 import {
   X,
@@ -377,7 +378,12 @@ export function Log({ game }) {
         .map((t, i) => (
           <div key={i} className="listItem">
             <small>V{t.round}</small>
-            <div>{game.names[t.player]}</div>
+            <div>
+              {game.names[t.player]}
+              {t.shots && (
+                <small>{t.shots.map((s) => decode(s).label).join(" · ")}</small>
+              )}
+            </div>
             <b>{t.bust ? "Annulée" : t.points + " pts"}</b>
             <ArrowRight size={14} />
             {t.remaining}

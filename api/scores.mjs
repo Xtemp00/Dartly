@@ -101,10 +101,11 @@ export async function saveGame(sql, user, { mode, names, turns, id, day }) {
   if (!state.done || (day !== null && state.result === null))
     fail("Partie incomplète.");
   game.names[0] = user.name;
-  game.turns = turns.map(({ value, darts, miss }) => ({
+  game.turns = turns.map(({ value, darts, miss, shots }) => ({
     value,
     ...(Number.isInteger(darts) ? { darts } : {}),
     ...(miss === true ? { miss: true } : {}),
+    ...(shots ? { shots } : {}),
   }));
   const rows = await sql(
     "insert into dartly.matches(player,uuid,day,result,game) values ($1,$2,$3,$4,$5::jsonb) on conflict do nothing returning uuid",

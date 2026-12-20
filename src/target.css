@@ -1,0 +1,433 @@
+body:has(.arena) header {
+  display: none;
+}
+main:has(.arena) {
+  width: min(94%, 1060px);
+  padding: 16px 0 32px;
+}
+.arena {
+  --muted: #b7b6cb;
+}
+.arenaTop,
+.throwLine,
+.arenaBtns,
+.hints,
+.players,
+.players > div,
+.darts,
+.quickScores {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.arenaTop {
+  padding: 0 6px 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.arenaTop > div {
+  margin-right: auto;
+  margin-left: 4px;
+}
+.arenaTop small,
+.throwLine > span {
+  letter-spacing: 1.6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 750;
+  color: var(--purple);
+}
+.arenaTop h2 {
+  margin-top: 3px;
+}
+.arenaLayout {
+  display: grid;
+  grid-template-columns: 55% 1fr;
+  grid-template-areas: "stage players" "stage hints" "stage controls";
+  grid-template-rows: 1fr auto 1fr;
+  gap: 16px 3.5%;
+  align-items: center;
+}
+.stage {
+  grid-area: stage;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.targetFrame {
+  width: min(100%, 76vh);
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1;
+}
+.targetFrame:before {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border-radius: 100%;
+  background: #7948f6;
+  box-shadow: 0 0 75px #7f47ff81;
+  z-index: -1;
+}
+.dartboard {
+  display: block;
+  width: 100%;
+  border-radius: 50%;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 6px 0 #090812) drop-shadow(0 14px 14px #04040a96);
+}
+.dartboard text {
+  font-family: Inter, sans-serif;
+}
+.pin {
+  animation: plant 0.46s linear both;
+  filter: drop-shadow(1px 3px 1.4px #0008);
+}
+.landed circle {
+  animation: mark 0.35s ease-out both;
+}
+@keyframes plant {
+  0% {
+    transform: translate(165px, -211px) scale(2.4);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  32% {
+    transform: translate(0, 0) scale(1.13) rotate(-8deg);
+  }
+  50% {
+    transform: rotate(12deg);
+  }
+  68% {
+    transform: rotate(-6deg);
+  }
+  83% {
+    transform: rotate(3deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+@keyframes mark {
+  0%,
+  40% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.7);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.players {
+  grid-area: players;
+  align-self: end;
+}
+.players > div {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: #19191f;
+  padding: 16px;
+  border-radius: 20px;
+  align-items: center;
+  gap: 5px;
+}
+.players > div.live {
+  border-color: #9c7dff8a;
+  background:
+    radial-gradient(ellipse at 85% 50%, #462d7b, transparent 90%), #211936;
+}
+.players div > div {
+  flex: 1;
+  min-width: 0;
+}
+.players small,
+.players span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.players small {
+  font-size: 17px;
+  font-weight: 720;
+  color: #fff;
+}
+.players span {
+  font-size: 13px;
+  font-weight: 550;
+  margin-top: 3px;
+  color: #c1afe8;
+}
+.players b {
+  font: italic 800 52px/1 var(--sport);
+  padding-right: 3px;
+}
+.players:has(> div:nth-child(2)) > div {
+  display: block;
+  text-align: center;
+  padding: 11px 6px;
+}
+.players:has(> div:nth-child(2)) b {
+  font-size: 29px;
+  display: inline-block;
+}
+.players:has(> div:nth-child(2)) small {
+  font-size: 13px;
+}
+.players:has(> div:nth-child(2)) span {
+  font-size: 11px;
+}
+.hints {
+  grid-area: hints;
+  justify-content: center;
+  min-height: 32px;
+  font-size: 14px;
+  color: #ccc6df;
+}
+.hints svg {
+  color: var(--purple);
+}
+.hints b {
+  background: #33264f;
+  color: #dcc7ff;
+  padding: 6px 9px;
+  border-radius: 8px;
+}
+.controls {
+  grid-area: controls;
+  align-self: start;
+  min-width: 0;
+}
+.throwLine {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.throwLine strong {
+  font-size: 21px;
+}
+.darts button {
+  min-width: 0;
+  flex: 1;
+  height: 61px;
+  border-radius: 14px;
+  background: #1a1924;
+  border: 1px solid #363547;
+  font-weight: 600;
+  color: #aaa9c3;
+}
+.darts button:disabled {
+  opacity: 0.68;
+}
+.darts button.next {
+  opacity: 1;
+  border: 1px solid #bca3ff;
+  color: #e3ddff;
+  background: #2c2240;
+}
+.darts button:not(.next) img {
+  filter: grayscale(1);
+}
+.darts b {
+  font-size: 23px;
+  color: white;
+}
+.darts span {
+  color: var(--green);
+  font-size: 13px;
+}
+.arenaBtns {
+  margin-top: 16px;
+}
+.arenaBtns button {
+  padding: 0 16px;
+  gap: 6px;
+}
+.arenaBtns .primary {
+  flex: 1;
+}
+.toggle {
+  margin: 12px auto 0;
+  padding: 10px;
+}
+.turnLog {
+  margin-top: 15px;
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.stage .keypad {
+  width: min(100%, 470px);
+  margin: auto;
+}
+.quickScores {
+  gap: 4px;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.quickScores button {
+  background: #362954;
+  color: #decfff;
+  flex: 1;
+  padding: 11px 0;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.shout {
+  position: absolute;
+  top: 45%;
+  background: #0b0b19dd;
+  padding: 12px 25px;
+  border-radius: 18px;
+  color: var(--green);
+  font: italic 800 42px/1 var(--sport);
+  animation: announce 1.3s both;
+  pointer-events: none;
+}
+@keyframes announce {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1);
+  }
+  100% {
+    transform: translateY(-65px);
+    opacity: 0;
+  }
+}
+@media (max-width: 850px) {
+  main:has(.arena) {
+    max-width: 510px;
+    padding: calc(10px + env(safe-area-inset-top)) 0
+      calc(10px + env(safe-area-inset-bottom));
+  }
+  .arenaTop {
+    margin-bottom: 9px;
+    padding: 0 0 9px;
+    gap: 7px;
+  }
+  .arenaTop h2 {
+    font-size: 18px;
+    margin: 0;
+  }
+  .arenaTop small {
+    font-size: 9px;
+  }
+  .arenaLayout {
+    grid-template-columns: 100%;
+    grid-template-areas: "players" "hints" "stage" "controls";
+    grid-template-rows: auto;
+    gap: 7px;
+  }
+  .players {
+    gap: 6px;
+  }
+  .players > div {
+    padding: 8px 15px;
+    border-radius: 14px;
+  }
+  .players b {
+    font-size: 39px;
+  }
+  .players small {
+    font-size: 15px;
+  }
+  .players span {
+    font-size: 12px;
+  }
+  .players:has(> div:nth-child(2)) > div {
+    padding: 6px 0;
+  }
+  .players:has(> div:nth-child(2)) b {
+    font-size: 24px;
+  }
+  .targetFrame {
+    width: min(100%, max(290px, calc(100svh - 386px)));
+  }
+  .hints {
+    font-size: 12px;
+    min-height: 25px;
+    gap: 6px;
+  }
+  .hints b {
+    padding: 4px 7px;
+  }
+  .throwLine {
+    margin: 7px 3px 6px;
+  }
+  .throwLine strong {
+    font-size: 18px;
+  }
+  .darts,
+  .arenaBtns {
+    gap: 7px;
+  }
+  .darts button {
+    height: 48px;
+    gap: 7px;
+  }
+  .arenaBtns {
+    margin-top: 10px;
+  }
+  .arenaBtns button {
+    min-height: 48px;
+    padding: 0 14px;
+  }
+  .toggle {
+    margin-top: 4px;
+  }
+  .turnLog {
+    margin-top: 4px;
+  }
+  .stage .keypad {
+    padding: 14px;
+  }
+  .stage .pad button {
+    height: clamp(41px, 7vh, 65px);
+  }
+}
+@media (min-width: 851px) {
+  .arenaLayout:has(.keypad) {
+    grid-template-rows: 1fr auto 1fr;
+  }
+  .stage .keypad {
+    min-height: 440px;
+  }
+}
+.pin {
+  animation-duration: 0.61s;
+}
+.landed .ripple {
+  animation: ripple 0.65s both;
+  opacity: 0;
+}
+@keyframes ripple {
+  0%,
+  30% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  32% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}

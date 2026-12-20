@@ -27,8 +27,9 @@ import {
   Log,
   Badge,
 } from "./ui.jsx";
-import { Library, Setup, Match, Result } from "./match.jsx";
+import { Library, Setup, Result } from "./match.jsx";
 
+import {Scorer as Match} from "./Scorer.jsx";
 const nav = [
   ["home", "Accueil", House],
   ["play", "Jouer", Gamepad2],

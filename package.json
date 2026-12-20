@@ -1,10 +1,10 @@
 {
   "name": "dartly",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Défis quotidiens de fléchettes",
   "main": "server.js",
   "scripts": {
-    "test": "node --test tests/rules.test.js tests/cloud.test.mjs",
+    "test": "node --test tests/*.test.js tests/cloud.test.mjs",
     "start": "node server.js",
     "build": "vite build",
     "preview": "node server.js --preview",

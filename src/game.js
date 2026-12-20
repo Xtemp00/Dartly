@@ -1,3 +1,4 @@
+import { visit } from "./darts.js";
 export const modes = {
   501: {
     title: "501 Classique",
@@ -106,13 +107,23 @@ export function play({ mode, names, turns }) {
   let active = 0,
     done = false;
   const history = turns.map((t) => {
-    if (done || !t || !possible(t.value)) throw Error("Volée impossible");
+    if (done || !t || typeof t !== "object" || !possible(t.value))
+      throw Error("Volée impossible");
     const p = players[active];
+    const input = t.shots === undefined ? null : visit(p.score, t.shots, m);
+    if (
+      input &&
+      (!input.ready ||
+        input.value !== t.value ||
+        (input.finish && t.darts !== t.shots.length))
+    )
+      throw Error("Impacts incohérents");
     const left = p.score - t.value;
-    const bust =
-      !m.rounds &&
-      (left < 0 ||
-        (m.double && (left === 1 || (left === 0 && t.miss === true))));
+    const bust = input
+      ? input.bust
+      : !m.rounds &&
+        (left < 0 ||
+          (m.double && (left === 1 || (left === 0 && t.miss === true))));
     const finish = !m.rounds && left === 0 && !bust;
     if (finish && !finishes(mode, t.value).includes(t.darts))
       throw Error("Finition impossible");

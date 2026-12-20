@@ -1,0 +1,347 @@
+import React, { useEffect, useState } from "react";
+import {
+  Target,
+  Undo2,
+  Keyboard,
+  Volume2,
+  VolumeX,
+  Check,
+  X,
+  Pause,
+  CircleHelp,
+  ChevronRight,
+  Edit3,
+  Maximize2,
+} from "lucide-react";
+import { modes, play } from "./game.js";
+import { visit, decode, checkout, miss } from "./darts.js";
+import { Board } from "./Board.jsx";
+import { Log } from "./ui.jsx";
+import { Pad } from "./match.jsx";
+import "./target.css";
+function speak(value) {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+  const voice = new SpeechSynthesisUtterance(
+    value === 180 ? "One hundred and eighty!" : value + " points",
+  );
+  voice.lang = value === 180 ? "en-GB" : "fr-FR";
+  voice.rate = value === 180 ? 0.81 : 1;
+  voice.pitch = 0.8;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(voice);
+}
+function keepAwake() {
+  let lock,
+    done = false;
+  async function request() {
+    if (navigator.wakeLock && document.visibilityState === "visible") {
+      try {
+        lock = await navigator.wakeLock.request("screen");
+        if (done) lock.release();
+      } catch {}
+    }
+  }
+  request();
+  document.addEventListener("visibilitychange", request);
+  return () => {
+    done = true;
+    lock?.release();
+    document.removeEventListener("visibilitychange", request);
+  };
+}
+export function Scorer({ game, update, pause, modal, style = {}, extra }) {
+  const state = play(game),
+    { history, players, active } = state,
+    p = players[active],
+    m = modes[game.mode];
+  const [keyboard, switchInput] = useState(
+    localStorage.getItem("pad") === "1" && !m.precise,
+  );
+  const [sound, setSound] = useState(localStorage.getItem("voice") === "1");
+  const [flash, setFlash] = useState(""),
+    [editing, setEdit] = useState(-1);
+  useEffect(keepAwake, []);
+  useEffect(() => {
+    if (flash) {
+      const t = setTimeout(() => setFlash(""), 1300);
+      return () => clearTimeout(t);
+    }
+  }, [flash]);
+  const shots = game.pending || [];
+  const v = m.precise ? extra.preview : visit(p.score, shots, m),
+    last = history.at(-1);
+  const route =
+    !m.rounds && !v.ready && !m.precise
+      ? checkout(v.remaining, 3 - shots.length, m.double)
+      : [];
+  function change(next) {
+    const before =
+      next.turns.length === game.turns.length + 1
+        ? play(next).history.at(-1)
+        : null;
+    if (before) {
+      if (sound) speak(before.points);
+      if (before.points >= 100 || before.bust)
+        setFlash(
+          before.bust
+            ? "Volée annulée"
+            : before.points === 180
+              ? "180 !"
+              : before.points + " points",
+        );
+    }
+    setEdit(-1);
+    update({ ...next, pending: [] });
+  }
+  function setShots(list) {
+    update({ ...game, pending: list });
+  }
+  function hit(xy) {
+    if (v.ready && editing < 0) return;
+    navigator.vibrate?.(18);
+    const list =
+      editing === -1
+        ? [...shots, xy]
+        : shots.map((s, i) => (i === editing ? xy : s));
+    if (editing >= 0 && !m.precise) {
+      for (let i = 1; i < list.length; i++)
+        if (visit(p.score, list.slice(0, i), m).ready) {
+          list.length = i;
+          break;
+        }
+    }
+    setEdit(-1);
+    setShots(list);
+  }
+  function undo() {
+    setEdit(-1);
+    if (shots.length) setShots(shots.slice(0, -1));
+    else if (last)
+      update({
+        ...game,
+        pending: last.shots || [],
+        turns: game.turns.slice(0, -1),
+      });
+  }
+  function validate() {
+    if (!v.ready) return;
+    const t = {
+      value: v.value,
+      shots,
+      ...(v.finish ? { darts: shots.length } : {}),
+      ...(v.bust ? { miss: true } : {}),
+    };
+    change({ ...game, turns: [...game.turns, t] });
+  }
+  const toggle = () => {
+    switchInput(!keyboard);
+    localStorage.setItem("pad", keyboard ? "0" : "1");
+  };
+  const text =
+    editing >= 0
+      ? "Replace la fléchette " + (editing + 1)
+      : v.bust
+        ? "Score dépassé · volée annulée"
+        : v.finish
+          ? "Finition réussie !"
+          : v.ready
+            ? "Volée complète"
+            : shots.length
+              ? "Fléchette " + (shots.length + 1) + " sur 3"
+              : "Touche la cible ou maintiens pour zoomer";
+  return (
+    <section className="arena">
+      <div className="arenaTop">
+        <button className="circle" aria-label="Mettre en pause" onClick={pause}>
+          <Pause size={18} />
+        </button>
+        <div>
+          <small>{game.day === null ? "Partie libre" : "Défi quotidien"}</small>
+          <h2>{m.title}</h2>
+        </div>
+        <button
+          className={"circle " + (sound ? "good" : "")}
+          aria-pressed={sound}
+          aria-label="Annonce vocale"
+          onClick={() => {
+            localStorage.setItem("voice", sound ? "0" : "1");
+            setSound(!sound);
+          }}
+        >
+          {sound ? <Volume2 size={19} /> : <VolumeX size={19} />}
+        </button>
+        <button
+          className="circle"
+          aria-label="Règles"
+          onClick={() => modal({ type: "rules", mode: game.mode })}
+        >
+          <CircleHelp size={20} />
+        </button>
+      </div>
+      <div className="arenaLayout">
+        <div className="players">
+          {players.map((pl, i) => (
+            <div key={i} className={i === active ? "live" : ""}>
+              <div>
+                <small>{pl.name}</small>
+                {i === active && (
+                  <span>
+                    Volée {pl.rounds + 1}
+                    {m.rounds ? " / " + m.rounds : ""}
+                  </span>
+                )}
+              </div>
+              <b>{pl.score}</b>
+              {i === active && shots.length > 0 && v.remaining !== pl.score && (
+                <>
+                  <ChevronRight size={16} />
+                  <b className="good">{v.remaining}</b>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+        <div className="hints">
+          {m.precise ? (
+            extra.hint
+          ) : route.length ? (
+            <>
+              <Target size={16} /> Finition{" "}
+              {route.map((s, i) => (
+                <b key={i}>{s}</b>
+              ))}
+            </>
+          ) : (
+            <>
+              <Target size={16} />
+              {keyboard ? "Entre le total de la volée" : text}
+            </>
+          )}
+        </div>
+        <div className="stage">
+          {keyboard ? (
+            <div className="panel keypad">
+              <Pad game={game} update={change} state={state} />
+            </div>
+          ) : (
+            <Board
+              theme={style.theme}
+              dart={style.dart}
+              shots={shots}
+              onHit={hit}
+              aim={extra?.aim}
+            />
+          )}
+          {flash && (
+            <div className="shout" key={flash}>
+              {flash}
+            </div>
+          )}
+        </div>
+        <div className="controls">
+          {extra?.detail}
+          {!keyboard && (
+            <>
+              <div className="throwLine">
+                <span>Ta volée</span>
+                <strong aria-live="polite">
+                  {v.value} <small>pts</small>
+                </strong>
+              </div>
+              <div className="darts">
+                {[0, 1, 2].map((i) => {
+                  const h = shots[i] && decode(shots[i]);
+                  return (
+                    <button
+                      key={i}
+                      aria-label={
+                        "Fléchette " + (i + 1) + (h ? " " + h.label : "")
+                      }
+                      className={
+                        editing === i ||
+                        (editing < 0 && !v.ready && i === shots.length)
+                          ? "next"
+                          : ""
+                      }
+                      disabled={!h}
+                      onClick={() => setEdit(editing === i ? -1 : i)}
+                    >
+                      {h ? (
+                        <>
+                          <span>{h.label}</span>
+                          <b>{h.value}</b>
+                        </>
+                      ) : (
+                        <>
+                          <img src="/dart.svg" width="18" alt="" /> {i + 1}
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="arenaBtns">
+                <button
+                  onClick={undo}
+                  className="outline"
+                  aria-label={
+                    shots.length
+                      ? "Retirer une fléchette"
+                      : "Annuler la dernière volée"
+                  }
+                  disabled={!shots.length && !last}
+                >
+                  <Undo2 size={20} />
+                </button>
+                <button
+                  onClick={() => hit(miss)}
+                  disabled={v.ready && editing < 0}
+                  className="outline"
+                >
+                  <X size={17} />
+                  Raté
+                </button>
+                <button
+                  onClick={validate}
+                  disabled={!v.ready || editing >= 0}
+                  className="primary"
+                >
+                  <Check size={18} />
+                  Valider
+                </button>
+              </div>
+            </>
+          )}
+          {!m.precise && (
+            <button
+              className="link toggle"
+              disabled={shots.length > 0}
+              onClick={toggle}
+            >
+              {keyboard ? (
+                <>
+                  <Target size={16} />
+                  Afficher la cible
+                </>
+              ) : (
+                <>
+                  <Keyboard size={17} />
+                  Clavier et scores rapides
+                </>
+              )}
+            </button>
+          )}
+          {last && (
+            <details className="turnLog">
+              <summary>
+                Dernière volée · {game.names[last.player]} ·{" "}
+                {last.bust ? "Annulée" : last.points + " pts"}
+              </summary>
+              <Log game={game} />
+            </details>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
