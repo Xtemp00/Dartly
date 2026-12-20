@@ -1,0 +1,160 @@
+export const modes = {
+  501: {
+    title: "501 Classique",
+    start: 501,
+    double: true,
+    badge: 3,
+    desc: "Passe de 501 à 0 en terminant sur un double.",
+  },
+  count: {
+    title: "Count Up",
+    start: 0,
+    rounds: 8,
+    badge: 0,
+    desc: "Marque un maximum de points en 8 volées.",
+  },
+  301: {
+    title: "301 Express",
+    start: 301,
+    badge: 1,
+    desc: "Passe de 301 à 0 avec le moins de fléchettes possible.",
+  },
+  sprint: {
+    title: "Sprint",
+    start: 0,
+    rounds: 5,
+    badge: 0,
+    desc: "Cumule un maximum de points en 5 volées.",
+  },
+  701: {
+    title: "701 Marathon",
+    start: 701,
+    double: true,
+    badge: 3,
+    desc: "Passe de 701 à 0 en terminant sur un double.",
+  },
+};
+export const DAY = 86400000;
+export function today(date = new Date()) {
+  return (
+    Date.parse(date.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" })) /
+    DAY
+  );
+}
+export function daily(day, epoch) {
+  const cycle = ["501", "sprint", "701", "count", "301", "501", "301", "count"];
+  return cycle[(((day - epoch) % cycle.length) + cycle.length) % cycle.length];
+}
+export function rules(mode) {
+  const m = modes[mode];
+  return [
+    m.desc,
+    "Lance jusqu’à 3 fléchettes à ton tour, puis saisis le total de la volée.",
+    m.rounds
+      ? "Après " +
+        m.rounds +
+        " volées par joueur, le total le plus élevé gagne."
+      : "Si tu dépasses le score restant" +
+        (m.double ? ", laisses un point ou atteins zéro sans double" : "") +
+        ", la volée vaut zéro. " +
+        (m.double
+          ? "Le centre à 50 compte comme un double."
+          : "La finition est libre."),
+    m.rounds
+      ? "En cas d’égalité, la victoire est partagée."
+      : "Le premier à zéro gagne. Pour le classement, chaque fléchette de la dernière volée compte.",
+  ];
+}
+const single = Array.from({ length: 20 }, (_, i) => i + 1);
+const doubles = [...single.map((n) => 2 * n), 50];
+const hits = [
+  ...new Set([0, ...single, 25, ...doubles, ...single.map((n) => 3 * n)]),
+];
+const totals = [new Set([0])];
+for (let i = 1; i <= 3; i++)
+  totals.push(
+    new Set([...totals[i - 1]].flatMap((n) => hits.map((v) => v + n))),
+  );
+export const possible = (n) => totals[3].has(n);
+export function finishes(mode, n) {
+  return [1, 2, 3].filter((d) =>
+    (modes[mode].double ? doubles : hits).some(
+      (hit) => hit > 0 && totals[d - 1].has(n - hit),
+    ),
+  );
+}
+export function play({ mode, names, turns }) {
+  const m = modes[mode];
+  if (
+    !Object.hasOwn(modes, mode) ||
+    !Array.isArray(names) ||
+    names.length < 1 ||
+    names.length > 3 ||
+    names.some((n) => typeof n !== "string" || !n.trim() || n.length > 24) ||
+    !Array.isArray(turns) ||
+    turns.length > 1000
+  )
+    throw Error("Partie invalide");
+  const players = names.map((name) => ({
+    name,
+    score: m.start,
+    darts: 0,
+    points: 0,
+    best: 0,
+    rounds: 0,
+  }));
+  let active = 0,
+    done = false;
+  const history = turns.map((t) => {
+    if (done || !t || !possible(t.value)) throw Error("Volée impossible");
+    const p = players[active];
+    const left = p.score - t.value;
+    const bust =
+      !m.rounds &&
+      (left < 0 ||
+        (m.double && (left === 1 || (left === 0 && t.miss === true))));
+    const finish = !m.rounds && left === 0 && !bust;
+    if (finish && !finishes(mode, t.value).includes(t.darts))
+      throw Error("Finition impossible");
+    const points = bust ? 0 : t.value;
+    p.score += m.rounds ? points : -points;
+    p.points += points;
+    p.best = Math.max(p.best, points);
+    p.darts += finish ? t.darts : 3;
+    p.rounds++;
+    done =
+      finish ||
+      (!!m.rounds && p.rounds === m.rounds && active === players.length - 1);
+    const row = {
+      ...t,
+      player: active,
+      points,
+      bust,
+      remaining: p.score,
+      round: p.rounds,
+    };
+    active = (active + 1) % players.length;
+    return row;
+  });
+  const winningScore = m.rounds ? Math.max(...players.map((p) => p.score)) : 0;
+  const winners = players.filter((p) => done && p.score === winningScore);
+  const ranked = done && (m.rounds || players[0].score === 0);
+  return {
+    players,
+    active,
+    done,
+    winners,
+    history,
+    result: ranked ? (m.rounds ? players[0].score : players[0].darts) : null,
+  };
+}
+export function metric(mode, n) {
+  return n + (modes[mode].rounds ? " pts" : " fléchette" + (n > 1 ? "s" : ""));
+}
+export function streak(games, day) {
+  const dates = new Set(games.map((g) => g.day));
+  if (!dates.has(day)) day--;
+  let n = 0;
+  while (dates.has(day - n)) n++;
+  return n;
+}

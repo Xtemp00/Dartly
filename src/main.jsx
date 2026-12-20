@@ -1,0 +1,514 @@
+import React, { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  House,
+  Gamepad2,
+  Trophy,
+  Users,
+  ChartNoAxesColumn,
+  ChevronDown,
+  Flame,
+  LogOut,
+  Play,
+  Trash2,
+} from "lucide-react";
+import "@fontsource/barlow-condensed/latin-800-italic.css";
+import "@fontsource/barlow-condensed/latin-900-italic.css";
+import "./style.css";
+import { today, modes, play, rules, streak } from "./game.js";
+import {
+  api,
+  Modal,
+  Home,
+  Calendar,
+  Stats,
+  Rankings,
+  Friends,
+  Log,
+  Badge,
+} from "./ui.jsx";
+import { Library, Setup, Match, Result } from "./match.jsx";
+
+const nav = [
+  ["home", "Accueil", House],
+  ["play", "Jouer", Gamepad2],
+  ["rank", "Classement", Trophy],
+  ["stats", "Statistiques", ChartNoAxesColumn],
+  ["friends", "Amis", Users],
+];
+function Auth({ state, finish }) {
+  const [action, set] = useState("login"),
+    [draft, change] = useState({ email: "", password: "", name: "", code: "" }),
+    [error, warn] = useState(""),
+    [busy, wait] = useState(false);
+  const verify = action === "verify",
+    login = action === "login";
+  const bind = (field) => ({
+    value: draft[field],
+    onChange: (e) => change({ ...draft, [field]: e.target.value }),
+    required: true,
+  });
+  const reset = (v) => {
+    warn("");
+    set(v);
+  };
+  async function submit(e) {
+    e.preventDefault();
+    wait(true);
+    warn("");
+    try {
+      const result = await api(
+        "auth/" + action,
+        verify
+          ? { email: draft.email, code: draft.code, ticket: draft.ticket }
+          : draft,
+      );
+      if (result.ticket) {
+        change({ ...draft, ...result, password: "", code: "" });
+        set("verify");
+      } else await finish();
+    } catch (err) {
+      warn(err.message);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <>
+      <img className="avatar large" src="/avatar.webp" alt="" />
+      <h2>
+        {verify
+          ? "Confirme ton compte"
+          : login
+            ? "Connexion"
+            : "Créer un compte"}
+      </h2>
+      <form onSubmit={submit}>
+        {verify ? (
+          <>
+            <p>
+              {draft.previewCode
+                ? "Code de démonstration pour " +
+                  draft.email +
+                  " (aucun e-mail envoyé)"
+                : "Saisis le code envoyé à " +
+                  draft.email +
+                  ". Il expire dans 10 minutes."}
+            </p>
+            {draft.previewCode && <h3 className="good">{draft.previewCode}</h3>}
+            <label>
+              Code à 6 chiffres
+              <input
+                autoComplete="one-time-code"
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                maxLength="6"
+                {...bind("code")}
+              />
+            </label>
+          </>
+        ) : (
+          <>
+            {state.preview && (
+              <p>
+                Compte de démonstration. Utilise des identifiants fictifs. Le
+                code s’affiche ici.
+              </p>
+            )}
+            {!login && (
+              <label>
+                Pseudo public
+                <input
+                  autoComplete="nickname"
+                  placeholder="3 à 18 caractères"
+                  maxLength="18"
+                  {...bind("name")}
+                />
+              </label>
+            )}
+            <label>
+              Adresse e-mail
+              <input type="email" autoComplete="email" {...bind("email")} />
+            </label>
+            <label>
+              Mot de passe
+              <input
+                type="password"
+                autoComplete={login ? "current-password" : "new-password"}
+                placeholder="8 caractères minimum"
+                minLength={8}
+                {...bind("password")}
+              />
+            </label>
+          </>
+        )}
+        {error && <p role="alert">{error}</p>}
+        <button disabled={busy} className="primary wide">
+          {busy
+            ? "Un instant…"
+            : verify
+              ? "Confirmer"
+              : login
+                ? "Se connecter"
+                : "Obtenir mon code"}
+        </button>
+      </form>
+      <button
+        className="link wide"
+        onClick={() => reset(login || verify ? "signup" : "login")}
+      >
+        {login
+          ? "Créer un compte"
+          : verify
+            ? "Recommencer"
+            : "J’ai déjà un compte"}
+      </button>
+    </>
+  );
+}
+function ImportGuest({ state, finish, close }) {
+  const [busy, wait] = useState(false),
+    [error, warn] = useState("");
+  const source = JSON.parse(localStorage.getItem("guest") || "[]");
+  async function transfer() {
+    wait(true);
+    try {
+      for (const g of source.slice().reverse()) {
+        const day =
+          g.day !== null &&
+          g.day >= state.day - 2 &&
+          g.day <= state.day &&
+          !state.games.some((prev) => prev.day === g.day)
+            ? g.day
+            : null;
+        await api("game", { ...g, owner: state.user.id, day });
+        source.pop();
+        localStorage.setItem("guest", JSON.stringify(source));
+      }
+      await finish();
+    } catch (e) {
+      warn(e.message);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <>
+      <h2>Parties invité</h2>
+      <p>
+        Transférer tes {source.length} partie(s) invité vers le compte de{" "}
+        {state.user.name} ? Elles seront retirées du profil invité de cet
+        appareil.
+      </p>
+      <p>
+        Tes défis encore ouverts et non validés sur ton compte seront publiés au
+        classement. Les autres seront enregistrés en parties libres à la date du
+        transfert.
+      </p>
+      {error && <p role="alert">{error}</p>}
+      <button disabled={busy} className="primary" onClick={transfer}>
+        {busy ? "Transfert…" : "Transférer mes parties"}
+      </button>
+      <button disabled={busy} className="link wide" onClick={close}>
+        Garder les parties séparées
+      </button>
+    </>
+  );
+}
+function App() {
+  const [state, setState] = useState(null),
+    [view, setView] = useState("home"),
+    [popup, modal] = useState(null),
+    [ranking, setRank] = useState(),
+    [game, changeGame] = useState(null),
+    [error, warn] = useState(""),
+    [failure, fail] = useState("");
+  const draftKey = "active-" + (state?.user?.id || "guest");
+  const draft = JSON.parse(localStorage.getItem(draftKey) || "null");
+  async function load() {
+    try {
+      const data = await api("state");
+      if (!data.user)
+        data.games = JSON.parse(localStorage.getItem("guest") || "[]");
+      setState(data);
+      fail("");
+      return data;
+    } catch {
+      fail("Connexion au serveur impossible.");
+    }
+  }
+  useEffect(() => {
+    load();
+  }, []);
+  useEffect(() => {
+    if (!state) return;
+    const timer = setInterval(() => {
+      if (today() !== state.day) load();
+      else setState((v) => ({ ...v }));
+    }, 60000);
+    return () => clearInterval(timer);
+  }, [state?.day]);
+  function go(v) {
+    modal(null);
+    setView(v);
+    changeGame(null);
+    warn("");
+    setRank(undefined);
+    window.scrollTo(0, 0);
+  }
+  function rank(d) {
+    go("rank");
+    setRank(d);
+  }
+  function setup(mode, day) {
+    modal({ type: "setup", mode, day });
+  }
+  function start(g) {
+    if (
+      draft &&
+      draft.id !== g.id &&
+      !confirm("Remplacer la partie en pause ? Sa progression sera perdue.")
+    )
+      return;
+    go("game");
+    update(g);
+  }
+  function update(g) {
+    localStorage.setItem(draftKey, JSON.stringify(g));
+    changeGame(g);
+    if (play(g).done) save(g);
+  }
+  async function save(g) {
+    warn("");
+    try {
+      if (play(g).result === null) g = { ...g, day: null };
+      const record = { ...g, created: Date.now() };
+      if (state.user) await api("game", { ...record, owner: state.user.id });
+      else {
+        const previous = JSON.parse(localStorage.getItem("guest") || "[]");
+        if (!previous.some((item) => item.id === g.id)) {
+          if (
+            g.day !== null &&
+            (g.day < today() - 2 || previous.some((item) => item.day === g.day))
+          )
+            throw Error("Défi expiré ou déjà joué.");
+          localStorage.setItem("guest", JSON.stringify([record, ...previous]));
+        }
+      }
+      localStorage.removeItem(draftKey);
+      setState((s) => ({
+        ...s,
+        games: [record, ...s.games.filter((item) => item.id !== g.id)],
+      }));
+      changeGame(g);
+    } catch (e) {
+      warn(e.message);
+    }
+  }
+  if (!state)
+    return (
+      <div className="loading">
+        {failure ? (
+          <button onClick={load}>{failure} Réessayer</button>
+        ) : (
+          <img src="/dart.svg" width="56" />
+        )}
+      </div>
+    );
+  const { user, games, day } = state,
+    run = streak(games, day),
+    isGame = view === "game";
+  const props = { state, modal, go, rank, setup, load };
+  const hasGuest = JSON.parse(localStorage.getItem("guest") || "[]").length > 0;
+  const finish = async () => {
+    const data = await load();
+    if (isGame) go("home");
+    modal(data?.user && hasGuest ? { type: "import" } : null);
+  };
+  const close = () => modal(null);
+  const show = popup?.type;
+  const active = isGame ? "play" : view;
+  return (
+    <>
+      <header>
+        <div className="wrap bar">
+          <button className="logo" onClick={() => go("home")}>
+            <img alt="" src="/dart.svg" />
+            Dartly
+          </button>
+          <nav>
+            {nav.map(([key, label, Icon]) => (
+              <button
+                key={key}
+                className={active === key ? "current" : ""}
+                onClick={() => go(key)}
+              >
+                <Icon size={19} />
+                <span>{label}</span>
+                {key === "friends" &&
+                  state.links.some(
+                    (l) => !l.accepted && l.sender !== user?.id,
+                  ) && <i />}
+              </button>
+            ))}
+          </nav>
+          <div className="account">
+            <button
+              className="streak"
+              aria-label="Série en cours"
+              onClick={() => modal({ type: "streak" })}
+            >
+              <Flame size={21} color="#ff9d34" fill="#ff8429" />
+              {run}
+            </button>
+            <button
+              className="profile"
+              aria-label={user ? "Mon profil" : "Connexion"}
+              onClick={() => modal({ type: user ? "profile" : "auth" })}
+            >
+              <img className="avatar" alt="" src="/avatar.webp" />
+              <span>{user?.name || "Connexion"}</span>
+              <ChevronDown size={16} />
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className="wrap" key={view}>
+        {failure && (
+          <button className="wide" onClick={load}>
+            {failure} Réessayer
+          </button>
+        )}
+        {draft && !isGame && (
+          <div className="panel resume">
+            <button onClick={() => start(draft)}>
+              <Play size={16} />
+              Reprendre · {modes[draft.mode].title}
+            </button>
+            <button
+              aria-label="Abandonner"
+              onClick={() => {
+                if (confirm("Abandonner la partie ?")) {
+                  localStorage.removeItem(draftKey);
+                  setState({ ...state });
+                }
+              }}
+            >
+              <Trash2 size={17} />
+            </button>
+          </div>
+        )}
+        {view === "home" ? (
+          <Home {...props} />
+        ) : view === "play" ? (
+          <Library {...props} />
+        ) : view === "rank" ? (
+          <Rankings {...props} initial={ranking} key={ranking} />
+        ) : view === "stats" ? (
+          <Stats {...props} />
+        ) : view === "friends" ? (
+          <Friends {...props} />
+        ) : play(game).done ? (
+          <Result
+            game={game}
+            games={games}
+            {...props}
+            save={save}
+            error={error}
+            undo={() => update({ ...game, turns: game.turns.slice(0, -1) })}
+          />
+        ) : (
+          <Match
+            game={game}
+            update={update}
+            modal={modal}
+            pause={() => go("home")}
+          />
+        )}
+      </main>
+      {popup && (
+        <Modal close={close} key={show}>
+          {show === "import" ? (
+            <ImportGuest
+              state={state}
+              finish={async () => {
+                await load();
+                close();
+              }}
+              close={close}
+            />
+          ) : show === "auth" ? (
+            <Auth state={state} finish={finish} />
+          ) : show === "profile" ? (
+            <>
+              <img className="avatar large" src="/avatar.webp" alt="" />
+              <h2>{user.name}</h2>
+              <p>
+                {state.preview ? "Compte de démonstration · " : ""}
+                {games.length} partie(s)
+              </p>
+              {hasGuest && (
+                <button
+                  className="link"
+                  onClick={() => modal({ type: "import" })}
+                >
+                  Importer mes parties invité
+                </button>
+              )}
+              <button
+                className="outline wide"
+                onClick={async () => {
+                  await api("logout", {});
+                  await finish();
+                  go("home");
+                }}
+              >
+                <LogOut size={17} />
+                Déconnexion
+              </button>
+            </>
+          ) : show === "setup" ? (
+            <Setup {...popup} user={user} start={start} />
+          ) : show === "calendar" ? (
+            <Calendar {...props} />
+          ) : show === "history" ? (
+            <>
+              <h2>{modes[popup.game.mode].title}</h2>
+              <p>Volée · Joueur · Points · Score</p>
+              <Log game={popup.game} />
+            </>
+          ) : show === "streak" ? (
+            <>
+              <Badge id={1} />
+              <h2>
+                {run} jour{run > 1 ? "s" : ""} de suite
+              </h2>
+              <p>
+                Valide un défi chaque jour pour prolonger ta série. Les défis
+                rattrapés comptent pour leur date d’origine.
+              </p>
+              <button
+                className="primary wide"
+                onClick={() => modal({ type: "calendar" })}
+              >
+                Voir le calendrier
+              </button>
+            </>
+          ) : (
+            <>
+              <Badge id={modes[popup.mode].badge} />
+              <h2>{modes[popup.mode].title}</h2>
+              {rules(popup.mode).map((r) => (
+                <p key={r}>{r}</p>
+              ))}
+              <button className="primary wide" onClick={close}>
+                Compris
+              </button>
+            </>
+          )}
+        </Modal>
+      )}
+    </>
+  );
+}
+createRoot(document.getElementById("root")).render(<App />);
