@@ -1,4 +1,4 @@
-import { play, modes, streak, today } from "./game.js";
+import { play, modes, today } from "./game.js";
 import { decode } from "./darts.js";
 export const titles = [
   "Bronze",
@@ -9,20 +9,17 @@ export const titles = [
   "Maître",
   "Légende",
 ];
-export const awards = [
-  ["Premier sang", "Valider un défi"],
-  ["Maximum", "Marquer 180 en une volée"],
-  ["Dans le mille", "Toucher le double bull"],
-  ["Inarrêtable", "Valider 7 jours consécutifs"],
-  ["Légendaire", "Finir un 501 en 9 fléchettes"],
-  ["Remontada", "Valider 3 défis le même jour"],
-  ["Sniper", "Réussir une finition supérieure à 100"],
-  ["Marathonien", "Terminer 100 parties"],
-  ["Collectionneur", "Obtenir les 8 autres succès"],
-];
-export const picture = (n) =>
-  n ? "/medal" + (n - 1) + ".webp" : "/avatar.webp";
-export function breakdown(games) {
+import { achievements } from "./achievements.js";
+export { awards, picture } from "./achievements.js";
+export function breakdown(games, prizes = []) {
+  const numbers = new Set(),
+    doubles = new Set(),
+    triples = new Set(),
+    formats = new Set(),
+    races = new Set();
+  const counts = { games: games.length, wins: prizes.length };
+  const inc = (k) => (counts[k] = (counts[k] || 0) + 1);
+  const peak = (k, v) => (counts[k] = Math.max(counts[k] || 0, v));
   let hits = [],
     best = 0,
     darts = 0,
@@ -44,16 +41,55 @@ export function breakdown(games) {
       const day = today(new Date(g.created));
       byDay[day] = (byDay[day] || 0) + 1;
     }
-    let remaining = m.start;
+    formats.add(g.mode);
+    if (g.names.length === 3 && s.winners.length === 1 && s.winners[0] === p)
+      inc("trio");
+    if (g.mode === "weekend" && g.weekend != null) {
+      races.add(g.weekend);
+      peak("weekend", p.score);
+    }
+    if (["count", "sprint"].includes(g.mode)) peak(g.mode, p.score);
+    if (g.mode === "around" && p.score === 20 && p.darts === 20) inc("clock");
+    if (g.mode === "cricket" && s.winners.includes(p)) {
+      inc("cricket");
+      if (g.names.length === 1 && p.darts === 8) inc("swiftCricket");
+    }
+    if (g.mode === "killer" && s.winners.includes(p)) inc("killer");
+    if (g.mode === "bob" && p.rounds === 20 && p.score >= 0) inc("bob");
+    if (g.mode === "doubles") peak("drill", p.score);
+    if (g.mode === "finish") peak("training", p.score);
+    let remaining = m.start,
+      chain = 0;
     for (const t of s.history) {
       if (t.player) continue;
       if (!m.precise) {
         visits.push(t.points);
         best = Math.max(best, t.points);
+        if (t.points >= 100) inc("tons");
+        if (t.points >= 140) inc("big");
+        if (t.points === 180) inc("maxima");
+        chain = t.points === 180 ? chain + 1 : 0;
+        peak("chain", chain);
       }
+      let centres = 0,
+        bulls = 0;
+      const shanghai = new Set();
       for (const coords of t.shots || []) {
         const hit = decode(coords);
         hits.push(hit);
+        if (hit.n === 25) {
+          centres++;
+          if (hit.k === 2) {
+            bulls++;
+            inc("bull");
+          }
+        } else if (hit.n > 0) {
+          numbers.add(hit.n);
+          if (hit.k === 2) doubles.add(hit.n);
+          if (hit.k === 3) triples.add(hit.n);
+          if (hit.n === 20 && hit.k === 3) inc("t20");
+          if (g.mode === "shanghai" && hit.n === t.round) shanghai.add(hit.k);
+        }
         const target =
           m.double &&
           (remaining === 50 ||
@@ -73,6 +109,9 @@ export function breakdown(games) {
         }
         remaining -= hit.value;
       }
+      peak("centres", centres);
+      peak("threeBull", bulls);
+      if (shanghai.size === 3) inc("shanghai");
       remaining = t.remaining;
     }
     if (!m.precise) {
@@ -80,26 +119,55 @@ export function breakdown(games) {
       points += p.points;
     }
     if (!m.rounds && !m.precise && p.score === 0) {
-      finishes.push(s.history.at(-1).points);
+      const last = s.history.at(-1);
+      finishes.push(last.points);
+      if (g.mode === "301" && p.darts <= 12) inc("express");
+      if (g.mode === "501") {
+        inc("classic");
+        if (p.darts <= 15) inc("fast");
+        if (!s.history.some((t) => t.player === 0 && t.bust)) inc("clean");
+      }
+      if (g.mode === "701") inc("endurance");
+      if (m.double) {
+        inc("outs");
+        peak("doubleFinish", last.points);
+        if (last.shots) {
+          const hit = decode(last.shots.at(-1));
+          if (hit.n === 16) inc("d16");
+          if (hit.n === 20) inc("d20");
+          if (hit.n === 25) inc("bullOut");
+        }
+      }
       if (g.mode === "501" && p.darts === 9) nine = true;
     }
   }
   const maxFinish = Math.max(0, ...finishes);
-  const unlocked = [
-    dates.size > 0,
-    best === 180,
-    hits.some((h) => h.value === 50),
-    [...dates].some((d) =>
-      Array.from({ length: 6 }, (_, i) => d - i - 1).every((n) => dates.has(n)),
-    ),
-    nine,
-    Object.values(byDay).some((n) => n >= 3),
-    maxFinish > 100,
-    games.length >= 100,
-  ];
-  unlocked.push(unlocked.every(Boolean));
+  let run = 0,
+    previous;
+  for (const d of [...dates].sort((a, b) => a - b)) {
+    run = d === previous + 1 ? run + 1 : 1;
+    peak("run", run);
+    previous = d;
+  }
+  const { values, unlocked } = achievements({
+    ...counts,
+    days: dates.size,
+    best,
+    nine: Number(nine),
+    catchup: Math.max(0, ...Object.values(byDay)),
+    finish: maxFinish,
+    shots: hits.length,
+    numbers: numbers.size,
+    doubles: doubles.size,
+    triples: triples.size,
+    modes: formats.size,
+    races: races.size,
+  });
   const xp =
-    games.length * 25 + dates.size * 50 + unlocked.filter(Boolean).length * 100;
+    prizes.length * 250 +
+    games.length * 25 +
+    dates.size * 50 +
+    unlocked.filter(Boolean).length * 100;
   const level = 1 + Math.floor(xp / 150);
   const rank =
     [1, 10, 25, 40, 50, 75, 100].filter((n) => level >= n).length - 1;
@@ -112,6 +180,8 @@ export function breakdown(games) {
     rank,
     level,
     unlocked,
+    values,
+    prizes,
     hits,
     visits,
     tries,

@@ -53,8 +53,8 @@ export const practices = {
     title: "Défi du week-end",
     badge: 2,
     rounds: 5,
-    desc: "Cinq volées pour faire le plein de bulles.",
-    help: "Le centre extérieur rapporte 25, le cœur 50. Les autres impacts valent zéro. Compare ton score en partageant la carte de résultat.",
+    desc: "Vise le centre en cinq volées de trois fléchettes.",
+    help: "Le centre extérieur rapporte 25, le cœur 50. Les autres impacts valent zéro. En course, le meilleur essai en solo du samedi ou du dimanche est classé.",
   },
 };
 for (const v of Object.values(practices)) {

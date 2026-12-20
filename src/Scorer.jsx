@@ -191,7 +191,13 @@ export function Scorer({ game, update, pause, modal, style = {}, extra }) {
           <Pause size={18} />
         </button>
         <div>
-          <small>{game.day === null ? "Partie libre" : "Défi quotidien"}</small>
+          <small>
+            {game.weekend != null
+              ? "Course classée"
+              : game.day === null
+                ? "Partie libre"
+                : "Défi quotidien"}
+          </small>
           <h2>{m.title}</h2>
         </div>
         <button

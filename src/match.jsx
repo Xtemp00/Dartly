@@ -31,7 +31,9 @@ export function Library({ setup, modal }) {
           <button
             key={v}
             className={"pastCard tone" + m.badge}
-            onClick={() => setup(v, null)}
+            onClick={() =>
+              v === "weekend" ? modal({ type: "weekend" }) : setup(v, null)
+            }
           >
             <Badge id={m.badge} />
             <div>
@@ -60,7 +62,10 @@ export function Setup({ mode, day, user, start }) {
     <>
       <Badge id={m.badge} />
       <h2>{m.title}</h2>
-      <p>{m.desc}</p>
+      <p>
+        {m.desc}
+        {mode === "weekend" ? " Partie libre sans classement." : ""}
+      </p>
       <strong>Joueurs sur cet appareil</strong>
       <div className="tabs">
         {["Solo", "Duo", "Trio"].map((t, i) => (
@@ -267,6 +272,8 @@ export function Pad({ game, update, state }) {
   );
 }
 export function Result({
+  state,
+  modal,
   game,
   games,
   look,
@@ -363,10 +370,12 @@ export function Result({
             <button className="primary" onClick={() => save(game)}>
               Réessayer
             </button>
-            {(valid || game.duel) && (
+            {(valid || game.duel || game.weekend != null) && (
               <button
                 className="outline"
-                onClick={() => save({ ...game, day: null, duel: null })}
+                onClick={() =>
+                  save({ ...game, day: null, duel: null, weekend: null })
+                }
               >
                 Sauver en partie libre
               </button>
@@ -377,22 +386,29 @@ export function Result({
           </>
         ) : games.some((g) => g.id === game.id) ? (
           <>
-            <Victory game={game} games={games} />
+            <Victory game={game} games={games} prizes={state.prizes} />
+            {game.weekend != null && state.offline && (
+              <p>Reconnecte-toi avant la clôture pour classer ton score.</p>
+            )}
             <button
               className="primary"
               onClick={() =>
                 valid
                   ? rank(game.day)
-                  : game.duel
-                    ? go("friends")
-                    : setup(game.mode, game.day)
+                  : game.weekend != null
+                    ? modal({ type: "weekend" })
+                    : game.duel
+                      ? go("friends")
+                      : setup(game.mode, game.day)
               }
             >
               {valid
                 ? "Voir le classement"
-                : game.duel
-                  ? "Voir le duel"
-                  : "Rejouer"}
+                : game.weekend != null
+                  ? "Voir la course"
+                  : game.duel
+                    ? "Voir le duel"
+                    : "Rejouer"}
               <ArrowRight size={18} />
             </button>
             <button className="link" onClick={() => go("home")}>

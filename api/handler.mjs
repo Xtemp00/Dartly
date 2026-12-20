@@ -1,3 +1,4 @@
+import { weekendTable, settle } from "./weekend.mjs";
 import { mobile } from "./mobile.mjs";
 import { club } from "./club.mjs";
 import {
@@ -209,6 +210,15 @@ export async function handle(request, { sql, ip, sendCode }) {
         )[0] || null
       : null;
     if (request.method === "GET") {
+      if (/^weekend\/\d+$/.test(route))
+        return json(
+          await weekendTable(
+            sql,
+            user,
+            Number(route.slice(8)),
+            url.searchParams.get("friends") === "1",
+          ),
+        );
       if (route === "state")
         return json(await loadState(sql, user, !!sendCode));
       if (/^ranking\/\d+$/.test(route))
@@ -252,6 +262,7 @@ export async function handle(request, { sql, ip, sendCode }) {
           return json({ backup });
         }
         if (body.action === "delete" && body.confirm === user.name) {
+          await settle(sql);
           await sql("delete from dartly.players where id=$1", [user.id]);
           return json({ ok: true }, 200, cookie());
         }

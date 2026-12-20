@@ -1,3 +1,4 @@
+import { RaceCard } from "./Weekend.jsx";
 import { Club, Standings } from "./Club.jsx";
 import { Level, Details } from "./Progress.jsx";
 
@@ -132,13 +133,7 @@ export function Home({ state, go, setup, modal, rank, info }) {
           </div>
         </div>
       </section>
-      {[0, 6].includes(new Date(day * 86400000).getUTCDay()) && (
-        <button className="panel quick" onClick={() => setup("weekend", null)}>
-          <Trophy />
-          Défi du week-end · Bull
-          <ChevronRight />
-        </button>
-      )}
+      <RaceCard state={state} modal={modal} />
       <div className="sectionTitle">
         <h2>
           <History />
@@ -319,7 +314,7 @@ export function Stats({ state, go, modal, info }) {
                 <div>
                   <small>
                     {g.day === null
-                      ? "Partie libre · " +
+                      ? (g.weekend != null ? "Course · " : "Partie libre · ") +
                         date(today(new Date(g.created)), true)
                       : "Défi du " + date(g.day, true)}
                   </small>
@@ -425,6 +420,7 @@ export function Rankings({ state, initial, setup, modal, go }) {
           </button>
         </div>
       </div>
+      <RaceCard state={state} modal={modal} compact />
       {state.cloud && state.user && (
         <details className="panel padded">
           <summary>Classements hebdomadaires et mensuels</summary>
@@ -571,6 +567,7 @@ export function Friends({ state, modal, load, start }) {
           </button>
         )}
       </div>
+      <RaceCard state={state} modal={modal} compact />
       {!state.user ? (
         <Empty
           title="Joue avec tes amis"

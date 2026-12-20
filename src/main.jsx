@@ -1,3 +1,4 @@
+import { Weekend } from "./Weekend.jsx";
 import { Mobile, Security, queue, sync, localState } from "./Mobile.jsx";
 import { Cup, advance } from "./Cup.jsx";
 import React, { useEffect, useMemo, useState } from "react";
@@ -267,8 +268,8 @@ function App() {
       modal(null);
   }, [state?.user?.id]);
   const info = useMemo(
-    () => (state ? breakdown(state.games) : null),
-    [state?.games],
+    () => (state ? breakdown(state.games, state.prizes) : null),
+    [state?.games, state?.prizes],
   );
   const draftKey = "active-" + (state?.user?.id || "guest");
   const draft = JSON.parse(localStorage.getItem(draftKey) || "null");
@@ -541,6 +542,8 @@ function App() {
               }}
               close={close}
             />
+          ) : show === "weekend" ? (
+            <Weekend {...props} apply={apply} draft={draft} />
           ) : show === "mobile" ? (
             <Mobile state={state} />
           ) : show === "security" || show === "recover" ? (
@@ -557,7 +560,12 @@ function App() {
           ) : show === "compare" ? (
             user && <Compare user={user} other={popup.other} info={info} />
           ) : show === "closet" ? (
-            <Closet info={info} look={look} apply={apply} />
+            <Closet
+              info={info}
+              look={look}
+              apply={apply}
+              initial={!!popup.gear}
+            />
           ) : show === "auth" ? (
             <Auth state={state} finish={finish} modal={modal} look={look} />
           ) : show === "profile" ? (
@@ -590,7 +598,7 @@ function App() {
                 )}
                 <button
                   className="link wide"
-                  onClick={() => modal({ type: "closet" })}
+                  onClick={() => modal({ type: "closet", gear: true })}
                 >
                   Équipement et succès
                 </button>

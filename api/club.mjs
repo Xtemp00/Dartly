@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { today, DAY } from "../src/game.js";
-import { breakdown } from "../src/progress.js";
+import { prizesFor } from "./weekend.mjs";
+import { breakdown, awards } from "../src/progress.js";
 import { fail } from "./scores.mjs";
 const gen = () => randomBytes(8).toString("hex");
 const friend = async (sql, uid, id) =>
@@ -44,16 +45,20 @@ export async function club(
     const rows = await sql("select game from dartly.matches where player=$1", [
       id,
     ]);
-    const { stats, unlocked, rank, level } = breakdown(rows.map((r) => r.game));
+    const prizes = await prizesFor(sql, id);
+    const { stats, unlocked, rank, level } = breakdown(
+      rows.map((r) => r.game),
+      prizes,
+    );
     if (action === "profile")
       return { name: p.name, look: p.look, stats, unlocked, rank, level };
     const clean = {};
     const limits = {
-      avatar: Array(10).fill(1),
+      avatar: Array(awards.length + 1).fill(1),
       frame: [1, 2, 4],
       theme: [1, 1, 3, 6],
       party: [1, 2, 4],
-      dart: [1, 2, 4],
+      dart: prizes.length ? [1, 2, 4, 1] : [1, 2, 4],
     };
     for (const [k, min] of Object.entries(limits)) {
       const n = style?.[k] ?? 0;

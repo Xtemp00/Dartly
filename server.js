@@ -1,3 +1,5 @@
+import { checkEntry } from "./src/weekend.js";
+import { cupSQL, weekendTable } from "./api/weekend.mjs";
 import express from "express";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -28,6 +30,18 @@ CREATE INDEX IF NOT EXISTS by_day ON matches(day,result);
 CREATE TABLE IF NOT EXISTS links(sender INTEGER,receiver INTEGER,accepted INTEGER,PRIMARY KEY(sender,receiver));
 `);
 const query = (sql) => db.prepare(sql);
+if (
+  !query("pragma table_info(matches)")
+    .all()
+    .some((col) => col.name === "weekend")
+)
+  db.exec("alter table matches add column weekend integer");
+db.exec(`create index if not exists by_weekend on matches(weekend,uid,result desc) where weekend is not null;
+create table if not exists weekend_results(weekend integer,viewer integer,player integer,result integer,place integer,participants integer, primary key(weekend,viewer,player));`);
+const cup = cupSQL(true);
+const cupQuery = (sql, params) =>
+  query(sql).all(Object.fromEntries(params.map((v, i) => ["$" + (i + 1), v])));
+const settleCup = () => cupQuery(cup.settle, [today() - 1]);
 query("INSERT OR IGNORE INTO config VALUES(1,?)").run(today());
 const { epoch } = query("SELECT epoch FROM config").get();
 const app = express();
@@ -188,6 +202,7 @@ function friends(id) {
 }
 app.get("/api/state", (req, res) => {
   const user = req.user || null;
+  if (user) settleCup();
   const games = user
     ? query("SELECT game FROM matches WHERE uid=? ORDER BY created DESC")
         .all(user.id)
@@ -199,8 +214,21 @@ app.get("/api/state", (req, res) => {
     preview,
     user,
     games,
+    prizes: user ? cupQuery(cup.prizes, [user.id]) : [],
     links: user ? friends(user.id) : [],
   });
+});
+app.get("/api/weekend/:weekend", async (req, res) => {
+  res.json(
+    await weekendTable(
+      cupQuery,
+      req.user,
+      Number(req.params.weekend),
+      req.query.friends === "1",
+      today(),
+      cup,
+    ),
+  );
 });
 app.get("/api/ranking/:day", (req, res) => {
   const day = Number(req.params.day);
@@ -241,6 +269,7 @@ app.post("/api/friends", (req, res) => {
   const other = query("SELECT id FROM users WHERE name=?").get(name.trim())?.id;
   if (!other || other === uid)
     fail("Indique le pseudo exact d’un autre joueur.");
+  settleCup();
   const link = friends(uid).find((f) => f.id === other);
   if (action === "remove" && link)
     query(
@@ -258,7 +287,7 @@ app.post("/api/friends", (req, res) => {
 });
 app.post("/api/game", (req, res) => {
   const uid = req.user.id,
-    { mode, names, turns, id, day } = req.body;
+    { mode, names, turns, id, day, weekend = null } = req.body;
   if (typeof id !== "string" || !/^[-a-z0-9]{8,50}$/.test(id))
     fail("Partie invalide");
   if (query("SELECT id FROM matches WHERE uid=? AND id=?").get(uid, id))
@@ -271,7 +300,9 @@ app.post("/api/game", (req, res) => {
       daily(day, epoch) !== mode)
   )
     fail("Ce défi a expiré. Enregistre-le en partie libre.");
-  const game = { id, day, mode, names, turns, created: Date.now() };
+  if (!checkEntry(req.body, today()))
+    fail("Course terminée ou participation invalide.");
+  const game = { id, day, mode, names, turns, weekend, created: Date.now() };
   let state;
   try {
     state = play(game);
@@ -282,8 +313,17 @@ app.post("/api/game", (req, res) => {
     fail("Partie incomplète.");
   game.names[0] = req.user.name;
   const result = query(
-    "INSERT OR IGNORE INTO matches VALUES(?,?,?,?,?,?,?)",
-  ).run(uid, id, day, mode, state.result, JSON.stringify(game), game.created);
+    "INSERT OR IGNORE INTO matches VALUES(?,?,?,?,?,?,?,?)",
+  ).run(
+    uid,
+    id,
+    day,
+    mode,
+    state.result,
+    JSON.stringify(game),
+    game.created,
+    weekend,
+  );
   if (!result.changes)
     fail("Ce défi est déjà validé. Enregistre-le en partie libre.", 409);
   res.json({ ok: true });
@@ -292,11 +332,9 @@ app.use("/api", (req, res) => res.status(404).json({ error: "Introuvable" }));
 app.use(express.static("dist"));
 app.use((err, req, res, next) => {
   if (!err.http && !err.status) console.error(err.message);
-  res
-    .status(err.http || err.status || 500)
-    .json({
-      error: err.http ? err.message : "Erreur de traitement. Réessaie.",
-    });
+  res.status(err.http || err.status || 500).json({
+    error: err.http ? err.message : "Erreur de traitement. Réessaie.",
+  });
 });
 app.listen(Number(env.PORT || 3000), "0.0.0.0", () =>
   console.log("Dartly prêt" + (preview ? " (démonstration)" : "")),

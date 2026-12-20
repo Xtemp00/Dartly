@@ -1,3 +1,5 @@
+import { prizesFor, settle } from "./weekend.mjs";
+import { checkEntry } from "../src/weekend.js";
 import { daily, modes, play, today } from "../src/game.js";
 
 // Paris, 20 December 2026. All deployments must use the same challenge rotation.
@@ -27,6 +29,7 @@ export async function loadState(sql, user, mail) {
     user,
     games,
     links,
+    prizes: user ? await prizesFor(sql, user.id) : [],
     cloud: true,
     look: user?.look,
     preview: false,
@@ -73,6 +76,7 @@ export async function friendAction(sql, uid, { name, action }) {
       "update dartly.friends set accepted=true where sender=$2 and receiver=$1 and not accepted returning sender",
   };
   if (!Object.hasOwn(statements, action)) fail("Action inconnue.");
+  await settle(sql);
   const rows = await sql(statements[action], [uid, other.id]);
   if (!rows.length) fail("Cette demande existe déjà ou a été annulée.");
   return { ok: true };
@@ -80,7 +84,8 @@ export async function friendAction(sql, uid, { name, action }) {
 export async function saveGame(
   sql,
   user,
-  { mode, names, turns, id, day, duel = null },
+  { mode, names, turns, id, day, duel = null, weekend = null },
+  now = today(),
 ) {
   if (
     typeof id !== "string" ||
@@ -106,7 +111,20 @@ export async function saveGame(
     );
     if (!valid.length) fail("Duel terminé ou indisponible.");
   }
-  const game = { mode, names, turns, id, day, duel, created: Date.now() };
+  if (!checkEntry({ mode, names, day, duel, weekend }, now))
+    fail(
+      "Course terminée ou participation invalide. Enregistre cette partie en jeu libre.",
+    );
+  const game = {
+    mode,
+    names,
+    turns,
+    id,
+    day,
+    duel,
+    weekend,
+    created: Date.now(),
+  };
   let state;
   try {
     state = play(game);
@@ -123,8 +141,8 @@ export async function saveGame(
     ...(shots ? { shots } : {}),
   }));
   const rows = await sql(
-    "insert into dartly.matches(player,uuid,day,result,game,duel) values ($1,$2,$3,$4,$5::jsonb,$6) on conflict do nothing returning uuid",
-    [user.id, id, day, state.result, JSON.stringify(game), duel],
+    "insert into dartly.matches(player,uuid,day,result,game,duel,weekend) values ($1,$2,$3,$4,$5::jsonb,$6,$7) on conflict do nothing returning uuid",
+    [user.id, id, day, state.result, JSON.stringify(game), duel, weekend],
   );
   if (
     !rows.length &&

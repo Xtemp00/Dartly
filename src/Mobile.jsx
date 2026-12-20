@@ -1,3 +1,4 @@
+import { liveWeekend } from "./weekend.js";
 import React, { useEffect, useState } from "react";
 import { api } from "./ui.jsx";
 import { today } from "./game.js";
@@ -49,6 +50,8 @@ export async function sync(data) {
         (g.day < today() - 2 || data.games.some((v) => v.day === g.day))
       )
         g = { ...g, day: null };
+      if (g.weekend != null && g.weekend !== liveWeekend(data.day))
+        g = { ...g, weekend: null };
       try {
         await api("game", { ...g, owner });
       } catch {

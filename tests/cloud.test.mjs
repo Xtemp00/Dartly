@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { handle } from "../api/handler.mjs";
+import { saturday } from "../src/weekend.js";
 import { today, daily, modes } from "../src/game.js";
 import { epoch } from "../api/scores.mjs";
 
@@ -24,6 +25,12 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
   await db.exec(
     await readFile(
       "netlify/database/migrations/20261220123000_mobile.sql",
+      "utf8",
+    ),
+  );
+  await db.exec(
+    await readFile(
+      "netlify/database/migrations/20261220153000_weekend.sql",
       "utf8",
     ),
   );
@@ -86,6 +93,11 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
   await a("game", game);
   await a("game", { ...game, id: "223456789" }, 409);
   assert.equal((await b("state")).games.length, 0);
+  const race = "weekend/" + saturday(day);
+  assert.equal((await guest(race)).count, 0);
+  await guest(race + "?friends=1", undefined, 401);
+  assert.equal((await a(race + "?friends=1")).count, 0);
+  await a("weekend/" + (saturday(day) + 7), undefined, 400);
   const route = "ranking/" + day;
   assert.equal((await guest(route)).rows[0].name, A.name);
   assert.equal((await b(route + "?friends=1")).count, 0);

@@ -62,7 +62,7 @@ export function Compare({ user, other, info }) {
             <img width={65} src={picture(p.look?.avatar)} alt="" />
             <strong>
               {titles[p.rank]} · Niv. {p.level}
-              <small>{awards[p.look?.avatar - 1]?.[0]}</small>
+              <small>{awards[p.look?.avatar - 1]?.name}</small>
             </strong>
           </div>
           <div className="listItem">

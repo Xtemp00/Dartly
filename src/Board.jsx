@@ -141,6 +141,13 @@ export function Board({ shots = [], onHit, heat, theme = 0, dart = 0, aim }) {
               ))}
             </linearGradient>
           ))}
+          <linearGradient id={id + "gold"} x2=".4" y2="1">
+            <stop stopColor="#fff4af" />
+            <stop offset=".35" stopColor="#ffba18" />
+            <stop offset=".55" stopColor="#fffadc" />
+            <stop offset=".8" stopColor="#ffd24d" />
+            <stop offset="1" stopColor="#c06407" />
+          </linearGradient>
           <radialGradient id={id + "edge"}>
             <stop offset="70%" stopColor="#0d0e18" />
             <stop offset="86%" stopColor="#1f202f" />
@@ -299,7 +306,7 @@ export function Board({ shots = [], onHit, heat, theme = 0, dart = 0, aim }) {
             </g>
             <circle r="8" fill="#15131f" stroke="#fff" strokeWidth="2" />
             <circle r="3.5" fill="#c0fb46" />
-            <g className="pin">
+            <g className={dart === 3 ? "pin golden" : "pin"}>
               <g transform="rotate(-45)">
                 <path
                   className="speed"
@@ -317,7 +324,7 @@ export function Board({ shots = [], onHit, heat, theme = 0, dart = 0, aim }) {
                   height="7.2"
                   rx="3.5"
                   stroke="#191525"
-                  fill={paint("wire")}
+                  fill={paint(dart === 3 ? "gold" : "wire")}
                 />
                 {[12, 15, 18, 21, 24, 27].map((v) => (
                   <path
@@ -329,7 +336,11 @@ export function Board({ shots = [], onHit, heat, theme = 0, dart = 0, aim }) {
                 ))}
                 <path
                   d="M34 0L43 -10 59 -7 55 0 59 7 43 10Z"
-                  fill={["#beff34", "#53eafa", "#ff8144"][dart] || "#beff34"}
+                  fill={
+                    dart === 3
+                      ? paint("gold")
+                      : ["#beff34", "#53eafa", "#ff8144"][dart] || "#beff34"
+                  }
                   stroke="#16142c"
                   strokeWidth="1.6"
                 />

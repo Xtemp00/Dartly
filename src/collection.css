@@ -1,0 +1,230 @@
+dialog:has(.locker),
+dialog:has(.collection) {
+  width: min(94%, 650px);
+  overscroll-behavior: contain;
+}
+article:has(.locker) {
+  padding: clamp(15px, 4vw, 27px);
+  background:
+    radial-gradient(ellipse 500px 370px at 90px -100px, #412568, transparent),
+    #171720;
+}
+.locker h2 {
+  margin: 5px 0 22px;
+}
+.locker > .tabs {
+  margin: 0 0 14px;
+}
+.locker > p {
+  margin: 11px 0 20px;
+  font-size: 13px;
+}
+.collection select {
+  width: 100%;
+  margin-bottom: 3px;
+}
+.collection .tabs {
+  margin: 6px 0 10px;
+}
+.collection .tabs button,
+.locker > .tabs button {
+  font-size: 13px;
+  padding: 10px 4px;
+}
+.collection h4 {
+  display: flex;
+  justify-content: space-between;
+  margin: 22px 0 12px;
+  align-items: center;
+  font-size: 17px;
+}
+.collection h4 span {
+  font-size: 12px;
+  color: #b9b3cf;
+  font-weight: 550;
+}
+.collection .medals {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.medalTile {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-direction: column;
+  position: relative;
+  gap: 0;
+  min-width: 0;
+  padding: 13px 10px;
+  border: 1px solid #393749;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 25%, #393249, transparent), #20202d;
+  color: #e5e2ef;
+}
+.medalTile.won {
+  border-color: #8269b1;
+  background:
+    radial-gradient(ellipse 80% 56% at 50% 22%, #583893, transparent), #28223c;
+}
+button.medalTile:hover {
+  border-color: var(--green);
+}
+.medalTile .medalState {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  border-radius: 50%;
+  width: 21px;
+  height: 21px;
+  background: #110d20af;
+  color: #e2d9f9;
+}
+.medalTile.won .medalState {
+  color: #1a1b22;
+  background: var(--green);
+}
+.collection .medalTile img {
+  opacity: 0.82;
+  filter: saturate(0.67);
+  width: min(100%, 108px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  transition: transform 0.28s;
+}
+.collection .medalTile.won img {
+  opacity: 1;
+  filter: drop-shadow(0 5px 9px #130628a1);
+}
+button.medalTile:hover img {
+  transform: translateY(-3px) rotate(5deg);
+}
+.medalTile strong {
+  font-size: 14px;
+  letter-spacing: -0.25px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.medalTile small {
+  font-weight: 475;
+  font-size: 12px;
+  color: #c0bbd2;
+  line-height: 1.34;
+  padding-bottom: 12px;
+}
+.medalValue {
+  margin-top: auto;
+  font-size: 11px;
+  font-weight: 690;
+  color: #d4cbf3;
+}
+.won .medalValue {
+  color: var(--green);
+}
+.medalTile progress {
+  margin-top: 5px;
+  width: 92%;
+  height: 5px;
+  accent-color: var(--purple);
+}
+.medalTile.won progress {
+  accent-color: var(--green);
+}
+.outfit {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 10px;
+  text-align: center;
+}
+.outfit small,
+.outfit strong {
+  display: block;
+  margin: 5px 0;
+}
+.outfit .demoBoard {
+  margin: 10px 0 20px;
+  max-width: 49%;
+}
+.goldPick,
+.goldNote {
+  color: #ffd876;
+}
+.goldNote {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 650;
+  font-size: 13px;
+}
+.rewardStrip {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 15px auto;
+  animation: win 0.55s 1.2s both;
+}
+.rewardStrip span {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 82px;
+  font-size: 11px;
+  font-weight: 660;
+  line-height: 1.3;
+}
+.rewardStrip img {
+  height: 56px;
+  object-fit: contain;
+}
+@media (max-width: 480px) {
+  .collection .medals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .medalTile {
+    padding: 10px;
+  }
+  .collection .medalTile img {
+    width: 87px;
+  }
+  .locker .level {
+    padding: 10px;
+    font-size: 14px;
+  }
+  .locker .level small {
+    font-size: 12px;
+  }
+  .collection .tabs button {
+    font-size: 12px;
+  }
+}
+.awardFilters {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 6px 0 8px;
+  background: #171720;
+}
+dialog:has(.locker) .close {
+  position: sticky;
+  top: 10px;
+  float: right;
+  z-index: 5;
+  margin-bottom: -34px;
+  background: #34294b;
+}
+.locker .awardFilters .tabs {
+  margin-right: 42px;
+}
+@media (max-width: 390px) {
+  .locker .awardFilters .tabs button {
+    font-size: 11px;
+    padding: 9px 2px;
+  }
+}

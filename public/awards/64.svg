@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+ <title>Cadran parfait</title>
+ <defs>
+ <linearGradient id="metal" x2=".35" y2="1"><stop stop-color="#ecfbff"/><stop offset=".23" stop-color="#83d2fc"/><stop offset=".45" stop-color="#ecfbff"/><stop offset=".6" stop-color="#83d2fc"/><stop offset=".85" stop-color="#2b4470"/><stop offset="1" stop-color="#83d2fc"/></linearGradient>
+ <radialGradient id="gem" cx=".35" cy=".14" r=".92"><stop stop-color="#72ffee"/><stop offset=".43" stop-color="#008d9f"/><stop offset=".85" stop-color="#032747"/><stop offset="1" stop-color="#008d9f"/></radialGradient>
+ <linearGradient id="gloss" x2=".75" y2="1"><stop stop-color="white" stop-opacity=".6"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <g id="mark" transform="translate(66 61) scale(2.84)" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></g>
+ <g id="side">
+ <path d="M64 120 33 185 70 177 84 197 103 151Z" fill="url(#gem)" stroke="#83d2fc" stroke-width="3"/>
+ </g></defs>
+ <use href="#side"/><use href="#side" transform="translate(200 0) scale(-1 1)"/>
+ <polygon points="143,20.5 186,95 143,169.5 57,169.5 14,95 57,20.5" transform="translate(0 6)" fill="#2b4470" stroke="#032747" stroke-width="9" stroke-linejoin="round"/>
+ <polygon points="143,20.5 186,95 143,169.5 57,169.5 14,95 57,20.5" fill="url(#metal)" stroke="url(#metal)" stroke-width="6" stroke-linejoin="round"/>
+ <polygon points="143,20.5 186,95 175,95 137.5,30" fill="#83d2fc" opacity=".60"/><polygon points="186,95 143,169.5 137.5,160 175,95" fill="#ecfbff" opacity=".60"/><polygon points="143,169.5 57,169.5 62.5,160 137.5,160" fill="#83d2fc" opacity=".60"/><polygon points="57,169.5 14,95 25,95 62.5,160" fill="#2b4470" opacity=".60"/><polygon points="14,95 57,20.5 62.5,30 25,95" fill="#83d2fc" opacity=".60"/><polygon points="57,20.5 143,20.5 137.5,30 62.5,30" fill="#ecfbff" opacity=".60"/>
+ <polygon points="137.5,30 175,95 137.5,160 62.5,160 25,95 62.5,30" fill="url(#gem)" stroke="#2b4470" stroke-width="3"/>
+ <circle cx="100" cy="95" r="63" fill="#032747" stroke="url(#metal)" stroke-width="3"/>
+ <circle cx="100" cy="95" r="56" fill="url(#gem)" stroke="#72ffee" stroke-width="2"/>
+ <circle cx="100" cy="95" r="60" fill="none" stroke="#72ffee" stroke-dasharray="1 9" stroke-width="3"/>
+ <path d="M47 86Q60 18 140 57Q108 57 47 108Z" fill="url(#gloss)" opacity=".55"/>
+ <use href="#mark" transform="translate(0 4)" stroke="#032747" stroke-width="3.3"/>
+ <use href="#mark" stroke="url(#metal)" stroke-width="2.7"/>
+ <use href="#mark" stroke="#ecfbff" stroke-width="1.15"/>
+ <g fill="url(#metal)" stroke="#2b4470" stroke-width="2"><path transform="translate(100 159)" d="M0-10 9 0 0 11 -9 0Z"/></g>
+ <path d="M0-12 3-3 12 0 3 3 0 12 -3 3 -12 0 -3-3Z" transform="translate(37 48) scale(1)" fill="white"/><path d="M0-12 3-3 12 0 3 3 0 12 -3 3 -12 0 -3-3Z" transform="translate(160 129) scale(0.63)" fill="white"/><path d="M0-12 3-3 12 0 3 3 0 12 -3 3 -12 0 -3-3Z" transform="translate(51 35) scale(0.4)" fill="white"/>
+ </svg>

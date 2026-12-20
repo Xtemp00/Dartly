@@ -1,130 +1,10 @@
 import React, { useState } from "react";
-import { Share2, Lock, ChevronRight } from "lucide-react";
-import { breakdown, awards, picture, titles } from "./progress.js";
+import { Share2 } from "lucide-react";
+import { breakdown, awards, picture } from "./progress.js";
 import { Board } from "./Board.jsx";
 import { play, modes, metric } from "./game.js";
 import "./features.css";
-export function Medals({ unlocked }) {
-  return (
-    <div className="medals">
-      {awards.map(([name, desc], i) => (
-        <div key={i} className={unlocked[i] ? "won" : ""}>
-          <img src={picture(i + 1)} alt="" />
-          <strong>{name}</strong>
-          <small>{desc}</small>
-        </div>
-      ))}
-    </div>
-  );
-}
-export function Level({ info, open }) {
-  return (
-    <button className="panel level" onClick={open}>
-      <img width="62" src={picture(info.rank + 1)} alt="" />
-      <div>
-        <strong>
-          {titles[info.rank]} · Niveau {info.level}
-        </strong>
-        <small>
-          {info.xp} XP · {info.unlocked.filter(Boolean).length}/9 succès
-        </small>
-        <progress max="150" value={info.xp % 150} />
-      </div>
-      <ChevronRight />
-    </button>
-  );
-}
-export function Closet({ info, look, apply }) {
-  const [style, edit] = useState(look),
-    [error, set] = useState("");
-  const choices = {
-    theme: ["Électrique", "Classique", "Lagune", "Royal"],
-    dart: ["Citron", "Glace", "Feu"],
-    frame: ["Violet", "Cyan", "Or"],
-    party: ["Éclats", "Néon", "Aurore"],
-  };
-  const labels = {
-    theme: "Cible",
-    dart: "Fléchettes",
-    frame: "Cadre",
-    party: "Victoire",
-  };
-  return (
-    <>
-      <h2>Mon équipement</h2>
-      <Level
-        info={info}
-        open={() =>
-          document
-            .querySelector(".medals")
-            ?.scrollIntoView({ behavior: "smooth" })
-        }
-      />
-      <p>
-        25 XP par partie, 50 XP de plus par défi et 100 par succès. Un niveau
-        tous les 150 XP.
-      </p>
-      <strong>Avatar et titre</strong>
-      <div className="picker">
-        {[true, ...info.unlocked].map((ok, i) => (
-          <button
-            key={i}
-            className={i === style.avatar ? "selected" : ""}
-            title={i ? awards[i - 1][0] : "Ninja"}
-            disabled={!ok}
-            onClick={() => edit({ ...style, avatar: i })}
-          >
-            <img
-              src={picture(i)}
-              width="42"
-              alt={i ? awards[i - 1][0] : "Ninja"}
-            />
-            {!ok && <Lock size={15} />}
-          </button>
-        ))}
-      </div>
-      <div className="demoBoard">
-        <Board theme={style.theme} dart={style.dart} shots={[[0, 0]]} />
-      </div>
-      {Object.entries(choices).map(([field, list]) => (
-        <div key={field}>
-          <strong>{labels[field]}</strong>
-          <div className="picker">
-            {list.map((name, i) => {
-              const level = field === "theme" ? [1, 1, 3, 6][i] : [1, 2, 4][i];
-              return (
-                <button
-                  key={name}
-                  disabled={info.level < level}
-                  className={(style[field] || 0) === i ? "selected" : ""}
-                  onClick={() => edit({ ...style, [field]: i })}
-                >
-                  {name}
-                  {info.level < level ? " · Niv. " + level : ""}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-      {error && <p role="alert">{error}</p>}
-      <button
-        className="primary wide"
-        onClick={async () => {
-          try {
-            await apply(style);
-          } catch (e) {
-            set(e.message);
-          }
-        }}
-      >
-        Équiper
-      </button>
-      <h2 className="sectionTitle">Mes succès</h2>
-      <Medals unlocked={info.unlocked} />
-    </>
-  );
-}
+export { Medals, Level, Closet } from "./Collection.jsx";
 export function Details({ games }) {
   const { hits, visits, tries, success, train, stats } = breakdown(games);
   return (
@@ -228,24 +108,31 @@ async function shareGame(g) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-export function Victory({ game, games }) {
-  const after = breakdown(games),
-    before = breakdown(games.filter((g) => g.id !== game.id));
+export function Victory({ game, games, prizes }) {
+  const after = breakdown(games, prizes),
+    before = breakdown(
+      games.filter((g) => g.id !== game.id),
+      prizes,
+    );
   const [error, warn] = useState(false);
   return (
     <>
       <strong className="good">
         +{after.xp - before.xp} XP · Niveau {after.level}
       </strong>
-      {awards.map(
-        ([label], i) =>
-          after.unlocked[i] &&
-          !before.unlocked[i] && (
-            <div className="reward" key={i}>
-              <img src={picture(i + 1)} width="60" alt="" />
-              {label} débloqué !
-            </div>
-          ),
+      {after.unlocked.some((ok, i) => ok && !before.unlocked[i]) && (
+        <div className="rewardStrip" aria-label="Succès débloqués">
+          {awards.map(
+            ({ name }, i) =>
+              after.unlocked[i] &&
+              !before.unlocked[i] && (
+                <span key={i}>
+                  <img src={picture(i + 1)} alt="" width="56" />
+                  {name}
+                </span>
+              ),
+          )}
+        </div>
       )}
       <button
         className="link"
