@@ -1,5 +1,12 @@
 # Historique des versions
 
+## [0.9.0] — Collection et course entre amis
+
+- 81 succès en neuf séries. Les 72 nouvelles illustrations servent aussi d’avatars. Les filtres séparent les médailles obtenues de celles à débloquer.
+- Course du week-end classée sur le meilleur essai en solo, avec vues Monde et Entre amis. Les résultats des éditions précédentes restent consultables.
+- 250 XP par victoire entre amis et fléchettes dorées permanentes dès la première. Les égalités en tête sont récompensées.
+- Migration PostgreSQL `20261220153000_weekend.sql` et mise à jour automatique du schéma de la démo SQLite. Les parties libres existantes ne sont pas publiées.
+
 ## [0.8.0] — Calendrier mensuel
 
 - Vue par mois, semaines du lundi au dimanche, navigation tactile et au clavier, retour direct à aujourd’hui.
@@ -65,3 +72,5 @@ Le mode démo affiche le code de validation sur l’écran. Utiliser des identif
 [0.7.0]: https://github.com/Xtemp00/Dartly/releases/tag/v0.7.0
 
 [0.8.0]: https://github.com/Xtemp00/Dartly/releases/tag/v0.8.0
+
+[0.9.0]: https://github.com/Xtemp00/Dartly/releases/tag/v0.9.0

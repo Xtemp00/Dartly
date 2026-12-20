@@ -99,7 +99,7 @@ try {
   assert.equal(data.games[0].weekend, day);
   assert.equal(play(data.games[0]).result, 750);
   await press("Voir la course");
-  await dial.getByText("En tête").waitFor();
+  await dial.getByText("En tête", { exact: true }).waitFor();
   await snap("race-lead");
   data.day = day + 2;
   data.prizes = [{ weekend: day, result: 750, participants: 3 }];

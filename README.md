@@ -20,10 +20,20 @@ Dans **Jouer**, sélectionne un mode. Touche chaque zone atteinte ou maintiens l
 
 <img src="docs/cible.png" width="325" alt="Cible tactile avec trois fléchettes et décompte en direct du 501">
 
-- Les statistiques se filtrent par période et par mode. Ouvre la jauge de niveau pour consulter les neuf succès et changer de cible ou de fléchettes.
+- Les statistiques se filtrent par période et par mode. Ouvre la jauge de niveau pour consulter les 81 succès et changer de cible ou de fléchettes.
 - Les entraînements comprennent Cricket, Shanghai, Killer, Around the Clock, Bob’s 27, les doubles, les finitions et le défi du week-end. Un tournoi en 301 accepte quatre ou huit personnes et reste sur cet appareil.
 - Sur Netlify, **Amis** regroupe les duels de 24 h, les ligues privées et les réactions. Les invitations fonctionnent par code, lien et QR code. Seuls les titulaires de compte qui activent leur profil public partagent leurs statistiques détaillées. Les classements des défis restent publics.
 - Les points de classement périodique valent 5, 3 et 2 pour les trois premières places de chaque défi et 1 pour les autres. Le classement d’une ligue se calcule entre ses membres.
+
+## Course du week-end et collection
+
+Ouvre **Défi du week-end** depuis l’accueil, le classement ou les amis. La course classée est en solo avec un compte. Joue cinq volées de trois fléchettes du samedi à 0 h au dimanche à 23 h 59, heure de Paris. Le centre extérieur vaut 25 points et le cœur 50. Les essais sont illimités. Ton meilleur score est affiché avec ton pseudo. Synchronise tes parties avant la clôture. Les parties libres et les anciennes séances d’entraînement ne sont pas classées.
+
+Le classement mondial est séparé de la course entre amis. Chacun concourt avec ses amis acceptés à la clôture. Il faut au moins un ami participant pour gagner un cadeau. En cas d’égalité pour la première place, chaque premier reçoit 250 XP et débloque définitivement les fléchettes en or. La récompense apparaît dans la course et dans **Mes succès → Équipement**. Les résultats entre amis sont enregistrés à la première consultation après la clôture ou avant une modification des amitiés ou une suppression de compte. Les récompenses s’appliquent automatiquement une seule fois par édition.
+
+Les [neuf séries de neuf médailles](docs/collection.png) proposent un avatar et 100 XP pour chaque succès. Les huit premiers succès restent les seuls prérequis de Collectionneur. Les statistiques d’impact nécessitent la cible tactile. `npm run awards` régénère les 72 illustrations SVG de la collection à partir des emblèmes Lucide. Leur licence se trouve dans `artwork/LUCIDE-LICENSE.txt`.
+
+<img src="docs/course.png" width="300" alt="Exemple de course entre amis"> <img src="docs/succes.png" width="300" alt="Collection de succès du week-end">
 
 ## Sur téléphone
 
