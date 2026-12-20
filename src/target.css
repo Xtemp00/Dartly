@@ -84,7 +84,7 @@ main:has(.arena) {
   font-family: Inter, sans-serif;
 }
 .pin {
-  animation: plant 0.46s linear both;
+  animation: plant 0.61s linear both;
   filter: drop-shadow(1px 3px 1.4px #0008);
 }
 .landed circle {
@@ -92,7 +92,7 @@ main:has(.arena) {
 }
 @keyframes plant {
   0% {
-    transform: translate(165px, -211px) scale(2.4);
+    transform: translate(128px, -128px) scale(2.15);
     opacity: 0;
   }
   12% {
@@ -410,8 +410,38 @@ main:has(.arena) {
     min-height: 440px;
   }
 }
-.pin {
-  animation-duration: 0.61s;
+.landed {
+  pointer-events: none;
+}
+.glints {
+  animation: glint 0.52s ease-out both;
+}
+@keyframes glint {
+  0%,
+  35% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  39% {
+    opacity: 1;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.95);
+  }
+}
+.speed {
+  animation: trail 0.2s linear both;
+}
+@keyframes trail {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  65% {
+    opacity: 0.72;
+  }
 }
 .landed .ripple {
   animation: ripple 0.65s both;

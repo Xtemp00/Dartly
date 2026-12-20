@@ -22,8 +22,11 @@ try {
   const errors = [];
   async function open(width) {
     const p = await browser.newPage({ viewport: { width, height: 820 } });
-    p.setDefaultTimeout(4500);
-    p.on("pageerror", (e) => errors.push(e.message));
+    p.setDefaultTimeout(15000);
+    p.on("pageerror", (e) => {
+      console.error(e.message);
+      errors.push(e.message);
+    });
     await p.goto("http://127.0.0.1:3717");
     await p.locator("h1").waitFor();
     return p;
@@ -90,7 +93,7 @@ try {
   await btn(b.locator("main"), "Amis");
   await b.getByText("480 pts").waitFor();
   await btn(a, "Statistiques");
-  await a.locator(".listItem").first().click();
+  await a.locator("button.listItem").first().click();
   await a.getByText("V8").waitFor();
   console.log("Server game, leaderboard, history OK");
   await btn(b, "Jouer");

@@ -1,4 +1,4 @@
-import {preview,sectors} from "./practice.js"
+import { preview, sectors } from "./practice.js";
 import React, { useEffect, useState } from "react";
 import {
   Target,
@@ -11,8 +11,6 @@ import {
   Pause,
   CircleHelp,
   ChevronRight,
-  Edit3,
-  Maximize2,
 } from "lucide-react";
 import { modes, play } from "./game.js";
 import { visit, decode, checkout, miss } from "./darts.js";
@@ -56,7 +54,7 @@ export function Scorer({ game, update, pause, modal, style = {}, extra }) {
     p = players[active],
     m = modes[game.mode];
   const [keyboard, switchInput] = useState(
-    localStorage.getItem("pad") === "1" && !m.precise,
+    !game.pending?.length && localStorage.getItem("pad") === "1" && !m.precise,
   );
   const [sound, setSound] = useState(localStorage.getItem("voice") === "1");
   const [flash, setFlash] = useState(""),
@@ -69,11 +67,41 @@ export function Scorer({ game, update, pause, modal, style = {}, extra }) {
     }
   }, [flash]);
   const shots = game.pending || [];
-  const v = m.precise ? preview(game.mode,state,shots) : visit(p.score, shots, m),
+  const v = m.precise
+      ? preview(game.mode, state, shots)
+      : visit(p.score, shots, m),
     last = history.at(-1);
-  if(m.precise)extra={preview:v,hint:editing>=0?"Remplace la fléchette":v.hint,aim:v.aim,detail:game.mode==="cricket"?<div className="cricket">{sectors.map(n=><div key={n}><b>{n===25?"B":n}</b>{v.players.map((pl,i)=><span className={i===active?"good":""} key={i}>{["·","/","×","⊗"][pl.marks[n]]}</span>)}</div>)}</div>:game.mode==="killer"?<div className="killer">{v.players.map(o=><small key={o.name}>{o.name} · {o.number} {o.killer?"⚡":""} · {o.score} ♥</small>)}</div>:null}
+  if (m.precise)
+    extra = {
+      preview: v,
+      hint: editing >= 0 ? "Remplace la fléchette" : v.hint,
+      aim: v.aim,
+      detail:
+        game.mode === "cricket" ? (
+          <div className="cricket">
+            {sectors.map((n) => (
+              <div key={n}>
+                <b>{n === 25 ? "B" : n}</b>
+                {v.players.map((pl, i) => (
+                  <span className={i === active ? "good" : ""} key={i}>
+                    {["·", "/", "×", "⊗"][pl.marks[n]]}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : game.mode === "killer" ? (
+          <div className="killer">
+            {v.players.map((o) => (
+              <small key={o.name}>
+                {o.name} · {o.number} {o.killer ? "⚡" : ""} · {o.score} ♥
+              </small>
+            ))}
+          </div>
+        ) : null,
+    };
   const route =
-    !m.rounds && !v.ready && !m.precise
+    !m.rounds && !v.ready && !m.precise && editing < 0
       ? checkout(v.remaining, 3 - shots.length, m.double)
       : [];
   function change(next) {
@@ -107,7 +135,12 @@ export function Scorer({ game, update, pause, modal, style = {}, extra }) {
         : shots.map((s, i) => (i === editing ? xy : s));
     if (editing >= 0) {
       for (let i = 1; i < list.length; i++)
-        if ((m.precise?preview(game.mode,state,list.slice(0,i)):visit(p.score,list.slice(0,i),m)).ready) {
+        if (
+          (m.precise
+            ? preview(game.mode, state, list.slice(0, i))
+            : visit(p.score, list.slice(0, i), m)
+          ).ready
+        ) {
           list.length = i;
           break;
         }
@@ -141,7 +174,7 @@ export function Scorer({ game, update, pause, modal, style = {}, extra }) {
   };
   const text =
     editing >= 0
-      ? "Replace la fléchette " + (editing + 1)
+      ? "Corrige la fléchette " + (editing + 1)
       : v.bust
         ? "Score dépassé · volée annulée"
         : v.finish
@@ -247,7 +280,7 @@ export function Scorer({ game, update, pause, modal, style = {}, extra }) {
               <div className="throwLine">
                 <span>Ta volée</span>
                 <strong aria-live="polite">
-                  {v.value} <small>pts</small>
+                  {m.precise ? v.points : v.value} <small>pts</small>
                 </strong>
               </div>
               <div className="darts">

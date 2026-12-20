@@ -1,0 +1,142 @@
+import express from "express";
+import { PGlite } from "@electric-sql/pglite";
+import { readdir, readFile } from "node:fs/promises";
+import { chromium } from "playwright";
+import { handle } from "../api/handler.mjs";
+import assert from "node:assert/strict";
+import { once } from "node:events";
+const db = new PGlite();
+for (const file of (await readdir("netlify/database/migrations")).sort())
+  await db.exec(await readFile("netlify/database/migrations/" + file, "utf8"));
+const app = express();
+app.use("/api", express.text({ type: "*/*" }), async (req, res) => {
+  const r = await handle(
+    new Request("http://127.0.0.1" + req.originalUrl, {
+      method: req.method,
+      headers: req.headers,
+      body: req.body || undefined,
+    }),
+    { sql: async (q, p) => (await db.query(q, p)).rows, ip: req.ip },
+  );
+  res
+    .status(r.status)
+    .set(Object.fromEntries(r.headers))
+    .send(await r.text());
+});
+app.use(express.static("dist"));
+const server = app.listen(0, "127.0.0.1");
+await once(server, "listening");
+const host = "http://127.0.0.1:" + server.address().port;
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
+});
+const page = await browser.newPage({
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+});
+const errors = [];
+page.on("pageerror", (e) => {
+  errors.push(e.message);
+  console.error(e.message);
+});
+const press = (name) => page.getByRole("button", { name, exact: true }).click();
+const snap = async (name) => {
+  if (process.env.CAPTURE)
+    await page.screenshot({ path: process.env.CAPTURE + "/" + name + ".png" });
+};
+page.setDefaultTimeout(15000);
+try {
+  await page.goto(host);
+  await press("Connexion");
+  await press("Créer un compte");
+  await page.getByLabel("Pseudo public").fill("Lucie");
+  await page.locator("input[type=password]").fill("fictional-pass-12");
+  await press("Valider mon inscription");
+  await page.getByRole("button", { name: "Mon profil" }).waitFor();
+  await press("Jouer");
+  await page.getByText("501 Classique").click();
+  await press("Commencer");
+  const board = page.locator(".dartboard");
+  await board.waitFor();
+  await page.waitForTimeout(500);
+  const box = await board.boundingBox();
+  const tap = (x, y) =>
+    page.touchscreen.tap(
+      box.x + (box.width * (x + 250)) / 500,
+      box.y + (box.height * (y + 250)) / 500,
+    );
+  await tap(-5, -118);
+  await page.locator(".pin").waitFor();
+  assert.equal(
+    await page
+      .locator(".pin")
+      .evaluate((el) => getComputedStyle(el).animationName),
+    "plant",
+  );
+  await tap(0, -153);
+  await tap(0, 0);
+  assert.equal(await page.locator(".landed").count(), 3);
+  assert.equal(await page.locator(".ripple").count(), 3);
+  await page.getByText("371", { exact: true }).waitFor();
+  await page.waitForTimeout(720);
+  await snap("phone-board");
+  await press("Fléchette 2 S20");
+  await tap(5, -118);
+  await press("Retirer une fléchette");
+  await tap(0, -122);
+  await page.getByText("321", { exact: true }).waitFor();
+  await press("Valider");
+  await page.getByText("Volée 2").waitFor();
+  await press("Mettre en pause");
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.context().setOffline(true);
+  await page.reload();
+  await page.getByText("Reprendre", { exact: false }).click();
+  await press("Clavier et scores rapides");
+  await press("180");
+  await press("Valider");
+  for (const n of ["1", "4", "1"]) await press(n);
+  await press("Valider");
+  await page.locator("dialog").getByText("3", { exact: true }).click();
+  await page.getByText("Rejouer").waitFor();
+  await page.context().setOffline(false);
+  await page.waitForFunction(() => localStorage.getItem("pending-1") === "[]");
+  await press("Retour à l’accueil");
+  await press("Statistiques");
+  await page.locator(".map").waitFor();
+  await snap("heat");
+  await page.locator(".level").click();
+  await snap("medals");
+  await press("Fermer");
+  await press("Amis");
+  await press("Lancer un duel");
+  await page.locator("canvas").waitFor();
+  await page.waitForFunction(
+    () => document.querySelector("canvas").width === 215,
+  );
+  await snap("qr");
+  await press("Fermer");
+  await press("Ligues");
+  await page.getByPlaceholder("Nom de ligue").fill("Les amis");
+  await press("Créer");
+  await page.locator("canvas").waitFor();
+  await press("Fermer");
+  await press("Jouer");
+  await page.getByText("Cricket", { exact: true }).click();
+  await press("Commencer");
+  await page.locator(".cricket").waitFor();
+  await page.waitForTimeout(400);
+  await snap("cricket");
+  assert.deepEqual(errors, []);
+  console.log(
+    "Touch input, shot correction, offline finish and sync, heat map, achievements, QR duels, leagues and Cricket OK",
+  );
+} catch (e) {
+  await snap("failed");
+  console.log((await page.locator("body").innerText()).slice(-800));
+  throw e;
+} finally {
+  await browser.close();
+  server.close();
+  await db.close();
+}

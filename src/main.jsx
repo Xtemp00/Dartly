@@ -1,5 +1,6 @@
-import {Cup,advance} from "./Cup.jsx"
-import React, { useEffect, useState } from "react";
+import { Mobile, Security, queue, sync, localState } from "./Mobile.jsx";
+import { Cup, advance } from "./Cup.jsx";
+import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   House,
@@ -30,10 +31,10 @@ import {
 } from "./ui.jsx";
 import { Library, Setup, Result } from "./match.jsx";
 
-import {Scorer as Match} from "./Scorer.jsx";
-import {Closet} from "./Progress.jsx"
-import {breakdown,picture} from "./progress.js"
-import {Compare,Invite,Visibility,inviteCode} from "./Club.jsx";
+import { Scorer as Match } from "./Scorer.jsx";
+import { Closet } from "./Progress.jsx";
+import { breakdown, picture } from "./progress.js";
+import { Compare, Invite, Visibility, inviteCode } from "./Club.jsx";
 const nav = [
   ["home", "Accueil", House],
   ["play", "Jouer", Gamepad2],
@@ -41,7 +42,7 @@ const nav = [
   ["stats", "Statistiques", ChartNoAxesColumn],
   ["friends", "Amis", Users],
 ];
-function Auth({ state, finish }) {
+function Auth({ state, finish, modal, look }) {
   const [action, set] = useState("login"),
     [draft, change] = useState({ email: "", password: "", name: "", code: "" }),
     [error, warn] = useState(""),
@@ -81,7 +82,7 @@ function Auth({ state, finish }) {
   }
   return (
     <>
-      <img className="avatar large" src="/avatar.webp" alt="" />
+      <img className="avatar large" src={picture(look.avatar)} alt="" />
       <h2>
         {verify
           ? "Confirme ton compte"
@@ -147,8 +148,8 @@ function Auth({ state, finish }) {
             {usernameAuth && !login && (
               <p>
                 Ton pseudo apparaît au classement. Garde ton mot de passe en
-                lieu sûr, la récupération par e-mail n’est pas encore
-                disponible.
+                lieu sûr, génère un code de secours dans ton profil après
+                inscription.
               </p>
             )}
             <label>
@@ -176,6 +177,14 @@ function Auth({ state, finish }) {
                   : "Obtenir mon code"}
         </button>
       </form>
+      {state.cloud && login && (
+        <button
+          className="link wide"
+          onClick={() => modal({ type: "recover" })}
+        >
+          Mot de passe oublié
+        </button>
+      )}
       <button
         className="link wide"
         onClick={() => reset(login || verify ? "signup" : "login")}
@@ -240,28 +249,51 @@ function ImportGuest({ state, finish, close }) {
 }
 function App() {
   const [state, setState] = useState(null),
-    [view, setView] = useState(inviteCode()?"friends":"home"),
+    [view, setView] = useState(inviteCode() ? "friends" : "home"),
     [popup, modal] = useState(null),
     [ranking, setRank] = useState(),
     [game, changeGame] = useState(null),
     [error, warn] = useState(""),
     [failure, fail] = useState("");
+  useEffect(() => {
+    // Keep an unfinished match with its original player when a session changes.
+    if (state && game && (game.ownerId ?? null) !== (state.user?.id ?? null))
+      go("home");
+    if (
+      state &&
+      !state.user &&
+      ["profile", "security", "compare", "invite"].includes(popup?.type)
+    )
+      modal(null);
+  }, [state?.user?.id]);
+  const info = useMemo(
+    () => (state ? breakdown(state.games) : null),
+    [state?.games],
+  );
   const draftKey = "active-" + (state?.user?.id || "guest");
   const draft = JSON.parse(localStorage.getItem(draftKey) || "null");
   async function load() {
     try {
       const data = await api("state");
+      await sync(data);
       if (!data.user)
         data.games = JSON.parse(localStorage.getItem("guest") || "[]");
       setState(data);
       fail("");
       return data;
     } catch {
-      fail("Connexion au serveur impossible.");
+      setState((prev) => (prev ? { ...prev, offline: true } : localState()));
     }
   }
   useEffect(() => {
     load();
+    window.addEventListener("online", load);
+    const offline = () => setState((s) => (s ? { ...s, offline: true } : s));
+    window.addEventListener("offline", offline);
+    return () => {
+      window.removeEventListener("online", load);
+      window.removeEventListener("offline", offline);
+    };
   }, []);
   useEffect(() => {
     if (!state) return;
@@ -273,8 +305,8 @@ function App() {
   }, [state?.day]);
   function go(v) {
     modal(null);
-    if(v==="cup")modal({type:"cup"})
-    setView(v==="cup"?"play":v);
+    if (v === "cup") modal({ type: "cup" });
+    setView(v === "cup" ? "play" : v);
     changeGame(null);
     warn("");
     setRank(undefined);
@@ -295,23 +327,35 @@ function App() {
     )
       return;
     go("game");
-    update(g);
+    update({
+      ...(draft?.id === g.id ? draft : g),
+      ownerId: state.user?.id ?? null,
+    });
   }
   function update(g) {
     localStorage.setItem(draftKey, JSON.stringify(g));
     changeGame(g);
-    if (play(g).done){
- if(g.cup){advance(state.user,g,play(g));localStorage.removeItem(draftKey)}
- else save(g)
-}
+    if (play(g).done) {
+      if (g.cup) {
+        advance(state.user, g, play(g));
+        localStorage.removeItem(draftKey);
+      } else save(g);
+    }
   }
   async function save(g) {
     warn("");
     try {
       if (play(g).result === null) g = { ...g, day: null };
       const record = { ...g, created: Date.now() };
-      if (state.user) await api("game", { ...record, owner: state.user.id });
-      else {
+      if (state.user) {
+        try {
+          await api("game", { ...record, owner: state.user.id });
+        } catch (err) {
+          if (!(err instanceof TypeError) && navigator.onLine) throw err;
+          queue(state.user.id, record);
+          setState((s) => ({ ...s, offline: true }));
+        }
+      } else {
         const previous = JSON.parse(localStorage.getItem("guest") || "[]");
         if (!previous.some((item) => item.id === g.id)) {
           if (
@@ -345,16 +389,18 @@ function App() {
   const { user, games, day } = state,
     run = streak(games, day),
     isGame = view === "game";
-  const info=breakdown(games)
-  const equipKey='look-'+(user?.id||'guest')
-  const look=state.look||JSON.parse(localStorage.getItem(equipKey)||'{"avatar":0}')
-  const props = { state, modal, go, rank, setup, load, info,look, start };
-  const apply=async style=>{
-    if(user&&state.cloud)await api('club',{owner:user.id,action:'style',style})
-    localStorage.setItem(equipKey,JSON.stringify(style))
-    setState({...state,look:style})
-    modal(null)
-  }
+
+  const equipKey = "look-" + (user?.id || "guest");
+  const look =
+    state.look || JSON.parse(localStorage.getItem(equipKey) || '{"avatar":0}');
+  const props = { state, modal, go, rank, setup, load, info, look, start };
+  const apply = async (style) => {
+    if (user && state.cloud)
+      await api("club", { owner: user.id, action: "style", style });
+    localStorage.setItem(equipKey, JSON.stringify(style));
+    setState({ ...state, look: style });
+    modal(null);
+  };
   const hasGuest = JSON.parse(localStorage.getItem("guest") || "[]").length > 0;
   const finish = async () => {
     const data = await load();
@@ -402,7 +448,14 @@ function App() {
               aria-label={user ? "Mon profil" : "Connexion"}
               onClick={() => modal({ type: user ? "profile" : "auth" })}
             >
-              <img className="avatar" alt="" src={picture(look.avatar)} style={{borderColor:["#ac81f8","#4de7ff","#ffcb52"][look.frame]}}/>
+              <img
+                className="avatar"
+                alt=""
+                src={picture(look.avatar)}
+                style={{
+                  borderColor: ["#ac81f8", "#4de7ff", "#ffcb52"][look.frame],
+                }}
+              />
               <span>{user?.name || "Connexion"}</span>
               <ChevronDown size={16} />
             </button>
@@ -410,6 +463,16 @@ function App() {
         </div>
       </header>
       <main className="wrap" key={view}>
+        {(state.offline || state.unsynced) && (
+          <button
+            className="link"
+            style={{ margin: "0 auto 12px" }}
+            onClick={load}
+          >
+            {state.offline ? "Hors connexion" : "Parties à synchroniser"} ·
+            Réessayer
+          </button>
+        )}
         {failure && (
           <button className="wide" onClick={load}>
             {failure} Réessayer
@@ -474,36 +537,85 @@ function App() {
               }}
               close={close}
             />
-          ) : show==="cup"?<Cup user={user} start={start}/>:show==="invite"?<Invite code={popup.code}/>:show==="compare"?<Compare user={user} other={popup.other} info={info}/>:show==="closet"?<Closet info={info} look={look} apply={apply}/>:show === "auth" ? (
-            <Auth state={state} finish={finish} />
+          ) : show === "mobile" ? (
+            <Mobile state={state} />
+          ) : show === "security" || show === "recover" ? (
+            <Security
+              state={state}
+              finish={finish}
+              go={go}
+              recover={show === "recover"}
+            />
+          ) : show === "cup" ? (
+            <Cup user={user} start={start} />
+          ) : show === "invite" ? (
+            <Invite code={popup.code} />
+          ) : show === "compare" ? (
+            user && <Compare user={user} other={popup.other} info={info} />
+          ) : show === "closet" ? (
+            <Closet info={info} look={look} apply={apply} />
+          ) : show === "auth" ? (
+            <Auth state={state} finish={finish} modal={modal} look={look} />
           ) : show === "profile" ? (
-            <>
-              <img className="avatar large" src="/avatar.webp" alt="" />
-              <h2>{user.name}</h2>{state.cloud&&<Visibility state={state} load={load}/>}<button className="link wide" onClick={()=>modal({type:'closet'})}>Équipement et succès</button>
-              <p>
-                {state.preview ? "Compte de démonstration · " : ""}
-                {games.length} partie(s)
-              </p>
-              {hasGuest && (
+            !user ? (
+              <p>Session terminée.</p>
+            ) : (
+              <>
+                <img
+                  className="avatar large"
+                  src={picture(look.avatar)}
+                  alt=""
+                />
+                <h2>{user.name}</h2>
+                {state.cloud && (
+                  <>
+                    <Visibility state={state} load={load} />
+                    <button
+                      className="link wide"
+                      onClick={() => modal({ type: "security" })}
+                    >
+                      Sécurité et code de secours
+                    </button>
+                    <button
+                      className="link wide"
+                      onClick={() => modal({ type: "mobile" })}
+                    >
+                      Rappels et installation
+                    </button>
+                  </>
+                )}
                 <button
-                  className="link"
-                  onClick={() => modal({ type: "import" })}
+                  className="link wide"
+                  onClick={() => modal({ type: "closet" })}
                 >
-                  Importer mes parties invité
+                  Équipement et succès
                 </button>
-              )}
-              <button
-                className="outline wide"
-                onClick={async () => {
-                  await api("logout", {});
-                  await finish();
-                  go("home");
-                }}
-              >
-                <LogOut size={17} />
-                Déconnexion
-              </button>
-            </>
+                <p>
+                  {state.preview ? "Compte de démonstration · " : ""}
+                  {games.length} partie(s)
+                </p>
+                {hasGuest && (
+                  <button
+                    className="link"
+                    onClick={() => modal({ type: "import" })}
+                  >
+                    Importer mes parties invité
+                  </button>
+                )}
+                <button
+                  className="outline wide"
+                  onClick={async () => {
+                    await api("logout", {});
+                    localStorage.removeItem("offline-player");
+                    await finish();
+                    go("home");
+                  }}
+                >
+                  <LogOut size={17} />
+                  Déconnexion
+                </button>
+              </>
+            )
           ) : show === "setup" ? (
             <Setup {...popup} user={user} start={start} />
           ) : show === "calendar" ? (

@@ -1,4 +1,4 @@
-import {Victory} from "./Progress.jsx"
+import { Victory } from "./Progress.jsx";
 import React, { useEffect, useState } from "react";
 import {
   ArrowRight,
@@ -9,7 +9,7 @@ import {
   Gamepad2,
   CircleHelp,
 } from "lucide-react";
-import { play, modes, possible, finishes, metric } from "./game.js";
+import { play, modes, possible, finishes, metric, countDarts } from "./game.js";
 import { Start, Log, Badge, Modal } from "./ui.jsx";
 export function Library({ setup, modal }) {
   return (
@@ -21,7 +21,11 @@ export function Library({ setup, modal }) {
       <p>
         Choisis un mode pour jouer seul ou à plusieurs sur le même appareil.
       </p>
-      <button className="panel quick" onClick={()=>modal({type:'cup'})}><Gamepad2/>Tournoi local · 4 ou 8 joueurs<ArrowRight/></button>
+      <button className="panel quick" onClick={() => modal({ type: "cup" })}>
+        <Gamepad2 />
+        Tournoi local · 4 ou 8 joueurs
+        <ArrowRight />
+      </button>
       <div className="grid2 library">
         {Object.entries(modes).map(([v, m]) => (
           <button
@@ -49,7 +53,7 @@ export function Setup({ mode, day, user, start }) {
       "Joueur 2",
       "Joueur 3",
     ]),
-    [count, setCount] = useState(modes[mode].min||1);
+    [count, setCount] = useState(modes[mode].min || 1);
   const m = modes[mode],
     chosen = names.slice(0, count).map((n) => n.trim());
   return (
@@ -62,7 +66,8 @@ export function Setup({ mode, day, user, start }) {
         {["Solo", "Duo", "Trio"].map((t, i) => (
           <button
             key={i}
-            disabled={i+1<(m.min||1)} className={count === i + 1 ? "on" : ""}
+            disabled={i + 1 < (m.min || 1)}
+            className={count === i + 1 ? "on" : ""}
             onClick={() => setCount(i + 1)}
           >
             {t}
@@ -261,19 +266,48 @@ export function Pad({ game, update, state }) {
     </>
   );
 }
-export function Result({ game, games, look, save, rank, go, setup, error, undo }) {
+export function Result({
+  game,
+  games,
+  look,
+  save,
+  rank,
+  go,
+  setup,
+  error,
+  undo,
+}) {
   const { winners, result, players } = play(game);
   const m = modes[game.mode],
     valid = game.day !== null && result !== null;
-  if(game.cup)return <div className="panel result narrow"><Badge id={2}/><h3>{winners[0].name} gagne !</h3><button className="primary wide" onClick={()=>go("cup")}>Voir le tableau</button></div>
+  if (game.cup)
+    return (
+      <div className="panel result narrow">
+        <Badge id={2} />
+        <h3>{winners[0].name} gagne !</h3>
+        <button className="primary wide" onClick={() => go("cup")}>
+          Voir le tableau
+        </button>
+      </div>
+    );
   const past = games
-    .filter((g) => g.id !== game.id && g.mode === game.mode)
+    .filter(
+      (g) =>
+        g.id !== game.id &&
+        g.mode === game.mode &&
+        countDarts(g.mode, g.names.length) ===
+          countDarts(game.mode, players.length),
+    )
     .map((g) => play(g).result)
     .filter((n) => n !== null);
   const best =
-    result !== null && past.every((v) => (m.rounds || m.precise&&game.mode!=="around" ? v < result : v > result));
+    result !== null &&
+    !(game.mode === "bob" && result < 0) &&
+    past.every((v) =>
+      countDarts(game.mode, players.length) ? v > result : v < result,
+    );
   return (
-    <div className={"panel result narrow party"+(look?.party||0)}>
+    <div className={"panel result narrow party" + (look?.party || 0)}>
       <div className="impact" aria-hidden="true">
         <div className="board">
           {Array.from({ length: 20 }, (_, i) => (
@@ -304,12 +338,17 @@ export function Result({ game, games, look, save, rank, go, setup, error, undo }
             ? "Défi réussi !"
             : players.length > 1
               ? winners.map((p) => p.name).join(" & ") + " · Victoire !"
-              : "Partie terminée !"}
+              : game.mode === "bob" && result < 0
+                ? "Éliminé !"
+                : "Partie terminée !"}
         </h2>
-        <h3>{metric(game.mode, result ?? winners[0].darts)}</h3>
+        <h3>{metric(game.mode, result ?? winners[0].darts, players.length)}</h3>
         {players.map((p, i) => (
           <p key={i}>
-            {p.name} · {m.precise?p.score+" pts · "+p.darts+" fléchettes":p.points+" pts · Meilleure volée "+p.best}
+            {p.name} ·{" "}
+            {m.precise
+              ? p.score + " pts · " + p.darts + " fléchettes"
+              : p.points + " pts · Meilleure volée " + p.best}
           </p>
         ))}
         {game.day !== null && !valid && (
@@ -324,10 +363,10 @@ export function Result({ game, games, look, save, rank, go, setup, error, undo }
             <button className="primary" onClick={() => save(game)}>
               Réessayer
             </button>
-            {(valid||game.duel) && (
+            {(valid || game.duel) && (
               <button
                 className="outline"
-                onClick={() => save({ ...game, day: null,duel:null })}
+                onClick={() => save({ ...game, day: null, duel: null })}
               >
                 Sauver en partie libre
               </button>
@@ -337,14 +376,23 @@ export function Result({ game, games, look, save, rank, go, setup, error, undo }
             </button>
           </>
         ) : games.some((g) => g.id === game.id) ? (
-          <><Victory game={game} games={games}/>
+          <>
+            <Victory game={game} games={games} />
             <button
               className="primary"
               onClick={() =>
-                valid ? rank(game.day) : game.duel?go("friends"):setup(game.mode, game.day)
+                valid
+                  ? rank(game.day)
+                  : game.duel
+                    ? go("friends")
+                    : setup(game.mode, game.day)
               }
             >
-              {valid ? "Voir le classement" : game.duel?"Voir le duel":"Rejouer"}
+              {valid
+                ? "Voir le classement"
+                : game.duel
+                  ? "Voir le duel"
+                  : "Rejouer"}
               <ArrowRight size={18} />
             </button>
             <button className="link" onClick={() => go("home")}>

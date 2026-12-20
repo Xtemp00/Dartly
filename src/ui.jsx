@@ -1,6 +1,6 @@
-import {Club,Standings} from "./Club.jsx"
-import {Level,Details} from "./Progress.jsx"
-import {breakdown} from "./progress.js"
+import { Club, Standings } from "./Club.jsx";
+import { Level, Details } from "./Progress.jsx";
+
 import { decode } from "./darts.js";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -99,7 +99,7 @@ function remaining(day) {
       : (h ? h + " h " : "") + (min % 60) + " min")
   );
 }
-export function Home({ state, go, setup, modal, rank }) {
+export function Home({ state, go, setup, modal, rank, info }) {
   const { day, epoch, games } = state;
   const mode = daily(day, epoch),
     m = modes[mode];
@@ -154,7 +154,13 @@ export function Home({ state, go, setup, modal, rank }) {
           </div>
         </div>
       </section>
-      {[0,6].includes(new Date(day*86400000).getUTCDay())&&<button className="panel quick" onClick={()=>setup('weekend',null)}><Trophy/>Défi du week-end · Bull<ChevronRight/></button>}
+      {[0, 6].includes(new Date(day * 86400000).getUTCDay()) && (
+        <button className="panel quick" onClick={() => setup("weekend", null)}>
+          <Trophy />
+          Défi du week-end · Bull
+          <ChevronRight />
+        </button>
+      )}
       <div className="sectionTitle">
         <h2>
           <History />
@@ -202,11 +208,15 @@ export function Home({ state, go, setup, modal, rank }) {
           Tout voir <ArrowRight size={17} />
         </button>
       </div>
-      <Numbers games={games} /><Level info={breakdown(state.games)} open={()=>modal({type:"closet"})}/>
+      <Numbers games={games} />
+      <Level info={info} open={() => modal({ type: "closet" })} />
       <button className="panel quick" onClick={() => go("play")}>
         <Gamepad2 />
         Partie libre <span>Joue à ton rythme, seul ou à plusieurs.</span>
         <ChevronRight />
+      </button>
+      <button className="link wide" onClick={() => modal({ type: "mobile" })}>
+        Installer Dartly et gérer mes rappels
       </button>
     </>
   );
@@ -249,7 +259,9 @@ export function Calendar({ state, rank, setup }) {
   );
 }
 function Numbers({ games }) {
-  const players = games.filter(g=>!modes[g.mode].precise).map((g) => play(g).players[0]);
+  const players = games
+    .filter((g) => !modes[g.mode].precise)
+    .map((g) => play(g).players[0]);
   const sum = (k) => players.reduce((s, p) => s + p[k], 0);
   const stats = [
     [Gamepad2, "Parties jouées", games.length],
@@ -263,7 +275,7 @@ function Numbers({ games }) {
     [
       TrendingUp,
       "Meilleure volée",
-      games.length ? players.reduce((s, p) => Math.max(s, p.best), 0) : "—",
+      players.length ? players.reduce((s, p) => Math.max(s, p.best), 0) : "—",
     ],
     [Trophy, "Défis réussis", games.filter((g) => g.day !== null).length],
   ];
@@ -283,12 +295,17 @@ function Numbers({ games }) {
     </div>
   );
 }
-export function Stats({ state, go, modal }) {
+export function Stats({ state, go, modal, info }) {
   const [filter, set] = useState("");
-  const [windowDays,period]=useState(0)
- const games=state.games.filter(g=>(!filter||g.mode===filter)&&(!windowDays||today(new Date(g.created))>state.day-windowDays))
+  const [windowDays, period] = useState(0);
+  const games = state.games.filter(
+    (g) =>
+      (!filter || g.mode === filter) &&
+      (!windowDays || today(new Date(g.created)) > state.day - windowDays),
+  );
   const recent = games
-    .filter(g=>!modes[g.mode].precise).slice(0, 10)
+    .filter((g) => !modes[g.mode].precise)
+    .slice(0, 10)
     .reverse()
     .map((g) => play(g).players[0]);
   return (
@@ -308,31 +325,45 @@ export function Stats({ state, go, modal }) {
           ))}
         </select>
       </div>
-      <Numbers games={games} /><Level info={breakdown(state.games)} open={()=>modal({type:"closet"})}/>
-      <div className="picker">{[0,7,30,90].map(n=><button key={n} className={windowDays===n?'selected':''} onClick={()=>period(n)}>{n?n+' jours':'Tout'}</button>)}</div>
+      <Numbers games={games} />
+      <Level info={info} open={() => modal({ type: "closet" })} />
+      <div className="picker">
+        {[0, 7, 30, 90].map((n) => (
+          <button
+            key={n}
+            className={windowDays === n ? "selected" : ""}
+            onClick={() => period(n)}
+          >
+            {n ? n + " jours" : "Tout"}
+          </button>
+        ))}
+      </div>
       <p>
         Statistiques du premier joueur. La moyenne est calculée sur trois
         fléchettes.
       </p>
       {games.length ? (
         <>
-          <Details games={games}/><section className="panel graph">
-            <h2>Progression</h2>
-            <p>Moyenne par volée sur tes dernières parties</p>
-            <div className="bars">
-              {recent.map(({ darts, points }, i) => (
-                <div
-                  key={i}
-                  style={{
-                    height:
-                      Math.max(3, ((3 * points) / darts / 180) * 100) + "%",
-                  }}
-                >
-                  <small>{((3 * points) / darts).toFixed(1)}</small>
-                </div>
-              ))}
-            </div>
-          </section>
+          <Details games={games} />
+          {recent.length > 0 && (
+            <section className="panel graph">
+              <h2>Progression</h2>
+              <p>Moyenne par volée sur tes dernières parties</p>
+              <div className="bars">
+                {recent.map(({ darts, points }, i) => (
+                  <div
+                    key={i}
+                    style={{
+                      height:
+                        Math.max(3, ((3 * points) / darts / 180) * 100) + "%",
+                    }}
+                  >
+                    <small>{((3 * points) / darts).toFixed(1)}</small>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
           <div className="sectionTitle">
             <h2>Historique</h2>
           </div>
@@ -356,7 +387,7 @@ export function Stats({ state, go, modal }) {
                 <b>
                   {play(g).result === null
                     ? "Défaite"
-                    : metric(g.mode, play(g).result)}
+                    : metric(g.mode, play(g).result, g.names.length)}
                 </b>
                 <ChevronRight />
               </button>
@@ -444,7 +475,13 @@ export function Rankings({ state, initial, setup, modal, go }) {
           <RefreshCw size={17} />
         </button>
       </div>
-      {state.cloud&&state.user&&<details className="panel padded"><summary>Classements hebdomadaires et mensuels</summary><Standings user={state.user} modal={modal}/></details>}<div className="panel rankTop">
+      {state.cloud && state.user && (
+        <details className="panel padded">
+          <summary>Classements hebdomadaires et mensuels</summary>
+          <Standings user={state.user} modal={modal} />
+        </details>
+      )}
+      <div className="panel rankTop">
         <Badge id={modes[mode].badge} />
         <div>
           <select
@@ -505,7 +542,16 @@ export function Rankings({ state, initial, setup, modal, go }) {
             >
               <b>#{r.rank}</b>
               <div>
-                {state.cloud&&state.user?<button className="link" onClick={()=>modal({type:"compare",other:r.id})}>{r.name}</button>:r.name}
+                {state.cloud && state.user ? (
+                  <button
+                    className="link"
+                    onClick={() => modal({ type: "compare", other: r.id })}
+                  >
+                    {r.name}
+                  </button>
+                ) : (
+                  r.name
+                )}
                 {r.id === state.user?.id ? " (toi)" : ""}
               </div>
               <b>{metric(mode, r.result)}</b>
@@ -579,7 +625,8 @@ export function Friends({ state, modal, load, start }) {
         />
       ) : (
         <>
-          {state.cloud&&<Club state={state} modal={modal} start={start}/>}<section className="panel padded">
+          {state.cloud && <Club state={state} modal={modal} start={start} />}
+          <section className="panel padded">
             <h2>Ajouter un ami</h2>
             <p>
               Partage ton pseudo <b className="good">@{state.user.name}</b> pour
@@ -621,7 +668,15 @@ export function Friends({ state, modal, load, start }) {
                         : "Invitation reçue"}
                   </small>
                 </div>
-                {state.cloud&&l.accepted&&<button className="link" onClick={()=>modal({type:"compare",other:l.id})}>Comparer</button>}{!l.accepted && l.sender !== state.user.id && (
+                {state.cloud && l.accepted && (
+                  <button
+                    className="link"
+                    onClick={() => modal({ type: "compare", other: l.id })}
+                  >
+                    Comparer
+                  </button>
+                )}
+                {!l.accepted && l.sender !== state.user.id && (
                   <button
                     className="link"
                     onClick={() => change("accept", l.name)}

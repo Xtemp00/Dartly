@@ -33,6 +33,13 @@ function segment(r, R, a) {
     "Z"
   );
 }
+// Fan the flights out on repeated hits. Near the rim, keep the tail inside the board.
+function tilt(x, y, i) {
+  const base = (i - 1) * 25;
+  if (Math.hypot(x, y) < 180) return base;
+  const direction = (Math.atan2(-y, -x) * 180) / Math.PI;
+  return direction + 45 + base;
+}
 const slices = wheel.flatMap((n, i) =>
   [2, 3, 4, 5].map((b) => ({
     n,
@@ -264,7 +271,7 @@ export function Board({ shots = [], onHit, heat, theme = 0, dart = 0, aim }) {
           <g
             key={i + "-" + x + "-" + y}
             transform={
-              "translate(" + x + "," + y + ") rotate(" + (i - 1) * 25 + ")"
+              "translate(" + x + "," + y + ") rotate(" + tilt(x, y, i) + ")"
             }
             className="landed"
           >
@@ -275,10 +282,32 @@ export function Board({ shots = [], onHit, heat, theme = 0, dart = 0, aim }) {
               stroke="#dcff7f"
               strokeWidth="2"
             />
+            <g
+              className="glints"
+              fill="none"
+              strokeLinecap="round"
+              strokeWidth="2.4"
+            >
+              {Array.from({ length: 7 }, (_, k) => (
+                <path
+                  key={k}
+                  d={k % 2 ? "M13 0h8" : "M12 0h4"}
+                  transform={"rotate(" + k * 51 + ")"}
+                  stroke={k % 2 ? "#fff" : colors[3]}
+                />
+              ))}
+            </g>
             <circle r="8" fill="#15131f" stroke="#fff" strokeWidth="2" />
             <circle r="3.5" fill="#c0fb46" />
             <g className="pin">
               <g transform="rotate(-45)">
+                <path
+                  className="speed"
+                  d="M66 0h63 M61 -5h28 M67 5h16"
+                  stroke="#fff"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
                 <path d="M0 0L42 0" stroke="#191629" strokeWidth="5" />
                 <path d="M0 0L42 0" stroke="white" strokeWidth="2" />
                 <rect

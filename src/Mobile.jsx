@@ -1,0 +1,281 @@
+import React, { useEffect, useState } from "react";
+import { api } from "./ui.jsx";
+import { today } from "./game.js";
+
+let install;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  install = e;
+});
+if ("serviceWorker" in navigator && import.meta.env.PROD)
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+const pendingKey = (uid) => "pending-" + uid;
+const cached = "offline-player";
+const readQueue = (uid) =>
+  JSON.parse(localStorage.getItem(pendingKey(uid)) || "[]");
+export function queue(uid, game) {
+  const other = readQueue(uid).filter((item) => item.id !== game.id);
+  localStorage.setItem(pendingKey(uid), JSON.stringify([...other, game]));
+}
+export function localState() {
+  const { user, epoch, look } = JSON.parse(
+    localStorage.getItem(cached) || "{}",
+  );
+  return {
+    user,
+    epoch: epoch || 20807,
+    look,
+    offline: true,
+    links: [],
+    games: user
+      ? readQueue(user.id).reverse()
+      : JSON.parse(localStorage.getItem("guest") || "[]"),
+    day: today(),
+    preview: false,
+    usernameAuth: true,
+  };
+}
+export async function sync(data) {
+  localStorage.setItem(
+    cached,
+    JSON.stringify({ user: data.user, epoch: data.epoch, look: data.look }),
+  );
+  if (!data.user) return;
+  const owner = data.user.id;
+  for (let g of readQueue(owner)) {
+    if (!data.games.some((v) => v.id === g.id)) {
+      if (
+        g.day !== null &&
+        (g.day < today() - 2 || data.games.some((v) => v.day === g.day))
+      )
+        g = { ...g, day: null };
+      try {
+        await api("game", { ...g, owner });
+      } catch {
+        if (!g.duel) {
+          data.unsynced = true;
+          break;
+        }
+        try {
+          g = { ...g, duel: null };
+          await api("game", { ...g, owner });
+        } catch {
+          data.unsynced = true;
+          break;
+        }
+      }
+      data.games.unshift(g);
+    }
+    localStorage.setItem(
+      pendingKey(owner),
+      JSON.stringify(readQueue(owner).filter((v) => v.id !== g.id)),
+    );
+  }
+  if (data.unsynced)
+    data.games = [...readQueue(owner).reverse(), ...data.games];
+}
+export function Mobile({ state }) {
+  const owner = state.user?.id,
+    store = "reminder-" + owner;
+  const [hour, choose] = useState(Number(localStorage.getItem(store) || 19)),
+    [message, set] = useState(""),
+    [active, enable] = useState(!!localStorage.getItem(store));
+  async function change(on) {
+    try {
+      if (on && (await Notification.requestPermission()) !== "granted")
+        throw Error("Autorise les notifications dans ton navigateur.");
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub && on) {
+        const { key } = await api("mobile", { owner, action: "key" });
+        sub = await reg.pushManager.subscribe({
+          applicationServerKey: key,
+          userVisibleOnly: true,
+        });
+      }
+      if (sub)
+        await api("mobile", {
+          owner,
+          action: on ? "subscribe" : "stop",
+          hour,
+          subscription: sub.toJSON(),
+        });
+      if (on) localStorage.setItem(store, String(hour));
+      else {
+        await sub?.unsubscribe();
+        localStorage.removeItem(store);
+      }
+      enable(on);
+      set(
+        on ? "Rappel enregistré pour " + hour + " h." : "Rappels désactivés.",
+      );
+    } catch (e) {
+      set(e.message);
+    }
+  }
+  return (
+    <>
+      <h2>Sur ton téléphone</h2>
+      {install ? (
+        <button className="primary wide" onClick={() => install.prompt()}>
+          Installer Dartly
+        </button>
+      ) : (
+        <p>
+          Sur iPhone, ouvre Partager dans Safari puis « Sur l’écran d’accueil ».
+          Sur Android, choisis « Installer l’application » dans le menu du
+          navigateur.
+        </p>
+      )}
+      <p>
+        Après une première visite en ligne, tu peux saisir tes parties hors
+        connexion. Rouvre Dartly en ligne avec le même compte pour les
+        synchroniser. Un défi expiré devient une partie libre.
+      </p>
+      <h2>Rappel du jour</h2>
+      {state.cloud &&
+      owner &&
+      "PushManager" in window &&
+      "Notification" in window ? (
+        <>
+          <p>
+            Un rappel sur cet appareil si ton défi est encore à faire. Heure de
+            Paris.
+          </p>
+          <div className="tabs">
+            {[9, 13, 19].map((h) => (
+              <button
+                key={h}
+                className={h === hour ? "on" : ""}
+                onClick={() => choose(h)}
+              >
+                {h} h
+              </button>
+            ))}
+          </div>
+          <button className="primary wide" onClick={() => change(true)}>
+            {active ? "Modifier le rappel" : "Activer le rappel"}
+          </button>
+          {active && (
+            <button className="link wide" onClick={() => change(false)}>
+              Désactiver
+            </button>
+          )}
+          <p role="status">{message}</p>
+        </>
+      ) : (
+        <p>
+          Connecte-toi sur un appareil compatible. Sur iPhone, lance Dartly
+          depuis son icône sur l’écran d’accueil.
+        </p>
+      )}
+    </>
+  );
+}
+export function Security({ state, finish, go, recover }) {
+  const [password, secret] = useState(""),
+    [name, edit] = useState(""),
+    [backup, key] = useState(""),
+    [message, set] = useState(""),
+    [removing, remove] = useState(false);
+  async function action(e) {
+    e.preventDefault();
+    try {
+      const owner = state.user?.id;
+      if (recover) {
+        await api("auth/recover", { name, password, backup });
+        await finish();
+        return;
+      }
+      if (
+        removing &&
+        !confirm(
+          "Supprimer définitivement le compte, ses scores et ses ligues ?",
+        )
+      )
+        return;
+      const r = await api("security", {
+        owner,
+        password,
+        action: removing ? "delete" : "backup",
+        confirm: name,
+      });
+      if (removing) {
+        for (const prefix of [
+          "active-",
+          "pending-",
+          "look-",
+          "cup-",
+          "reminder-",
+        ])
+          localStorage.removeItem(prefix + owner);
+        localStorage.removeItem(cached);
+        await finish();
+        go("home");
+      } else key(r.backup);
+    } catch (e) {
+      set(e.message);
+    }
+  }
+  return (
+    <>
+      <h2>{recover ? "Récupérer mon compte" : "Sécurité"}</h2>
+      <p>
+        {recover
+          ? "Utilise ton code de secours pour définir un nouveau mot de passe."
+          : "Génère un code à conserver hors de Dartly. Chaque nouveau code remplace le précédent. Il te permettra de réinitialiser ton mot de passe une fois."}
+      </p>
+      <form onSubmit={action}>
+        {(recover || removing) && (
+          <label>
+            {recover ? "Pseudo" : "Pour confirmer, recopie ton pseudo"}
+            <input
+              value={name}
+              onChange={(e) => edit(e.target.value)}
+              required
+            />
+          </label>
+        )}
+        {recover && (
+          <label>
+            Code de secours
+            <input
+              value={backup}
+              onChange={(e) => key(e.target.value.trim())}
+              required
+            />
+          </label>
+        )}
+        <label>
+          {recover ? "Nouveau mot de passe" : "Mot de passe"}
+          <input
+            value={password}
+            type="password"
+            autoComplete={recover ? "new-password" : "current-password"}
+            required
+            minLength={8}
+            onChange={(e) => secret(e.target.value)}
+          />
+        </label>
+        <button className="primary wide">
+          {recover
+            ? "Réinitialiser"
+            : removing
+              ? "Supprimer définitivement"
+              : "Générer mon code"}
+        </button>
+      </form>
+      {message && <p role="alert">{message}</p>}
+      {backup && !recover && (
+        <p className="good" style={{ wordBreak: "break-all" }}>
+          {backup}
+        </p>
+      )}
+      {!recover && (
+        <button className="link wide" onClick={() => remove(!removing)}>
+          {removing ? "Annuler" : "Supprimer mon compte"}
+        </button>
+      )}
+    </>
+  );
+}

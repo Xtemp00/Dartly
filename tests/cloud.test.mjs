@@ -15,7 +15,18 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
       "utf8",
     ),
   );
-  await db.exec(await readFile("netlify/database/migrations/20261220120000_club.sql","utf8"))
+  await db.exec(
+    await readFile(
+      "netlify/database/migrations/20261220120000_club.sql",
+      "utf8",
+    ),
+  );
+  await db.exec(
+    await readFile(
+      "netlify/database/migrations/20261220123000_mobile.sql",
+      "utf8",
+    ),
+  );
   const sql = async (q, p) => (await db.query(q, p)).rows;
   function client(sendCode) {
     let cookie = "";
@@ -81,19 +92,26 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
   await a("friends", { owner: A.id, action: "add", name: B.name });
   await b("friends", { owner: B.id, action: "accept", name: A.name });
   assert.equal((await b(route + "?friends=1")).count, 1);
-  const clubCall=(f,owner,action,data={},status=200)=>f("club",{owner,action,...data},status)
-  const {code}=await clubCall(a,A.id,'create',{title:'Friday'})
-  await clubCall(b,B.id,'table',{code},403)
-  await clubCall(b,B.id,'join',{code})
-  assert.equal((await clubCall(b,B.id,'table',{code})).rows[0].points,5)
-  await clubCall(b,B.id,'react',{other:A.id,day,emoji:'🔥'})
-  assert.equal((await clubCall(a,A.id,'list')).reactions.length,1)
-  assert((await clubCall(b,B.id,'profile',{other:A.id})).hidden)
-  await clubCall(a,A.id,'visibility',{visible:true})
-  assert.equal((await clubCall(b,B.id,'profile',{other:A.id})).stats.total,1)
-  const duel=(await clubCall(a,A.id,'duel',{mode,other:B.id})).code
-  await b('game',{...game,owner:B.id,id:'987654321',day:null,duel})
-  assert.equal((await clubCall(a,A.id,'list')).duels[0].theirs,(await guest(route)).rows[0].result)
+  const clubCall = (f, owner, action, data = {}, status = 200) =>
+    f("club", { owner, action, ...data }, status);
+  const { code } = await clubCall(a, A.id, "create", { title: "Friday" });
+  await clubCall(b, B.id, "table", { code }, 403);
+  assert.equal((await clubCall(b, B.id, "join", { code })).league, code);
+  assert.equal((await clubCall(b, B.id, "table", { code })).rows[0].points, 5);
+  await clubCall(b, B.id, "react", { other: A.id, day, emoji: "🔥" });
+  assert.equal((await clubCall(a, A.id, "list")).reactions.length, 1);
+  assert((await clubCall(b, B.id, "profile", { other: A.id })).hidden);
+  await clubCall(a, A.id, "visibility", { visible: true });
+  assert.equal(
+    (await clubCall(b, B.id, "profile", { other: A.id })).stats.total,
+    1,
+  );
+  const duel = (await clubCall(a, A.id, "duel", { mode, other: B.id })).code;
+  await b("game", { ...game, owner: B.id, id: "987654321", day: null, duel });
+  assert.equal(
+    (await clubCall(a, A.id, "list")).duels[0].theirs,
+    (await guest(route)).rows[0].result,
+  );
   await a("friends", { owner: A.id, action: "remove", name: B.name });
   assert.equal((await b("state")).links.length, 0);
   await a("logout", {});
@@ -111,8 +129,65 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
     email,
   });
   assert.equal(previewCode, undefined);
-  await c("auth/verify", { email, ticket, code: "000000" }, 400);
+  await c(
+    "auth/verify",
+    { email, ticket, code: pin === "000000" ? "000001" : "000000" },
+    400,
+  );
   await c("auth/verify", { email, ticket, code: pin });
   await c("auth/verify", { email, ticket, code: pin }, 400);
   assert.equal((await c("state")).user.name, "TestC");
+  const { key } = await a("mobile", { owner: A.id, action: "key" });
+  assert.equal(key.length, 87);
+  await a("mobile", {
+    owner: A.id,
+    action: "subscribe",
+    hour: 9,
+    subscription: {
+      endpoint: "https://fcm.googleapis.com/fcm/send/test",
+      keys: { auth: "a".repeat(22), p256dh: "a".repeat(87) },
+    },
+  });
+  const { notify } = await import("../api/mobile.mjs");
+  let sent = 0;
+  const parisMorning = new Date(day * 86400000 + 8 * 3600000);
+  if (
+    new Date(parisMorning).toLocaleString("sv-SE", {
+      timeZone: "Europe/Paris",
+      hour: "2-digit",
+    }) === "10"
+  )
+    parisMorning.setUTCHours(7);
+  await notify(sql, parisMorning, async () => sent++);
+  assert.equal(sent, 0);
+  for (let i = 0; i < 2; i++)
+    await notify(
+      sql,
+      new Date(day === 20821 ? "2027-01-04T08:00:00Z" : "2027-01-03T08:00:00Z"),
+      async () => sent++,
+    );
+  assert.equal(sent, 1);
+  const { backup } = await a("security", {
+    owner: A.id,
+    action: "backup",
+    password: credentials.password,
+  });
+  await guest("auth/recover", {
+    name: credentials.name,
+    password: "changed-password",
+    backup,
+  });
+  assert.equal((await a("state")).user, null);
+  await a(
+    "auth/recover",
+    { name: credentials.name, password: "changed-again", backup },
+    400,
+  );
+  await guest("security", {
+    owner: A.id,
+    action: "delete",
+    password: "changed-password",
+    confirm: credentials.name,
+  });
+  assert.equal((await guest("state")).user, null);
 });

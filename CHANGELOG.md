@@ -1,5 +1,33 @@
 # Historique des versions
 
+## [0.7.0] — Mobile et comptes
+
+- Installation sur l’écran d’accueil, cache de l’application et synchronisation des résultats au retour du réseau.
+- Rappel facultatif à 9 h, 13 h ou 19 h à Paris si le défi reste à jouer. Code de secours à usage unique et suppression du compte.
+- Animation d’impact affinée, correction du décompte en Cricket solo, reprise des tournois et accès direct à une ligue après invitation.
+- Migration PostgreSQL `20261220123000_mobile.sql` pour la récupération des comptes et les abonnements aux notifications.
+
+## [0.6.0] — Entraînement et tournois
+
+- Cricket, Shanghai, Killer, Around the Clock, Bob’s 27, Tour des doubles, Finitions et défi du week-end.
+- Tableau local à élimination directe en 301 pour quatre ou huit joueurs.
+
+## [0.5.0] — Club
+
+- Profils publics facultatifs, comparaison des statistiques, activité des amis et réactions.
+- Duels de 24 h, ligues privées, invitations par lien ou QR code, classements de la semaine et du mois.
+- Migration PostgreSQL `20261220120000_club.sql` pour les préférences et les fonctions sociales.
+
+## [0.4.0] — Progression
+
+- Expérience, sept rangs, neuf succès illustrés, avatars et personnalisation des fléchettes, de la cible et de la victoire.
+- Carte des impacts, réussite sur les doubles, filtres sur 7, 30 ou 90 jours et carte de score partageable.
+
+## [0.3.0] — Cible tactile
+
+- Cible vectorielle avec animation de chaque fléchette, loupe, correction par impact et historique détaillé.
+- Scores rapides, suggestions de finition, annonces vocales, vibration et maintien de l’écran allumé selon le navigateur.
+
 ## [0.2.0] — Hébergement sur Netlify
 
 - Client mobile et API sur le même domaine Netlify, avec base PostgreSQL distincte de la démo.
@@ -22,3 +50,9 @@ Le mode démo affiche le code de validation sur l’écran. Utiliser des identif
 [0.1.0]: https://github.com/Xtemp00/Dartly/releases/tag/v0.1.0
 
 [0.2.0]: https://github.com/Xtemp00/Dartly/releases/tag/v0.2.0
+
+[0.3.0]: https://github.com/Xtemp00/Dartly/tree/v0.3.0
+[0.4.0]: https://github.com/Xtemp00/Dartly/tree/v0.4.0
+[0.5.0]: https://github.com/Xtemp00/Dartly/tree/v0.5.0
+[0.6.0]: https://github.com/Xtemp00/Dartly/tree/v0.6.0
+[0.7.0]: https://github.com/Xtemp00/Dartly/releases/tag/v0.7.0

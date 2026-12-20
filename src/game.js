@@ -1,4 +1,4 @@
-import {playPractice, practices} from "./practice.js"
+import { playPractice, practices } from "./practice.js";
 import { visit } from "./darts.js";
 export const modes = {
   501: {
@@ -35,7 +35,8 @@ export const modes = {
     badge: 3,
     desc: "Passe de 701 à 0 en terminant sur un double.",
   },
-...practices};
+  ...practices,
+};
 export const DAY = 86400000;
 export function today(date = new Date()) {
   return (
@@ -49,10 +50,15 @@ export function daily(day, epoch) {
 }
 export function rules(mode) {
   const m = modes[mode];
-  if(m.precise)return [m.desc,m.help,"Indique chaque impact sur la cible puis valide la volée."]
+  if (m.precise)
+    return [
+      m.desc,
+      m.help,
+      "Indique chaque impact sur la cible puis valide la volée.",
+    ];
   return [
     m.desc,
-    "Lance jusqu’à 3 fléchettes à ton tour, puis saisis le total de la volée.",
+    "Touche la cible pour chaque fléchette. Maintiens et glisse pour viser avec la loupe. Tu peux aussi saisir le total au clavier.",
     m.rounds
       ? "Après " +
         m.rounds +
@@ -98,7 +104,7 @@ export function play({ mode, names, turns }) {
     turns.length > 1000
   )
     throw Error("Partie invalide");
-  if(m.precise)return playPractice(mode,names,turns)
+  if (m.precise) return playPractice(mode, names, turns);
   const players = names.map((name) => ({
     name,
     score: m.start,
@@ -162,9 +168,16 @@ export function play({ mode, names, turns }) {
     result: ranked ? (m.rounds ? players[0].score : players[0].darts) : null,
   };
 }
-export function metric(mode, n) {
-  if(modes[mode].precise&&mode!=="around")return n+" pts"
-  return n + (modes[mode].rounds ? " pts" : " fléchette" + (n > 1 ? "s" : ""));
+export function countDarts(mode, playerCount = 1) {
+  return (
+    mode === "around" ||
+    (mode === "cricket" && playerCount === 1) ||
+    (!modes[mode].rounds && !modes[mode].precise)
+  );
+}
+export function metric(mode, n, playerCount = 1) {
+  if (!countDarts(mode, playerCount)) return n + " pts";
+  return n + " fléchette" + (n > 1 ? "s" : "");
 }
 export function streak(games, day) {
   const dates = new Set(games.map((g) => g.day));

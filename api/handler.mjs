@@ -1,4 +1,5 @@
-import {club} from "./club.mjs"
+import { mobile } from "./mobile.mjs";
+import { club } from "./club.mjs";
 import {
   randomBytes,
   randomInt,
@@ -81,6 +82,19 @@ async function authenticate({ sql, body, action, ip, sendCode }) {
     password.length > 128
   )
     fail("Utilise un mot de passe de 8 à 128 caractères.");
+  if (action === "recover") {
+    if (typeof body.backup !== "string" || body.backup.length !== 32)
+      fail("Code de secours incorrect.");
+    await limit(sql, "recovery:" + name.toLowerCase(), 5);
+    const salt = token(),
+      hash = (await derive(password, salt)).toString("hex");
+    const [account] = await sql(
+      "with changed as (update dartly.players set salt=$1,password_hash=$2,recovery_hash=null where lower(nickname)=lower($3) and recovery_hash=$4 returning id), revoked as (delete from dartly.sessions where player in(select id from changed)) select id from changed",
+      [salt, hash, name, digest(body.backup)],
+    );
+    if (!account) fail("Pseudo ou code de secours incorrect.");
+    return account.id;
+  }
   if (action === "login") {
     const identity = email || name.toLowerCase();
     if (!identity || identity.length > 254) fail("Identifiant manquant.");
@@ -210,11 +224,44 @@ export async function handle(request, { sql, ip, sendCode }) {
       if (!user) fail("Connecte-toi pour continuer.", 401);
       if (body.owner !== user.id)
         fail("Session modifiée. Actualise la page.", 409);
-      if (route==="club"){
- await limit(sql,'club:'+user.id,180)
- return json(await club(sql,user,body))
-}
-if (route === "friends") {
+      if (route === "mobile") {
+        await limit(sql, "mobile:" + user.id, 30);
+        return json(await mobile(sql, user, body));
+      }
+      if (route === "security") {
+        await limit(sql, "security:" + user.id, 6);
+        const [row] = await sql(
+          "select salt,password_hash from dartly.players where id=$1",
+          [user.id],
+        );
+        if (
+          typeof body.password !== "string" ||
+          body.password.length > 128 ||
+          !timingSafeEqual(
+            await derive(body.password, row.salt),
+            Buffer.from(row.password_hash, "hex"),
+          )
+        )
+          fail("Mot de passe incorrect.");
+        if (body.action === "backup") {
+          const backup = randomBytes(16).toString("hex");
+          await sql("update dartly.players set recovery_hash=$1 where id=$2", [
+            digest(backup),
+            user.id,
+          ]);
+          return json({ backup });
+        }
+        if (body.action === "delete" && body.confirm === user.name) {
+          await sql("delete from dartly.players where id=$1", [user.id]);
+          return json({ ok: true }, 200, cookie());
+        }
+        fail("Confirmation incorrecte.");
+      }
+      if (route === "club") {
+        await limit(sql, "club:" + user.id, 180);
+        return json(await club(sql, user, body));
+      }
+      if (route === "friends") {
         await limit(sql, "friends:" + user.id, 60);
         return json(await friendAction(sql, user.id, body));
       }

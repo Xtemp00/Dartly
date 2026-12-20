@@ -2,19 +2,36 @@
 
 Application web de défis quotidiens de fléchettes en français. L’horloge de référence est celle de Paris.
 
-[Versions](CHANGELOG.md) · [Guide de publication](docs/versions.md) · [Aperçu mobile](docs/mobile.png)
+[Jouer sur Netlify](https://dartly-spk9.netlify.app/) · [Versions](CHANGELOG.md) · [Guide de publication](docs/versions.md) · [Aperçu mobile](docs/mobile.png)
 
 ![Écran d’accueil de Dartly avec le défi et les statistiques](docs/desktop.png)
+
+## Saisir une volée
+
+Dans **Jouer**, sélectionne un mode. Touche chaque zone atteinte ou maintiens le doigt et glisse pour viser avec la loupe. Relâche pour inscrire la fléchette. Touche sa case sous la cible pour la corriger avant validation. Le clavier accepte aussi les totaux de volée pour les parties classiques. Seuls les impacts saisis sur la cible alimentent la carte de précision.
+
+<img src="docs/cible.png" width="325" alt="Cible tactile avec trois fléchettes et décompte en direct du 501">
+
+- Les statistiques se filtrent par période et par mode. Ouvre la jauge de niveau pour consulter les neuf succès et changer de cible ou de fléchettes.
+- Les entraînements comprennent Cricket, Shanghai, Killer, Around the Clock, Bob’s 27, les doubles, les finitions et le défi du week-end. Un tournoi en 301 accepte quatre ou huit personnes et reste sur cet appareil.
+- Sur Netlify, **Amis** regroupe les duels de 24 h, les ligues privées et les réactions. Les invitations fonctionnent par code, lien et QR code. Seuls les titulaires de compte qui activent leur profil public partagent leurs statistiques détaillées. Les classements des défis restent publics.
+- Les points de classement périodique valent 5, 3 et 2 pour les trois premières places de chaque défi et 1 pour les autres. Le classement d’une ligue se calcule entre ses membres.
+
+## Sur téléphone
+
+Utiliser le menu de Chrome sur Android ou **Partager → Sur l’écran d’accueil** dans Safari sur iPhone. Après une première visite en ligne et la mise en cache, la cible fonctionne sans réseau. Les résultats restent sur cet appareil en attendant une reconnexion au même compte. Un défi expiré ou déjà validé passe en partie libre. L’historique complet et les fonctions sociales nécessitent le réseau.
+
+Les rappels nécessitent un compte, un navigateur compatible et une autorisation explicite. Sur iPhone, ouvrir l’application depuis son icône. La fonction planifiée vérifie les défis à 9 h, 13 h et 19 h à Paris. Les tests simulent l’envoi.
 
 ## Déploiement Netlify
 
 Le site de production utilise Vite, Netlify Functions et PostgreSQL. La configuration se trouve dans `netlify.toml`. Netlify sert uniquement le contenu compilé de `dist`. Les routes `/api/*` vont à `netlify/functions/dartly.mjs`, qui vérifie les sessions et les parties côté serveur. Les migrations ordonnées de `netlify/database/migrations` sont appliquées par Netlify au déploiement.
 
 - Un invité peut jouer sans créer de compte. Les parties invité restent propres au navigateur et au domaine.
-- Sans SMTP, la création de compte utilise un pseudo public et un mot de passe. Aucun e-mail n’est recueilli. La récupération de mot de passe n’est pas disponible.
+- Sans SMTP, la création de compte utilise un pseudo public et un mot de passe. Aucun e-mail n’est recueilli. Générer un code de secours dans **Profil → Sécurité et code de secours** et le conserver en lieu sûr. Chaque code remplace le précédent et fonctionne une seule fois. La suppression du compte est aussi disponible ici.
 - Pour demander une adresse vérifiée aux nouvelles inscriptions, configurer les deux variables secrètes `SMTP_URL` et `MAIL_FROM` pour les fonctions Netlify puis redéployer. Les anciens comptes pourront toujours utiliser leur pseudo.
 - La démo locale et le site Netlify utilisent des bases séparées. Ne jamais téléverser le dossier `data`, les fichiers SQLite ou les fichiers de secrets.
-- La version initiale est déployée manuellement pour maîtriser les crédits. Les tests GitHub Actions et les tags Git ne publient pas une nouvelle version sur Netlify.
+- La version de production est déployée manuellement pour maîtriser les crédits. Les tests GitHub Actions et les tags Git ne publient pas une nouvelle version sur Netlify.
 
 ## Lancement local
 
@@ -26,7 +43,7 @@ npm run build
 npm run preview
 ```
 
-Ouvrir http://localhost:3000. Le serveur écoute sur toutes les interfaces. Réserver la démonstration à un réseau privé. Elle affiche le code de confirmation dans l'interface et utilise une base SQLite distincte dans data/demo.sqlite. Utiliser uniquement des identifiants fictifs. Lancer à nouveau la compilation après avoir modifié les sources du client.
+Ouvrir http://localhost:3000. Le serveur écoute sur toutes les interfaces. Réserver la démonstration à un réseau privé. Les fonctions de club, de sécurité du compte et de rappel sont propres à la version Netlify. La démo affiche le code de confirmation dans l'interface et utilise une base SQLite distincte dans data/demo.sqlite. Utiliser uniquement des identifiants fictifs. Lancer à nouveau la compilation après avoir modifié les sources du client.
 
 ## Hébergement autonome avec SQLite et vérification par e-mail
 
@@ -47,7 +64,7 @@ Avant une ouverture au public, prévoir les sauvegardes SQLite, une politique de
 ## Fonctionnement
 
 - Les trois défis disponibles sont ceux d'aujourd'hui, d'hier et d'avant-hier. La rotation associe à chaque date un mode parmi 501, 701, 301, Count Up et Sprint.
-- Le 501 et le 701 se terminent sur un double. Le 301 accepte la sortie libre. Entrer le total de chaque volée et le nombre de fléchettes de la finition. Une volée annulée compte pour trois fléchettes. Une saisie est déclarative, le serveur vérifie la cohérence des totaux et des fins de partie.
+- Le 501 et le 701 se terminent sur un double. Le 301 accepte la sortie libre. La cible calcule le total et le nombre de fléchettes. Au clavier, renseigner la volée et le nombre de fléchettes de la finition. Une volée annulée compte pour trois fléchettes. Une saisie est déclarative, le serveur vérifie la cohérence des totaux et des fins de partie.
 - Le Count Up dure huit volées par joueur et le Sprint cinq. Le total le plus élevé gagne. Pour les formats à décompte, le classement privilégie le moins de fléchettes.
 - De un à trois joueurs se relaient sur un appareil. Le compte du premier joueur reçoit les statistiques. En décompte, ce joueur doit gagner pour valider son défi. Les autres joueurs sont des invités locaux. Chaque compte peut enregistrer un seul résultat par date de défi. Les parties libres sont indépendantes.
 - La partie en pause et les résultats invités sont conservés dans le navigateur. Après connexion, le joueur peut transférer ses résultats vers son compte. Les défis expirés ou déjà validés deviennent des parties libres. Les dates de ces parties correspondent au transfert.
@@ -59,12 +76,15 @@ Avant une ouverture au public, prévoir les sauvegardes SQLite, une politique de
 npm run check
 ```
 
-Cette commande lance les tests de règles et de l’API cloud sur PostgreSQL embarqué, la compilation, le test SMTP et le parcours navigateur. Le test SMTP utilise un serveur de réception local et une base temporaire. Le test navigateur demande une compilation préalable et Chromium sous /usr/bin/chromium ou un chemin fourni via CHROMIUM. Il utilise un serveur séparé et trois comptes fictifs. Les ports 3717 et 3718 doivent être disponibles.
+Cette commande lance les tests de règles et de l’API cloud sur PostgreSQL embarqué, la compilation, le test SMTP et les parcours navigateur sur SQLite et PostgreSQL embarqué. Le test SMTP utilise un serveur de réception local et une base temporaire. Le test navigateur demande une compilation préalable et Chromium sous /usr/bin/chromium ou un chemin fourni via CHROMIUM. Il utilise un serveur séparé et trois comptes fictifs. Les ports 3717 et 3718 doivent être disponibles.
 
 ## Structure
 
 - server.js gère les sessions, l'inscription, la persistance et les classements.
-- src/game.js porte les règles communes au client et à l'API.
+- api contient les routes de la version Netlify. Les fonctions sont dans netlify/functions.
+- src/game.js, src/practice.js et src/darts.js portent les règles communes au client et à l’API.
+- src/Board.jsx dessine la cible et src/Scorer.jsx gère la saisie.
+- scripts/offline.mjs génère le service worker à partir des fichiers compilés et de scripts/worker.js.
 - src/main.jsx, src/ui.jsx et src/match.jsx contiennent l'interface React.
 - artwork conserve les illustrations sources en PNG.
 - public contient le logo SVG, les illustrations WebP créées pour le projet, les icônes et le manifeste.

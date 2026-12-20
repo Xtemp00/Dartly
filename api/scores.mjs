@@ -27,7 +27,9 @@ export async function loadState(sql, user, mail) {
     user,
     games,
     links,
-    cloud:true,look:user?.look,preview: false,
+    cloud: true,
+    look: user?.look,
+    preview: false,
     allowNickname: true,
     usernameAuth: !mail,
   };
@@ -75,7 +77,11 @@ export async function friendAction(sql, uid, { name, action }) {
   if (!rows.length) fail("Cette demande existe déjà ou a été annulée.");
   return { ok: true };
 }
-export async function saveGame(sql, user, { mode, names, turns, id, day, duel=null }) {
+export async function saveGame(
+  sql,
+  user,
+  { mode, names, turns, id, day, duel = null },
+) {
   if (
     typeof id !== "string" ||
     !/^[-a-z0-9]{8,50}$/.test(id) ||
@@ -91,10 +97,14 @@ export async function saveGame(sql, user, { mode, names, turns, id, day, duel=nu
       daily(day, epoch) !== mode)
   )
     fail("Ce défi a expiré. Enregistre-le en partie libre.");
-  if(duel!==null){
-   if(typeof duel!=='string'||day!==null||names?.length!==1)fail("Duel invalide.")
-   const valid=await sql('select 1 from dartly.duels where code=$1 and mode=$2 and (creator=$3 or opponent=$3) and expires>now()',[duel,mode,user.id])
-   if(!valid.length)fail("Duel terminé ou indisponible.")
+  if (duel !== null) {
+    if (typeof duel !== "string" || day !== null || names?.length !== 1)
+      fail("Duel invalide.");
+    const valid = await sql(
+      "select 1 from dartly.duels where code=$1 and mode=$2 and (creator=$3 or opponent=$3) and expires>now()",
+      [duel, mode, user.id],
+    );
+    if (!valid.length) fail("Duel terminé ou indisponible.");
   }
   const game = { mode, names, turns, id, day, duel, created: Date.now() };
   let state;
@@ -114,7 +124,7 @@ export async function saveGame(sql, user, { mode, names, turns, id, day, duel=nu
   }));
   const rows = await sql(
     "insert into dartly.matches(player,uuid,day,result,game,duel) values ($1,$2,$3,$4,$5::jsonb,$6) on conflict do nothing returning uuid",
-    [user.id, id, day, state.result, JSON.stringify(game),duel],
+    [user.id, id, day, state.result, JSON.stringify(game), duel],
   );
   if (
     !rows.length &&
