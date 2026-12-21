@@ -46,6 +46,28 @@ const snap = async (name) => {
 };
 page.setDefaultTimeout(15000);
 try {
+  await page.addInitScript(() => {
+    sessionStorage.setItem("voice-ok", "1");
+    window.SpeechRecognition = class {
+      start() {
+        setTimeout(
+          () =>
+            this.onresult?.({
+              results: [
+                [
+                  {
+                    transcript: window.testPhrase || "triple vingt",
+                    confidence: 0.98,
+                  },
+                ],
+              ],
+            }),
+          100,
+        );
+      }
+      abort() {}
+    };
+  });
   await page.goto(host);
   await press("Connexion");
   await press("Créer un compte");
@@ -59,6 +81,44 @@ try {
   const board = page.locator(".dartboard");
   await board.waitFor();
   await page.waitForTimeout(500);
+  await press("Mode TV");
+  await press("Créer un code privé");
+  const code = await page.locator(".pairTv h3").innerText();
+  const screen = await browser.newPage({
+    viewport: { width: 1366, height: 768 },
+  });
+  await screen.goto(host + "/#tv=" + code);
+  await screen.locator(".tvScores").waitFor();
+  assert.equal(await screen.evaluate(() => location.hash), "#tv");
+  await press("Fermer");
+  await press("Dicter un lancer");
+  await page.locator(".pin").waitFor();
+  await screen.locator(".tvDarts").getByText("T20").waitFor({ timeout: 9500 });
+  if (process.env.CAPTURE)
+    await screen.screenshot({ path: process.env.CAPTURE + "/tv16.png" });
+  await press("Retirer une fléchette");
+  await press("En diffusion");
+  await press("Arrêter la diffusion");
+  await press("Fermer");
+  await screen.getByText(/Diffusion indisponible/).waitFor({ timeout: 10000 });
+  await screen.close();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(500);
+  await snap("landscape16");
+  const landscape = await board.boundingBox();
+  assert(
+    landscape.x + landscape.width < 455 &&
+      landscape.y + landscape.height <= 390,
+  );
+  const confirmButton = await page.locator(".arenaBtns .primary").boundingBox();
+  assert(confirmButton.y + confirmButton.height <= 390);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(500);
+  console.log(
+    "TV pairing, live read-only frame, simulated speech input and TV shutdown OK",
+  );
   const box = await board.boundingBox();
   const tap = (x, y) =>
     page.touchscreen.tap(
@@ -93,12 +153,27 @@ try {
   await page.reload();
   await page.getByText("Reprendre", { exact: false }).click();
   await press("Clavier et scores rapides");
-  await press("180");
+  await page.evaluate(() => (window.testPhrase = "cent quatre-vingts"));
+  await press("Dicter le total");
+  await page.locator("output").getByText("180").waitFor();
   await press("Valider");
   for (const n of ["1", "4", "1"]) await press(n);
   await press("Valider");
   await page.locator("dialog").getByText("3", { exact: true }).click();
   await page.getByText("Rejouer").waitFor();
+  await press("Partager mon score");
+  const card = page.locator(".shareCard img");
+  await card.waitFor();
+  await page.waitForFunction(
+    () => document.querySelector(".shareCard img")?.naturalHeight === 1350,
+  );
+  await press("Story");
+  await page.waitForFunction(
+    () => document.querySelector(".shareCard img")?.naturalHeight === 1920,
+  );
+  await snap("share16");
+  await press("Fermer");
+  console.log("Offline result cards 1080 × 1350 and 1080 × 1920 OK");
   await page.context().setOffline(false);
   await page.waitForFunction(() => localStorage.getItem("pending-1") === "[]");
   await press("Retour à l’accueil");

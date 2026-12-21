@@ -285,6 +285,7 @@ export function playPractice(mode, names, turns, drill) {
       points: v.points,
       remaining: p.score,
       shots: t.shots,
+      ...(t.declared ? { declared: t.declared } : {}),
       bust: v.bust,
     };
   });

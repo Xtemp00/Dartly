@@ -41,8 +41,8 @@ L'application en français sert les joueurs sur cible traditionnelle. La journé
 
 ## 0.16 · Expérience de jeu
 
-- [ ] Optimiser installation mobile, paysage, commandes à une main, notifications facultatives, hors ligne, reprise et synchronisation.
-- [ ] Mode TV par code temporaire ou QR sécurisé, saisie et annonces vocales si disponibles. Partage de cartes de résultats illustrées incluant pseudo, avatar, statistiques, records et succès en formats portrait et story.
+- [x] Optimiser installation mobile, paysage, commandes à une main, notifications facultatives, hors ligne, reprise et synchronisation.
+- [x] Mode TV par code temporaire ou QR sécurisé, saisie et annonces vocales si disponibles. Partage de cartes de résultats illustrées incluant pseudo, avatar, statistiques, records et succès en formats portrait et story.
 
 ## 0.17 à 0.19 · Dartly Vision
 

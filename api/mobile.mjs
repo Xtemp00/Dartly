@@ -75,6 +75,10 @@ export async function notify(sql, now = new Date(), send = sendNotification) {
       .match(/\d+/)?.[0],
   );
   if (![9, 13, 19].includes(hour)) return;
+  await sql(
+    "update dartly.players set look=look #- '{prefs,tv}' where (look#>>'{prefs,tv,ends}')::bigint<=$1",
+    [now.getTime()],
+  );
   const day = today(now);
   const weekend = liveWeekend(day);
   const jobs = await sql(

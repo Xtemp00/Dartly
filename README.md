@@ -100,9 +100,21 @@ Le premier samedi du mois et le dimanche qui suit, chaque défi quotidien donne 
 
 <img src="docs/evenement.png" width="300" alt="Collection de l’Avent"> <img src="docs/medailles.png" width="300" alt="Succès du coach">
 
+## Mode TV, voix et cartes
+
+En partie sur un compte Netlify, touche **Mode TV → Créer un code privé**. Ouvre [l’écran TV](https://dartly-spk9.netlify.app/#tv) sur ton second appareil et saisis le code, ou scanne le QR. Un seul spectateur peut rejoindre dans les trois minutes. Ne diffuse le code qu’à la personne de ton choix. La TV reçoit les noms, lancers et scores, sans accès à ton compte. L’affichage se rafraîchit environ toutes les cinq secondes quand l’écran est visible. Le mode consomme des requêtes réseau pendant son utilisation.
+
+Touche **En diffusion → Arrêter la diffusion** pour couper le partage. Il se coupe aussi au retour à l’accueil, à la mise en pause et à l’ouverture d’un nouveau partage. Si le réseau se coupe brusquement, le dernier affichage peut rester accessible jusqu’à l’expiration de la session de deux heures. Les données temporaires expirées sont nettoyées lors du passage suivant de la fonction de rappel. Les clés d’accès sont aléatoires et conservées sous forme d’empreintes sur le serveur.
+
+Sur les navigateurs qui prennent en charge la reconnaissance vocale, touche **Dicter un lancer** puis dis « triple vingt », « double seize », « bull » ou « raté ». Au clavier, **Dicter le total** remplit la saisie. Vérifie avant de valider. Chaque écoute est ponctuelle. Dartly ne stocke aucun son. Le moteur du navigateur peut envoyer l’audio à son fournisseur. Les zones dictées contribuent au score et à la précision par zone. La carte et la dispersion les excluent car leur position exacte est inconnue.
+
+Après une partie, **Partager mon score** crée une carte avec ton pseudo, ton avatar, tes résultats et les succès éventuels. Le portrait mesure 1 080 × 1 350 pixels et la story 1 080 × 1 920. Vérifie l’aperçu puis télécharge ou partage la carte.
+
+<img src="docs/television.png" width="510" alt="Score du 501 sur grand écran">
+
 ## Sur téléphone
 
-Utiliser le menu de Chrome sur Android ou **Partager → Sur l’écran d’accueil** dans Safari sur iPhone. Après une première visite en ligne et la mise en cache, la cible fonctionne sans réseau. Les résultats restent sur cet appareil en attendant une reconnexion au même compte. Un défi expiré ou déjà validé passe en partie libre. L’historique complet et les fonctions sociales nécessitent le réseau.
+Utiliser le menu de Chrome sur Android ou **Partager → Sur l’écran d’accueil** dans Safari sur iPhone. Après une première visite en ligne et la mise en cache, la cible fonctionne sans réseau. Les résultats restent sur cet appareil en attendant une reconnexion au même compte. Un défi expiré ou déjà validé passe en partie libre. L’historique complet et les fonctions sociales nécessitent le réseau. Dans les réglages de ton profil, tu peux conserver jusqu’à 40 parties récentes sur cet appareil, activer les commandes pour gaucher et choisir tes effets.
 
 Les rappels nécessitent un compte, un navigateur compatible et une autorisation explicite. Sur iPhone, ouvrir l’application depuis son icône. La fonction planifiée vérifie les défis à 9 h, 13 h et 19 h à Paris. Les tests simulent l’envoi.
 

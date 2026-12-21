@@ -129,6 +129,16 @@ export function play({ mode, names, turns, drill }) {
     turns.length > 1000
   )
     throw Error("Partie invalide");
+  // Voice inputs identify a scoring bed only. The mask excludes these placeholders from positional statistics.
+  for (const t of turns)
+    if (
+      t?.declared != null &&
+      (!Number.isInteger(t.declared) ||
+        t.declared < 0 ||
+        !Array.isArray(t.shots) ||
+        t.declared >= 2 ** t.shots.length)
+    )
+      throw Error("Zones déclarées invalides");
   if (m.precise) return playPractice(mode, names, turns, drill);
   const players = names.map((name) => ({
     name,

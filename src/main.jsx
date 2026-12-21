@@ -1,3 +1,4 @@
+import { Television, PairScreen, useScreen } from "./Television.jsx";
 import { Festival } from "./Festival.jsx";
 import { Season } from "./Season.jsx";
 import { Shop } from "./Shop.jsx";
@@ -10,6 +11,7 @@ import {
   queue,
   sync,
   localState,
+  cacheScores,
   renameCachedPlayer,
 } from "./Mobile.jsx";
 import { Cup, advance } from "./Cup.jsx";
@@ -287,13 +289,23 @@ function App() {
     if (
       state &&
       !state.user &&
-      ["profile", "rename", "security", "compare", "invite", "season"].includes(
-        popup?.type,
-      )
+      [
+        "profile",
+        "rename",
+        "security",
+        "compare",
+        "invite",
+        "season",
+        "tv",
+      ].includes(popup?.type)
     )
       modal(null);
   }, [state?.user?.id]);
   usePresence(state);
+  useEffect(() => {
+    if (state?.user && !state.offline) cacheScores(state);
+  }, [state?.user?.id, state?.games, state?.offline]);
+  const broadcast = useScreen(game, state);
   const info = useMemo(
     () => (state ? breakdown(state.games, state.prizes) : null),
     [state?.games, state?.prizes],
@@ -574,6 +586,7 @@ function App() {
             game={game}
             style={look}
             beginner={info.level < 5}
+            broadcast={broadcast}
             update={update}
             modal={modal}
             pause={() => go("home")}
@@ -599,6 +612,8 @@ function App() {
               }}
               close={close}
             />
+          ) : show === "tv" ? (
+            user && <PairScreen screen={broadcast} />
           ) : show === "festival" ? (
             <Festival {...props} />
           ) : show === "season" ? (
@@ -772,4 +787,6 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  /^#tv(?:=|$)/.test(location.hash) ? <Television /> : <App />,
+);
