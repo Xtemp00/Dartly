@@ -1,5 +1,5 @@
 import { Voice } from "./Voice.jsx";
-import { Tv } from "lucide-react";
+import { Camera, Tv } from "lucide-react";
 import { gapToGhost } from "./ghost.js";
 import { Ghost } from "lucide-react";
 import { TimerBar } from "./Training.jsx";
@@ -24,6 +24,7 @@ import { Board } from "./Board.jsx";
 import { Log } from "./ui.jsx";
 import { Pad } from "./match.jsx";
 import "./target.css";
+const Vision = React.lazy(() => import("./vision/Vision.jsx"));
 function speak(value) {
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
   const voice = new SpeechSynthesisUtterance(
@@ -68,6 +69,7 @@ export function Scorer({
     { history, players, active } = state,
     p = players[active],
     m = modes[game.mode];
+  const [vision, setVision] = useState(false);
   const [keyboard, switchInput] = useState(
     !game.pending?.length && localStorage.getItem("pad") === "1" && !m.precise,
   );
@@ -147,16 +149,14 @@ export function Scorer({
       declared: mask & ((1 << list.length) - 1),
     });
   }
-  function hit(xy, voice = false) {
-    if (v.ready && editing < 0) return;
+  function hit(xy, voice = false, slot = editing) {
+    if (v.ready && slot < 0) return;
     const bull = decode(xy).value === 50;
     playCue(bull ? "bull" : "dart");
     if (bull) setFlash("Bull !");
     const list =
-      editing === -1
-        ? [...shots, xy]
-        : shots.map((s, i) => (i === editing ? xy : s));
-    if (editing >= 0) {
+      slot === -1 ? [...shots, xy] : shots.map((s, i) => (i === slot ? xy : s));
+    if (slot >= 0) {
       for (let i = 1; i < list.length; i++)
         if (
           (m.precise
@@ -169,7 +169,7 @@ export function Scorer({
         }
     }
     setEdit(-1);
-    const flag = 1 << (editing < 0 ? shots.length : editing);
+    const flag = 1 << (slot < 0 ? shots.length : slot);
     const mask =
       voice === true
         ? (game.declared || 0) | flag
@@ -459,6 +459,17 @@ export function Scorer({
           )}
           <div className="gameTools">
             {!keyboard && (
+              <button
+                onClick={() => {
+                  setEdit(-1);
+                  setVision(true);
+                }}
+              >
+                <Camera size={16} />
+                Dartly Vision
+              </button>
+            )}
+            {!keyboard && !vision && (
               <Voice
                 turn={
                   game.id +
@@ -493,6 +504,24 @@ export function Scorer({
           )}
         </div>
       </div>
+      {vision && (
+        <React.Suspense
+          fallback={<small role="status">Ouverture de Vision…</small>}
+        >
+          <Vision
+            close={setVision}
+            shots={shots}
+            declared={game.declared || 0}
+            player={p}
+            hint={extra?.hint || route.join(" · ")}
+            v={v}
+            hit={hit}
+            undo={undo}
+            validate={validate}
+            flash={flash}
+          />
+        </React.Suspense>
+      )}
     </section>
   );
 }

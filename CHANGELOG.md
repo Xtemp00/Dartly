@@ -1,5 +1,12 @@
 # Historique des versions
 
+## [0.19.0] — Dartly Vision en bêta
+
+- Dans une partie, **Dartly Vision** ouvre un guide de placement du téléphone pour les cibles classiques. Détection des anneaux, calibration manuelle de quatre repères et correction de perspective.
+- Les modes Assisté et Auto proposent un score à partir de la pointe détectée. Confirme les situations ambiguës et les impacts proches d’un fil. Corrige au toucher, dicte une zone ou reviens à la saisie manuelle.
+- La vidéo est traitée sur l’appareil, sans envoi ni sauvegarde. La caméra s’arrête en quittant l’écran. Seuls les repères peuvent être mémorisés avec ton accord.
+- Les étapes 0.17 à 0.19 sont regroupées. Aucun changement de schéma. Les essais utilisent des images et un flux synthétiques. **Vision reste en bêta** en attendant des mesures sur cible physique.
+
 ## [0.16.0] — Mode TV, voix et cartes de score
 
 - Diffuse une partie sur un second écran avec un QR ou un code à usage unique, valable trois minutes. Le spectateur n’a pas besoin de compte. La diffusion en lecture seule expire après deux heures au plus.

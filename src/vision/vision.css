@@ -1,0 +1,456 @@
+dialog.vision {
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 30% 0, #342253 0%, transparent 58%), #0f0d17;
+  border-radius: 0;
+  overscroll-behavior: contain;
+}
+.vShell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+  max-width: 1180px;
+  margin: auto;
+  padding: max(8px, env(safe-area-inset-top))
+    max(15px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+    max(15px, env(safe-area-inset-left));
+}
+.vShell h2 {
+  color: white;
+  font: italic 800 29px/1 var(--sport);
+  text-transform: uppercase;
+  gap: 5px;
+  margin: 0;
+}
+.vHeader,
+.vLine,
+.vAdjust,
+.vToggle,
+.vNearby,
+.vSlots,
+.vPanel label,
+.vGuide small {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.vHeader {
+  width: 100%;
+  color: var(--green);
+}
+.vHeader em {
+  color: var(--green);
+}
+.vHeader div {
+  flex: 1;
+}
+.vHeader span {
+  font-size: 10px;
+  font-weight: 840;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #d9c4ff;
+  background: #a278fa28;
+  padding: 5px 8px;
+  border-radius: 8px;
+}
+.vHeader button,
+.vAdjust button,
+.vSlots button,
+.vNearby button {
+  border: 1px solid #ffffff17;
+  background: #ffffff0b;
+  color: #f6eeff;
+  border-radius: 13px;
+  min-width: 42px;
+  min-height: 42px;
+}
+.vGuide {
+  width: min(420px, 100%);
+  margin: auto;
+}
+.vScan {
+  position: relative;
+  width: min(68%, 32dvh);
+  margin: 24px auto 28px;
+  pointer-events: none;
+}
+.vScan i {
+  position: absolute;
+  inset: 0 -6%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #cffd7f 10%,
+    #ffffff 50%,
+    #cffd7f 90%,
+    transparent
+  );
+  box-shadow: 0 6px 12px #bdff36b8;
+  animation: vBeam 3s ease-in-out infinite alternate;
+}
+@keyframes vBeam {
+  from {
+    top: 12%;
+    opacity: 0.6;
+  }
+  to {
+    top: 88%;
+    opacity: 1;
+  }
+}
+.vScan:before,
+.vScan:after {
+  content: "";
+  position: absolute;
+  inset: 0 -4%;
+  border: 2px solid #d5ff9f;
+  border-radius: 18px;
+  clip-path: polygon(
+    0 0,
+    15% 0,
+    15% 15%,
+    0 15%,
+    0 85%,
+    15% 85%,
+    15% 100%,
+    0 100%
+  );
+}
+.vScan:after {
+  transform: rotate(180deg);
+}
+.vShell p {
+  line-height: 1.55;
+  font-size: 14px;
+  color: #c5c0d0;
+  margin: 13px 0;
+}
+.vGuide strong {
+  color: #fff;
+}
+.vGuide small {
+  line-height: 1.5;
+  color: #cdb4ff;
+  margin: 18px 0;
+  gap: 13px;
+}
+.vGuide small svg {
+  flex-shrink: 0;
+}
+.vGuide [role="alert"] {
+  color: #ffbf96;
+}
+.vContent:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  margin: auto 0;
+}
+.vPreview {
+  width: min(100%, 48dvh);
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 20px;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow:
+    0 8px 48px #0e001d99,
+    0 0 0 1px #ffffff36;
+}
+.vPreview video,
+.vSight {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  inset: 0;
+}
+.vSight {
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  -webkit-tap-highlight-color: transparent;
+}
+.vSight text {
+  font: 800 21px Inter;
+  paint-order: stroke;
+  stroke: #14121e;
+  stroke-width: 3;
+}
+.vLanded {
+  stroke: var(--green);
+  fill: var(--green);
+  animation: vPing 0.45s ease-out both;
+}
+.vMarked {
+  stroke: #f6e5ff;
+  fill: #fff;
+  filter: drop-shadow(0 0 4px #aa5cff);
+}
+.vMarked circle:first-child {
+  fill: #934fff7d;
+  animation: vPing 1s ease-in-out alternate infinite;
+}
+@keyframes vPing {
+  from {
+    stroke-width: 6;
+    opacity: 0.5;
+  }
+  to {
+    stroke-width: 2;
+    opacity: 1;
+  }
+}
+.vFlash {
+  position: absolute;
+  inset: auto 0 5%;
+  font: italic 800 43px var(--sport);
+  color: var(--green);
+  text-shadow: 2px 3px 4px black;
+  text-align: center;
+  pointer-events: none;
+}
+.vPanel {
+  width: min(100%, 420px);
+}
+.vPanel > h2 {
+  font-size: 26px;
+}
+.vPanel small {
+  color: #b6b0c7;
+  font-weight: 520;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.vPanel label {
+  font-size: 13px;
+  min-height: 44px;
+}
+.vPanel input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--green);
+  margin: 0 5px 0 0;
+}
+.vAdjust {
+  margin: 12px 0;
+  gap: 6px;
+}
+.vAdjust button:first-child {
+  flex: 1;
+  color: #d6c3ff;
+  gap: 5px;
+  font-size: 14px;
+}
+.vAdjust button:active,
+.vSlots button:active {
+  background: #a472ff33;
+}
+.vLine {
+  justify-content: space-between;
+}
+.vLine strong {
+  overflow-wrap: anywhere;
+}
+.vLine b,
+.vPts {
+  font: italic 800 30px/1 var(--sport);
+  color: var(--green);
+}
+.vLine b {
+  color: #fff;
+}
+.vToggle {
+  padding: 3px;
+  background: #07060b;
+  border-radius: 13px;
+  gap: 4px;
+  margin-top: 3px;
+}
+.vToggle button {
+  padding: 0 16px;
+  min-height: 36px;
+  font-size: 14px;
+  border-radius: 10px;
+  color: #ada9bf;
+}
+.vToggle button[aria-pressed="true"] {
+  color: white;
+  background: #6645a1;
+}
+.vSlots button {
+  flex: 1;
+  font: italic 750 24px var(--sport);
+  min-height: 45px;
+}
+.vSlots small {
+  font: 600 12px Inter;
+}
+.vSlots button.isNext {
+  border: 1px solid #bef8569c;
+  opacity: 1;
+  background: #b8ff4009;
+}
+.vPanel .link,
+.vReturn {
+  min-height: 38px;
+  margin: 0 auto;
+}
+.vNearby {
+  flex-wrap: wrap;
+  font-size: 12px;
+  margin-top: 8px;
+  color: #c6bed7;
+}
+.vNearby button {
+  font-size: 14px;
+  min-height: 36px;
+  padding: 0 10px;
+}
+.vStatus {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: #272137;
+}
+.vStatus strong {
+  color: #eadfff;
+  display: block;
+}
+.vStatus[data-stage="ready"] strong {
+  color: var(--green);
+}
+.vStatus small:not(:empty) {
+  display: block;
+  margin-top: 3px;
+}
+.vActions {
+  margin: 9px 0;
+}
+.vActions button {
+  min-height: 48px;
+  padding: 0 16px;
+}
+.vActions .primary {
+  flex: 1;
+}
+.vPanel .gameTools {
+  margin-bottom: 4px;
+  gap: 5px;
+}
+.vPanel .gameTools button {
+  padding: 8px;
+  gap: 4px;
+}
+.vDiag {
+  text-align: center;
+  display: block;
+}
+@media (min-width: 780px), (orientation: landscape) and (min-width: 610px) {
+  .vContent:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) clamp(312px, 39%, 440px);
+    gap: clamp(14px, 3vw, 48px);
+  }
+  .vPreview {
+    width: min(100%, 75dvh);
+  }
+  .vPanel {
+    padding: 16px;
+    background: #171520;
+    border-radius: 23px;
+    border: 1px solid #ffffff13;
+  }
+}
+@media (max-height: 730px) {
+  .vShell {
+    gap: 6px;
+  }
+  .vStatus {
+    padding: 7px;
+    margin: 6px 0;
+  }
+  .vPanel .gameTools {
+    margin-top: 5px;
+  }
+  .vPreview {
+    width: min(100%, 40dvh);
+  }
+}
+@media (orientation: landscape) and (max-height: 580px) {
+  .vPreview {
+    width: min(100%, 81dvh);
+    align-self: start;
+    position: sticky;
+    top: 6px;
+  }
+  .vShell {
+    padding-top: 4px;
+    gap: 5px;
+  }
+  .vPanel {
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .vContent:not([hidden]) {
+    align-items: start;
+  }
+  .vPanel p {
+    margin: 7px 0;
+  }
+  .vGuide {
+    width: min(710px, 100%);
+  }
+  .vGuide .vScan {
+    float: left;
+    width: 33%;
+    margin: 12px 6% 14px 2%;
+  }
+  .vGuide p {
+    margin: 7px 0;
+  }
+  .vGuide .primary {
+    width: 59%;
+  }
+  .vGuide small {
+    margin: 10px 0;
+  }
+  .vActions button,
+  .vPanel .gameTools button,
+  .vSlots button {
+    min-height: 38px;
+  }
+  .vLine b,
+  .vPts {
+    font-size: 22px;
+  }
+  .vActions {
+    margin: 5px 0;
+  }
+}
+@media (max-width: 355px) {
+  .vAdjust button {
+    min-width: 36px;
+  }
+  .vHeader {
+    gap: 5px;
+  }
+  .vHeader h2 {
+    font-size: 23px;
+  }
+  .vActions button {
+    padding: 0 12px;
+  }
+}

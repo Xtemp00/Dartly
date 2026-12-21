@@ -44,11 +44,13 @@ L'application en français sert les joueurs sur cible traditionnelle. La journé
 - [x] Optimiser installation mobile, paysage, commandes à une main, notifications facultatives, hors ligne, reprise et synchronisation.
 - [x] Mode TV par code temporaire ou QR sécurisé, saisie et annonces vocales si disponibles. Partage de cartes de résultats illustrées incluant pseudo, avatar, statistiques, records et succès en formats portrait et story.
 
+- [x] 0.15.0 (52231c4) et 0.16.0 (22406f4) intégrées et publiées sur GitHub. Livraison Netlify groupée prévue avec Vision.
+
 ## 0.17 à 0.19 · Dartly Vision
 
-- [ ] Caméra arrière sur support stable hors des trajectoires. Guide animé, calibration automatique et ajustement manuel, homographie, centre, 20, doubles, triples et rayons réglementaires. Superposition vérifiable et enregistrable.
-- [ ] Traitement différé et local uniquement, référence stabilisée, localisation des pointes, confiance, détection des retraits, ratés, rebonds, doublons, occultations, ombres et mouvements. Modes assisté et automatique avec validation des doutes, correction tactile et zones voisines.
-- [ ] Respecter busts et fins anticipées. Arrêter la caméra en quittant. Diagnostic, économie de batterie, plein écran, combinaison TV et voix. Tester sur simulations puis séquences réelles autorisées. Rester en bêta tant que la fiabilité sur cible physique ne peut être mesurée.
+- [x] Caméra arrière sur support stable hors des trajectoires. Guide animé, calibration automatique et ajustement manuel, homographie, centre, 20, doubles, triples et rayons réglementaires. Superposition vérifiable et enregistrable.
+- [x] Traitement différé et local uniquement, référence stabilisée, localisation des pointes, confiance, détection des retraits, ratés, rebonds, doublons, occultations, ombres et mouvements. Modes assisté et automatique avec validation des doutes, correction tactile et zones voisines.
+- [x] Respecter busts et fins anticipées. Arrêter la caméra en quittant. Diagnostic, économie de batterie, plein écran, combinaison TV et voix. Parcours sur simulations et vidéo synthétique automatisés. Aucune séquence réelle autorisée disponible dans ce dépôt. Rester en bêta tant que la fiabilité sur cible physique ne peut être mesurée.
 
 ## 0.20 et 1.0 · Finitions et livraison
 
