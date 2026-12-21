@@ -117,6 +117,12 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
   await clubCall(b, B.id, "react", { other: A.id, day, emoji: "🔥" });
   assert.equal((await clubCall(a, A.id, "list")).reactions.length, 1);
   assert((await clubCall(b, B.id, "profile", { other: A.id })).hidden);
+  const targetDay = saturday(day + 5);
+  await clubCall(a, A.id, "predict", { other: B.id, day: targetDay - 7 }, 400);
+  if (day <= targetDay && day >= targetDay - 5) {
+    await clubCall(a, A.id, "predict", { other: B.id, day: targetDay });
+    assert.equal((await a("state")).user.prefs.picks[targetDay], B.id);
+  }
   const pref = (setting, visible, status) =>
     clubCall(a, A.id, "preference", { setting, visible }, status);
   assert.equal((await clubCall(b, B.id, "list")).leagues[0].crest, 5);
@@ -309,6 +315,16 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
       async () => sent++,
     );
   assert.equal(sent, 1);
+  await sql(
+    "update dartly.reminders set subscription=subscription || '{\"race\":true}'::jsonb",
+  );
+  const messages = [];
+  for (let n = 0; n < 2; n++)
+    await notify(sql, new Date("2027-01-09T08:00:00Z"), async (_, msg) =>
+      messages.push(msg),
+    );
+  assert.equal(messages.length, 1);
+  assert.match(messages[0], /course du week-end/);
   const { backup } = await a("security", {
     owner: A.id,
     action: "backup",

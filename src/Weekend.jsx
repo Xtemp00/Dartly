@@ -1,3 +1,8 @@
+import { raceMode, predictionWindow } from "./weekend.js";
+import { modes, play } from "./game.js";
+import { remaining } from "./calendar.js";
+import { Podium } from "./Season.jsx";
+import { call } from "./Club.jsx";
 import React, { useEffect, useState } from "react";
 import {
   ChevronRight,
@@ -15,6 +20,124 @@ import { saturday, liveWeekend } from "./weekend.js";
 import { api } from "./ui.jsx";
 import "./weekend.css";
 
+const raceTitle = (id) =>
+  id === "weekend" ? "Course au bull" : modes[id].title;
+function ProgressLine({ games, week }) {
+  const attempts = games
+    .filter((g) => g.weekend === week)
+    .sort((a, b) => a.created - b.created)
+    .map((g) => play(g).result);
+  if (!attempts.length) return null;
+  let best = 0;
+  const line = attempts.map((v) => (best = Math.max(v, best)));
+  const points = line.map((v, i) => [
+    (100 * i) / Math.max(1, line.length - 1),
+    23 - (20 * v) / (best || 1),
+  ]);
+  return (
+    <div className="raceTrend">
+      <div>
+        <small>
+          {attempts.length} essai{attempts.length > 1 ? "s" : ""} · Meilleur
+          score
+        </small>
+        <b>
+          {best} pts{" "}
+          {best > line[0] && <span className="good"> · +{best - line[0]}</span>}
+        </b>
+      </div>
+      {points.length > 1 && (
+        <svg
+          viewBox="-3 -2 106 29"
+          aria-label="Évolution du record au fil des essais"
+          role="img"
+        >
+          <polyline
+            points={points.map((p) => p.join(",")).join(" ")}
+            fill="none"
+            stroke="#ad80ff"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <circle cx={100} cy={points.at(-1)[1]} r="2.5" fill="#c0fb46" />
+        </svg>
+      )}
+    </div>
+  );
+}
+function Predictions({ state, week, load, data }) {
+  const { user, links, day } = state;
+  const friends = links.filter((l) => l.accepted);
+  const next = day > week + 1 ? week + 7 : week;
+  const [id, pick] = useState(String(user.prefs?.picks?.[next] || user.id));
+  const [status, set] = useState(""),
+    [busy, wait] = useState(false);
+  const chosen = user.prefs?.picks?.[week];
+  const options = [user, ...friends];
+  const canVote = predictionWindow(next, day) && friends.length > 0;
+  const picked = chosen && data.rows?.find((r) => r.id === chosen);
+  const name = picked?.name || options.find((o) => o.id === chosen)?.name;
+  if (!canVote && !name) return null;
+  async function save() {
+    wait(true);
+    set("");
+    try {
+      await call(user, "predict", { other: Number(id), day: next });
+      await load();
+      set("Pronostic enregistré !");
+    } catch (e) {
+      set(e.message);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <div className="predict">
+      {name && (
+        <p>
+          Ton choix · {name}{" "}
+          {data.final
+            ? picked?.rank === 1 && data.count > 1
+              ? "· Bien joué !"
+              : data.count < 2
+                ? "· Sans résultat"
+                : "· Manqué"
+            : ""}
+        </p>
+      )}
+      {canVote && (
+        <>
+          <b>Qui gagnera entre amis ?</b>
+          <small>
+            {period(next)} · Pronostic gratuit, modifiable jusqu’à samedi soir.
+            Aucun gain en jeu.
+          </small>
+          <div className="featureRow">
+            <select
+              value={id}
+              onChange={(e) => pick(e.target.value)}
+              aria-label="Pronostic"
+            >
+              {options.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </select>
+            <button
+              className="outline"
+              disabled={busy || !options.some((o) => o.id === Number(id))}
+              onClick={save}
+            >
+              Choisir
+            </button>
+          </div>
+          {status && <small role="status">{status}</small>}
+        </>
+      )}
+    </div>
+  );
+}
 const period = (start) => date(start, true) + " – " + date(start + 1, true);
 export function RaceCard({ state, modal, compact = false }) {
   const start = saturday(state.day),
@@ -39,7 +162,7 @@ export function RaceCard({ state, modal, compact = false }) {
           {won
             ? "Voir mon cadeau"
             : open
-              ? "15 fléchettes · Vise le centre"
+              ? "15 fléchettes · " + raceTitle(raceMode(start))
               : "Prochaine course le " + date(start + 7, true)}
         </span>
       </div>
@@ -56,6 +179,7 @@ export function Weekend({
   setup,
   look,
   apply,
+  load,
   draft,
   go,
 }) {
@@ -66,6 +190,7 @@ export function Weekend({
     [data, set] = useState(null),
     [refresh, rerun] = useState(0),
     [message, warn] = useState("");
+  const mode = raceMode(week);
   const live = week === liveWeekend(day);
   const prize = state.prizes?.find((p) => p.weekend === week);
   const resume = week === draft?.weekend;
@@ -99,7 +224,7 @@ export function Weekend({
               Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
                 b.toString(16).padStart(2, "0"),
               ).join(""),
-            mode: "weekend",
+            mode,
             names: [user.name],
             turns: [],
             weekend: week,
@@ -114,10 +239,8 @@ export function Weekend({
             <Trophy size={15} />
             Défi du week-end
           </small>
-          <h2>Course au bull</h2>
-          <span>
-            {live ? "Jusqu’à dimanche à 23 h 59" : "Classement final"}
-          </span>
+          <h2>{raceTitle(mode)}</h2>
+          <span>{live ? remaining(week - 1) : "Classement final"}</span>
         </div>
         <img alt="" src="/weekend.webp" />
       </div>
@@ -185,6 +308,25 @@ export function Weekend({
             </span>
           </div>
         )}
+        {!user ? (
+          <button
+            className="primary wide"
+            onClick={() => modal({ type: "auth" })}
+          >
+            Se connecter pour participer
+          </button>
+        ) : (
+          live && (
+            <button className="primary wide" onClick={playing}>
+              <Play size={16} fill="currentColor" />
+              {resume
+                ? "Reprendre la course"
+                : me
+                  ? "Améliorer mon score"
+                  : "Participer à la course"}
+            </button>
+          )
+        )}
         <div className="tabs">
           <button
             className={friends ? "on" : ""}
@@ -230,6 +372,7 @@ export function Weekend({
                       </strong>
                     )}
                   </div>
+                  <Podium rows={data.rows} />
                   <div className="raceTable">
                     {data.rows.map((r) => (
                       <div
@@ -255,6 +398,11 @@ export function Weekend({
                         </span>
                         <b>
                           {r.result} <small>pts</small>
+                          {r.rank > 1 && (
+                            <small className="raceGap">
+                              −{data.rows[0].result - r.result}
+                            </small>
+                          )}
                         </b>
                       </div>
                     ))}
@@ -279,35 +427,37 @@ export function Weekend({
             </>
           )}
         </div>
+        <ProgressLine games={state.games} week={week} />
+        {state.cloud && user && friends && data?.rows && (
+          <Predictions
+            key={week}
+            state={state}
+            week={week}
+            data={data}
+            load={load}
+          />
+        )}
         <p className="raceRules">
-          5 volées en solo. Le centre vaut 25 points, le cœur 50. Seul ton
-          meilleur essai compte.{" "}
+          5 volées en solo.{" "}
+          {mode === "weekend"
+            ? "Le centre vaut 25 points, le cœur 50."
+            : modes[mode].help}{" "}
+          Seul ton meilleur essai compte.{" "}
           {live
             ? "Ton pseudo et ton score seront publics. Enregistre-le avant la fin du dimanche, heure de Paris."
             : "La prochaine course ouvre le " + date(latest + 7) + "."}
         </p>
-        {!user ? (
-          <button
-            className="primary wide"
-            onClick={() => modal({ type: "auth" })}
-          >
-            Se connecter pour participer
-          </button>
-        ) : (
-          live && (
-            <button className="primary wide" onClick={playing}>
-              <Play size={16} fill="currentColor" />
-              {resume
-                ? "Reprendre la course"
-                : me
-                  ? "Améliorer mon score"
-                  : "Participer à la course"}
-            </button>
-          )
-        )}
-        <button className="link wide" onClick={() => setup("weekend", null)}>
+        <button className="link wide" onClick={() => setup(mode, null)}>
           Partie libre · 1 à 3 joueurs
         </button>
+        {user && state.cloud && (
+          <button
+            className="link wide"
+            onClick={() => modal({ type: "mobile" })}
+          >
+            Rappels du week-end
+          </button>
+        )}
       </div>
     </div>
   );

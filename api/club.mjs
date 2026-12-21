@@ -1,3 +1,5 @@
+import { predictionWindow } from "../src/weekend.js";
+import { seasonTable, records } from "./seasons.mjs";
 import { replay } from "../src/ghost.js";
 import { crests, defaultPrefs, duelModes, headToHead } from "../src/social.js";
 import { randomBytes } from "node:crypto";
@@ -26,6 +28,7 @@ export async function club(
     emoji,
     day,
     period,
+    privateTable,
     style,
     visible,
     setting,
@@ -35,7 +38,8 @@ export async function club(
   const uid = user.id;
   if (
     other != null &&
-    (!Number.isInteger(other) || (other === uid && action !== "profile"))
+    (!Number.isInteger(other) ||
+      (other === uid && action !== "profile" && action !== "predict"))
   )
     fail("Joueur invalide.");
   if (
@@ -43,6 +47,24 @@ export async function club(
     (typeof code !== "string" || !/^[a-f0-9]{16}$/.test(code))
   )
     fail("Code invalide.");
+  if (action === "predict") {
+    if (
+      !Number.isInteger(day) ||
+      !predictionWindow(day, today()) ||
+      !Number.isInteger(other) ||
+      (other !== uid && !(await friend(sql, uid, other)))
+    )
+      fail("Pronostic indisponible.");
+    await sql(
+      `update dartly.players set look=jsonb_set(coalesce(look,'{}'),'{prefs}',coalesce(look->'prefs','{}')||
+       jsonb_build_object('picks',coalesce(look->'prefs'->'picks','{}') || jsonb_build_object($2::text,$3::int))) where id=$1`,
+      [uid, String(day), other],
+    );
+    return { ok: true };
+  }
+  if (action === "season") return seasonTable(sql, uid, { day, privateTable });
+  if (action === "records")
+    return records(sql, uid, { mode, period, privateTable });
   if (action === "preference") {
     if (
       typeof setting !== "string" ||

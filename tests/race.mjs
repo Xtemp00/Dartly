@@ -75,10 +75,10 @@ try {
   await page.locator(".raceCard").waitFor();
   await snap("race-home");
   await page.locator(".raceCard").tap();
-  await dial.getByText("Sacha").waitFor();
+  await dial.locator(".raceTable").getByText("Sacha").waitFor();
   await snap("race-live");
   await press("Monde");
-  await dial.getByText("Paul").waitFor();
+  await dial.locator(".raceTable").getByText("Paul").waitFor();
   await press("Entre amis");
   await press("Participer à la course");
   await page.getByText("Course classée").waitFor();

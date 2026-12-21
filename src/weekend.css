@@ -351,3 +351,44 @@ article:has(.weekCup) > .close {
     transform: translateX(-110%);
   }
 }
+
+.raceTrend,
+.predict {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #474259;
+  background: #282436;
+  border-radius: 16px;
+  text-align: left;
+}
+.raceTrend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.raceTrend svg {
+  width: 35%;
+}
+.raceTrend b,
+.predict small,
+.raceGap {
+  display: block;
+  margin: 4px 0;
+}
+.predict select {
+  min-width: 0;
+  padding: 10px;
+  font-size: 14px;
+}
+.predict .featureRow {
+  margin-top: 10px;
+}
+.predict .outline {
+  flex-shrink: 0;
+  padding: 10px;
+}
+.raceGap {
+  font-size: 11px;
+  text-align: right;
+}

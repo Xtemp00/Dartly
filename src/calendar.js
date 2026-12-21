@@ -1,4 +1,4 @@
-import { DAY, today } from "./game.js";
+import { DAY, today, play, modes } from "./game.js";
 
 export function date(day, short = false) {
   const v = new Date(day * DAY).toLocaleDateString("fr-FR", {
@@ -52,4 +52,43 @@ export function challengeStatus(d, day, epoch, completed) {
   if (completed.has(d)) return "done";
   if (d === day) return "today";
   return d >= day - 2 ? "catchup" : "closed";
+}
+
+export function monthStats(games, prizes, first, last) {
+  const best = new Map(),
+    days = new Set(),
+    badges = new Set(),
+    series = new Set();
+  const challenges = games
+    .filter((g) => g.day != null)
+    .sort((a, b) => a.day - b.day);
+  let length = 0,
+    previous = null;
+  for (const g of challenges) {
+    if (days.has(g.day)) continue;
+    days.add(g.day);
+    length = previous === g.day - 1 ? length + 1 : 1;
+    previous = g.day;
+    if (length % 7 === 0) series.add(g.day);
+    const result = play(g).result;
+    const value = modes[g.mode].rounds ? result : -result;
+    if (!best.has(g.mode) || value > best.get(g.mode)) {
+      if (best.has(g.mode)) badges.add(g.day);
+      best.set(g.mode, value);
+    }
+  }
+  const inRange = (d) => d >= first && d <= last;
+  const count = [...days].filter(inRange).length;
+  const cups = new Set(prizes.map((p) => p.weekend));
+  return {
+    count,
+    badges,
+    series,
+    cups,
+    coins:
+      count * 50 +
+      [...cups].filter(inRange).length * 300 +
+      [...series].filter(inRange).length * 500,
+    records: [...badges].filter(inRange).length,
+  };
 }

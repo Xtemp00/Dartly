@@ -89,6 +89,9 @@ export function Mobile({ state }) {
     store = "reminder-" + owner;
   const [hour, choose] = useState(Number(localStorage.getItem(store) || 19)),
     [message, set] = useState(""),
+    [race, includeRace] = useState(
+      localStorage.getItem("race-" + owner) === "1",
+    ),
     [active, enable] = useState(!!localStorage.getItem(store));
   async function change(on) {
     try {
@@ -108,12 +111,16 @@ export function Mobile({ state }) {
           owner,
           action: on ? "subscribe" : "stop",
           hour,
+          race,
           subscription: sub.toJSON(),
         });
-      if (on) localStorage.setItem(store, String(hour));
-      else {
+      if (on) {
+        localStorage.setItem(store, String(hour));
+        localStorage.setItem("race-" + owner, race ? "1" : "0");
+      } else {
         await sub?.unsubscribe();
         localStorage.removeItem(store);
+        localStorage.removeItem("race-" + owner);
       }
       enable(on);
       set(
@@ -180,6 +187,20 @@ export function Mobile({ state }) {
               </button>
             ))}
           </div>
+          <label className="visibility">
+            <input
+              type="checkbox"
+              checked={race}
+              onChange={(e) => includeRace(e.target.checked)}
+            />
+            <span>
+              Course du week-end
+              <small>
+                Samedi et dimanche à la même heure, même si tu as terminé le
+                défi.
+              </small>
+            </span>
+          </label>
           <button className="primary wide" onClick={() => change(true)}>
             {active ? "Modifier le rappel" : "Activer le rappel"}
           </button>
@@ -257,6 +278,7 @@ export function Security({ state, finish, go, recover }) {
           "look-",
           "cup-",
           "reminder-",
+          "race-",
         ])
           localStorage.removeItem(prefix + owner);
         localStorage.removeItem(cached);

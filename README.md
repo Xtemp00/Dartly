@@ -27,7 +27,7 @@ Depuis l’accueil ou ton profil, ouvre **Boutique**. Les invités peuvent parco
 | Gagner la course du week-end entre amis | 300 |
 | Valider sept jours consécutifs, par tranche complète | 500 |
 
-Les jours rattrapés et les anciennes parties enregistrées comptent. Une victoire du week-end conserve aussi ses 250 XP et ses fléchettes en or. Un coffre bronze se débloque tous les trois défis et un argent tous les sept. Chaque victoire entre amis donne un coffre or. Le 501 en neuf fléchettes et trois doubles Bull dans une volée offrent chacun un coffre légendaire. Le coffre épique est réservé aux futures saisons.
+Les jours rattrapés et les anciennes parties enregistrées comptent. Une victoire du week-end conserve aussi ses 250 XP et ses fléchettes en or. Un coffre bronze se débloque tous les trois défis et un argent tous les sept. Chaque victoire entre amis donne un coffre or. Le 501 en neuf fléchettes et trois doubles Bull dans une volée offrent chacun un coffre légendaire. Le coffre épique récompense le top 10 % de chaque saison mensuelle.
 
 Les coffres contiennent un équipement et des pièces. Un doublon donne en plus la moitié du prix de l’objet. Les reçus sont privés et conservés dans le champ JSONB existant du joueur sur PostgreSQL. Le serveur recalcule les gains et effectue une écriture conditionnelle, y compris si plusieurs appareils sont connectés. La démo SQLite effectue une copie locale de sauvegarde avant de créer sa table de reçus sur une base peuplée. `npm run atelier` régénère les fléchettes, les avatars et la pièce SVG.
 
@@ -68,9 +68,21 @@ Dans **Jouer**, sélectionne un mode. Touche chaque zone atteinte ou maintiens l
 - Sur Netlify, **Amis** regroupe les duels de 24 h, les ligues privées et les réactions. Les invitations fonctionnent par code, lien et QR code. Les classements des défis restent publics.
 - Les points de classement périodique valent 5, 3 et 2 pour les trois premières places de chaque défi et 1 pour les autres. Le classement d’une ligue se calcule entre ses membres.
 
+## Saisons et records
+
+Connecte-toi sur Netlify puis ouvre **Classement → Divisions et records**. Chaque mois, tes points des défis mondiaux déterminent ta division. Les seuils de Bronze, Argent, Or, Platine, Diamant et Légende sont respectivement 0, 10, 20, 35, 60 et 90 points. Chaque mois commence à zéro. Ta nouvelle division finale est comparée à celle du mois précédent. Ton rival est le joueur dont les points et le nombre de participations sont les plus proches des tiens. Filtre sur tes amis pour trouver un rival dans ton cercle. Le rang affiché reste mondial.
+
+Le 3 du mois suivant à minuit à Paris, tous les jours sont clos, y compris les deux derniers jours en rattrapage. La première consultation des saisons ou de la boutique après la clôture enregistre les résultats définitifs de tous les participants. Cette opération est également effectuée avant la suppression d’un compte. Chaque participant dans les 10 % de tête, arrondis au supérieur et ex æquo compris, gagne un coffre épique unique. Les trophées restent visibles dans les archives.
+
+Les records comparent les meilleures parties classées de chaque format. Les parties libres restent privées. Le calendrier indique les records personnels par ordre des jours de défi et les victoires du week-end. Le bilan mensuel inclut les pièces issues des défis, des séries complètes de sept jours et des courses remportées.
+
+<img src="docs/saisons.png" width="300" alt="Six divisions et leurs emblèmes">
+
 ## Course du week-end et collection
 
-Ouvre **Défi du week-end** depuis l’accueil, le classement ou les amis. La course classée est en solo avec un compte. Joue cinq volées de trois fléchettes du samedi à 0 h au dimanche à 23 h 59, heure de Paris. Le centre extérieur vaut 25 points et le cœur 50. Les essais sont illimités. Ton meilleur score est affiché avec ton pseudo. Synchronise tes parties avant la clôture. Les parties libres et les anciennes séances d’entraînement ne sont pas classées.
+Ouvre **Défi du week-end** depuis l’accueil, le classement ou les amis. La course classée est en solo avec un compte. Joue cinq volées de trois fléchettes du samedi à 0 h au dimanche à 23 h 59, heure de Paris. Les formats alternent dès le 26 décembre 2026. **Défi du 20** compte les simples, doubles et triples 20. **La descente** demande un secteur par volée du 20 au 16. **Course au bull** compte 25 pour le centre extérieur et 50 pour le cœur. Les essais sont illimités. Ton meilleur score est affiché avec ton pseudo. Synchronise tes parties avant la clôture. Les parties libres et les anciennes séances d’entraînement ne sont pas classées.
+
+Du lundi au samedi inclus, dans **Entre amis**, pronostique le vainqueur de la prochaine clôture. Tu peux modifier ton choix jusqu’à la fin du samedi. Aucune mise ni récompense. Dans ton profil, coche **Course du week-end** puis enregistre ton rappel pour recevoir aussi les alertes du samedi et du dimanche.
 
 Le classement mondial est séparé de la course entre amis. Chacun concourt avec ses amis acceptés à la clôture. Il faut au moins un ami participant pour gagner un cadeau. En cas d’égalité pour la première place, chaque premier reçoit 250 XP et débloque définitivement les fléchettes en or. La récompense apparaît dans la course et dans **Mes succès → Équipement**. Les résultats entre amis sont enregistrés à la première consultation après la clôture ou avant une modification des amitiés ou une suppression de compte. Les récompenses s’appliquent automatiquement une seule fois par édition.
 

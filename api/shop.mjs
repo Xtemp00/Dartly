@@ -1,3 +1,4 @@
+import { finalize, seasonChests } from "./seasons.mjs";
 import { randomInt } from "node:crypto";
 import { findItem, catalog, cosmetic, categories } from "../src/catalog.js";
 import { income } from "../src/rewards.js";
@@ -124,7 +125,8 @@ export async function exchange(read, write, body) {
   }
   reject("La boutique est occupée. Réessaie.", 409);
 }
-export function shop(sql, uid, body) {
+export async function shop(sql, uid, body) {
+  await finalize(sql);
   return exchange(
     async () => {
       const [p] = await sql(
@@ -135,7 +137,12 @@ export function shop(sql, uid, body) {
       const games = (
         await sql("select game from dartly.matches where player=$1", [uid])
       ).map((r) => r.game);
-      return { games, look: p.look, prizes: await prizesFor(sql, uid) };
+      return {
+        games,
+        look: p.look,
+        seasons: seasonChests(p.look),
+        prizes: await prizesFor(sql, uid),
+      };
     },
     async (next, before) => {
       const rows = await sql(

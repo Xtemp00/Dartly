@@ -14,7 +14,7 @@ L'application en français sert les joueurs sur cible traditionnelle. La journé
 - [x] Permettre l'achat, l'aperçu et l'équipement de 15 modèles de fléchettes et 10 cibles, de cadres, d'avatars, de titres et d'effets. Garantir l'unicité des achats sur deux appareils.
 - [x] Animer le déblocage de coffres gratuits bronze, argent, or, épique et légendaire. Enregistrer les lots avant de les révéler et compenser les doublons.
 
-- [ ] Relier les droits au coffre épique au classement définitif des saisons en 0.14.
+- [x] Relier les droits au coffre épique au classement définitif des saisons en 0.14.
 
 ## 0.12 · Statistiques et entraînement
 
@@ -27,10 +27,10 @@ L'application en français sert les joueurs sur cible traditionnelle. La journé
 
 ## 0.14 · Compétition
 
-- [ ] Saisons mensuelles, six divisions de Bronze à Légende avec emblèmes, promotions, relégations, récompenses du top 10 %, trophées et archives. Records par mode, classements global, amis, hebdomadaire et mensuel.
+- [x] Saisons mensuelles, six divisions de Bronze à Légende avec emblèmes, promotions, relégations, récompenses du top 10 %, trophées et archives. Records par mode, classements global, amis, hebdomadaire et mensuel.
 - [x] Fantôme volée par volée intégré au club en 0.13, sur les défis personnels ou partagés par les amis.
-- [ ] Rival de niveau similaire et pronostics gratuits.
-- [ ] Course du week-end avec compte à rebours, écarts, évolution du meilleur score, podium, alertes facultatives, historique et formats variés. Calendrier avec médailles, records, statistiques, récompenses et rattrapage à J−2.
+- [x] Rival de niveau similaire et pronostics gratuits.
+- [x] Course du week-end avec compte à rebours, écarts, évolution du meilleur score, podium, alertes facultatives, historique et formats variés. Calendrier avec médailles, records, statistiques, récompenses et rattrapage à J−2.
 
 ## 0.15 · Collection et événements
 

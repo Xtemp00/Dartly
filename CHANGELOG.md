@@ -1,5 +1,13 @@
 # Historique des versions
 
+## [0.14.0] — Saisons, calendrier et courses
+
+- Les défis quotidiens alimentent six divisions mensuelles illustrées, de Bronze à Légende. Suis ton rival, tes records classés, les podiums et tes trophées depuis **Classement**.
+- Le classement mondial se fige le 3 du mois suivant, une fois les rattrapages terminés. Le top 10 % gagne un coffre épique. Le filtre entre amis conserve la place mondiale.
+- Les courses du week-end alternent entre le Bull, le 20 et la descente du 20 au 16. Compare ton meilleur essai, suis les écarts et pronostique le vainqueur entre amis. Les alertes du week-end sont facultatives.
+- Le calendrier repère les records, les victoires et les pièces gagnées en défi. Les deux jours de rattrapage restent disponibles.
+- Publication Netlify groupée prévue avec les versions 0.12 et 0.13. Les archives de saison utilisent le stockage privé existant, sans migration.
+
 ## [0.13.0] — Club, profils et fantômes
 
 - Choisis qui peut consulter ton profil, publier tes défis dans le fil ou affronter ton fantôme. La présence en ligne et le partage des volées sont désactivés par défaut.

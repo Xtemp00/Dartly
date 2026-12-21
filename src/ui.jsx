@@ -1,3 +1,4 @@
+import { SeasonButton } from "./Season.jsx";
 import { ghostMatch, replay } from "./ghost.js";
 import { Ghost } from "lucide-react";
 import { Coach } from "./Coach.jsx";
@@ -436,6 +437,9 @@ export function Rankings({ state, initial, setup, modal, go, start }) {
         </div>
       </div>
       <RaceCard state={state} modal={modal} compact />
+      {state.cloud && state.user && (
+        <SeasonButton modal={modal} day={state.day} />
+      )}
       {state.cloud && state.user && (
         <details className="panel padded">
           <summary>Classements hebdomadaires et mensuels</summary>
