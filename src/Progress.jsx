@@ -3,14 +3,14 @@ import { Coins } from "./Shop.jsx";
 import React, { useState } from "react";
 import { Share2 } from "lucide-react";
 import { breakdown, awards, picture } from "./progress.js";
-import { Board } from "./Board.jsx";
+
 import { play, modes, metric } from "./game.js";
 import "./features.css";
 export { Medals, Level, Closet } from "./Collection.jsx";
 export function Details({ games }) {
   const { hits, visits, tries, success, train, stats } = breakdown(games);
   return (
-    <section className="panel padded advanced">
+    <section className="panel padded coachRecords">
       <div>
         <h2>Précision</h2>
         <p>{hits.length} impacts et ratés enregistrés sur la cible</p>
@@ -31,7 +31,7 @@ export function Details({ games }) {
           <b>{stats.maxFinish || "—"}</b>
         </div>
         <div className="listItem">
-          Doubles réussis
+          Doubles convertis
           <div />
           <b>
             {tries
@@ -44,8 +44,8 @@ export function Details({ games }) {
           </b>
         </div>
         <small>
-          Chaque fléchette lancée avec un double direct disponible en double out
-          ou un double imposé compte comme tentative.
+          Chaque fléchette avec un double direct disponible ou imposé compte
+          ici, même si tu as choisi une autre zone.
         </small>
         {train && (
           <p className="good">
@@ -53,15 +53,6 @@ export function Details({ games }) {
           </p>
         )}
       </div>
-      {hits.length > 0 && (
-        <div>
-          <Board heat={hits.filter((h) => h.n !== 0).map((h) => [h.x, h.y])} />
-          <small>
-            Les {Math.min(1200, hits.filter((h) => h.n !== 0).length)} derniers
-            impacts · les zones chaudes indiquent les touches fréquentes.
-          </small>
-        </div>
-      )}
     </section>
   );
 }

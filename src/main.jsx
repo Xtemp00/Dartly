@@ -335,8 +335,8 @@ function App() {
     go("rank");
     setRank(d);
   }
-  function setup(mode, day) {
-    modal({ type: "setup", mode, day });
+  function setup(mode, day, suggestion) {
+    modal({ type: "setup", mode, day, suggestion });
   }
   function start(g) {
     if (
@@ -563,6 +563,7 @@ function App() {
           <Match
             game={game}
             style={look}
+            beginner={info.level < 5}
             update={update}
             modal={modal}
             pause={() => go("home")}

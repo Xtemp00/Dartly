@@ -41,7 +41,7 @@ export function breakdown(games, prizes = []) {
       const day = today(new Date(g.created));
       byDay[day] = (byDay[day] || 0) + 1;
     }
-    formats.add(g.mode);
+    formats.add(m.base || g.mode);
     if (g.names.length === 3 && s.winners.length === 1 && s.winners[0] === p)
       inc("trio");
     if (g.mode === "weekend" && g.weekend != null) {

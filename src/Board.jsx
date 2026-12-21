@@ -310,9 +310,28 @@ export function Board({
                 strokeWidth="2.4"
               />
             ))}
+          {aim?.n === 25 && (
+            <circle
+              r={aim.k === 2 ? 10 : 23}
+              fill="none"
+              stroke="#fff9cd"
+              strokeWidth="3"
+              strokeDasharray="4 2"
+            />
+          )}
           {aim &&
             slices
-              .filter((s) => s.n === aim.n && (!aim.double || s.b === 5))
+              .filter(
+                (s) =>
+                  s.n === aim.n &&
+                  (aim.double || aim.k === 2
+                    ? s.b === 5
+                    : aim.k === 3
+                      ? s.b === 3
+                      : aim.k === 1
+                        ? s.b === 2 || s.b === 4
+                        : true),
+              )
               .map((s) => (
                 <path
                   key={s.b}

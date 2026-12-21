@@ -1,3 +1,4 @@
+import { instructed, isDrill, matchesAim, targetLabel } from "./drills.js";
 import { decode, visit, checkout } from "./darts.js";
 export const practices = {
   around: {
@@ -49,6 +50,35 @@ export const practices = {
     desc: "Réussis dix sorties sur un double.",
     help: "Tu as une volée par sortie, de 40 à 121. Un point par sortie, termine sur un double ou le centre à 50.",
   },
+  triples: {
+    title: "Tour des triples",
+    badge: 0,
+    rounds: 20,
+    desc: "Vise les triples du 20 au 1.",
+    help: "Trois fléchettes par secteur. Un point par triple demandé, jusqu’à 60 points.",
+  },
+  bull: {
+    title: "Au centre",
+    badge: 2,
+    rounds: 10,
+    desc: "Entraîne-toi au Bull en dix volées.",
+    help: "Le cercle extérieur vaut un point et le double Bull deux points. Les autres impacts valent zéro.",
+  },
+  focus: {
+    title: "Sur mesure",
+    badge: 3,
+    rounds: 5,
+    desc: "Choisis ton secteur, ton anneau et ton nombre de volées.",
+    help: "Chaque impact dans la zone annoncée rapporte un point. Le meilleur total gagne.",
+  },
+  timed: {
+    title: "Contre la montre",
+    badge: 1,
+    rounds: 5,
+    max: 1,
+    desc: "Termine tes volées dans le temps choisi.",
+    help: "Un point par touche dans la zone annoncée. Le chrono inclut la saisie et continue en pause. Termine à ton rythme même si le délai est dépassé.",
+  },
   weekend: {
     title: "Défi du week-end",
     badge: 2,
@@ -61,9 +91,9 @@ for (const v of Object.values(practices)) {
   v.precise = true;
   v.start ??= 0;
 }
-const targets = [40, 32, 50, 60, 61, 72, 81, 90, 100, 121];
+export const targets = [40, 32, 50, 60, 61, 72, 81, 90, 100, 121];
 export const sectors = [20, 19, 18, 17, 16, 15, 25];
-function evaluate(mode, players, i, shots) {
+function evaluate(mode, players, i, shots, drill) {
   if (!Array.isArray(shots) || shots.length > 3) throw Error("Impacts requis");
   const p = players[i],
     r = p.rounds + 1,
@@ -75,7 +105,14 @@ function evaluate(mode, players, i, shots) {
     aim,
     value = hits.reduce((s, h) => s + h.value, 0);
   const count = hits.filter((h) => h.n === r && h.k === 2).length;
-  if (mode === "finish") {
+  if (isDrill(mode) || mode === "triples" || mode === "bull") {
+    aim = instructed(mode, r, drill);
+    hint =
+      targetLabel(aim) +
+      (mode === "bull" ? " · 1 ou 2 pts" : " · 1 pt par touche");
+    for (const h of hits)
+      if (matchesAim(h, aim)) p.score += mode === "bull" ? h.k : 1;
+  } else if (mode === "finish") {
     const v = visit(targets[r - 1], shots, { double: true });
     const path = checkout(v.remaining, 3 - hits.length, true);
     hint = v.finish
@@ -153,11 +190,16 @@ function evaluate(mode, players, i, shots) {
 }
 export function preview(mode, state, shots) {
   const players = structuredClone(state.players);
-  return { ...evaluate(mode, players, state.active, shots), players };
+  return {
+    ...evaluate(mode, players, state.active, shots, state.drill),
+    players,
+  };
 }
-export function playPractice(mode, names, turns) {
+export function playPractice(mode, names, turns, drill) {
   const m = practices[mode];
-  if (names.length < (m.min || 1)) throw Error("Nombre de joueurs invalide");
+  const rounds = drill?.rounds ?? m.rounds;
+  if (names.length < (m.min || 1) || names.length > (m.max || 3))
+    throw Error("Nombre de joueurs invalide");
   const players = names.map((name, i) => ({
     name,
     score: m.start,
@@ -171,11 +213,21 @@ export function playPractice(mode, names, turns) {
   let active = 0,
     done = false,
     winners = [];
+  let elapsed = 0;
   const history = turns.map((t) => {
+    if (mode === "timed") {
+      if (
+        !Number.isSafeInteger(t.elapsed) ||
+        t.elapsed < elapsed ||
+        t.elapsed < 0
+      )
+        throw Error("Durée invalide");
+      elapsed = t.elapsed;
+    }
     if (done) throw Error("Partie terminée");
     const player = active,
       p = players[player],
-      v = evaluate(mode, players, active, t.shots);
+      v = evaluate(mode, players, active, t.shots, drill);
     if (!v.ready || t.value !== v.value) throw Error("Volée invalide");
     p.rounds++;
     p.darts += t.shots.length;
@@ -194,7 +246,7 @@ export function playPractice(mode, names, turns) {
       const eligible = (o) =>
         !(mode === "killer" && o.score === 0) &&
         !(mode === "bob" && o.score < 0) &&
-        (!m.rounds || o.rounds < m.rounds);
+        (!rounds || o.rounds < rounds);
       if (!players.some(eligible)) {
         done = true;
         const best = Math.max(...players.map((o) => o.score));
@@ -220,5 +272,5 @@ export function playPractice(mode, names, turns) {
         : null
       : players[0].score
     : null;
-  return { players, active, done, winners, history, result };
+  return { players, active, done, winners, history, result, drill, elapsed };
 }

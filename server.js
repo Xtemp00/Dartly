@@ -363,7 +363,16 @@ app.post("/api/game", (req, res) => {
     fail("Ce défi a expiré. Enregistre-le en partie libre.");
   if (!checkEntry(req.body, today()))
     fail("Course terminée ou participation invalide.");
-  const game = { id, day, mode, names, turns, weekend, created: Date.now() };
+  const game = {
+    id,
+    day,
+    mode,
+    names,
+    turns,
+    weekend,
+    drill: req.body.drill,
+    created: Date.now(),
+  };
   let state;
   try {
     state = play(game);

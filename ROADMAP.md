@@ -6,7 +6,7 @@ L'application en français sert les joueurs sur cible traditionnelle. La journé
 
 - [x] 0.9.0 en production sur https://dartly-spk9.netlify.app/ avec 81 succès, calendrier, duels et course du week-end.
 - [x] 0.10.0 sur main (a06ee29) avec modification du pseudo protégée par mot de passe.
-- [ ] Confirmer que la modification du pseudo est publiée lors de la prochaine livraison groupée.
+- [x] 0.11.0 publiée avec le pseudo (6cf60ad). 21 tests, parcours Chromium locaux et vérification mobile de la boutique en production. Le compte utilisé pour les essais privés était fictif et local.
 
 ## 0.11 · Boutique et récompenses
 
@@ -18,8 +18,8 @@ L'application en français sert les joueurs sur cible traditionnelle. La journé
 
 ## 0.12 · Statistiques et entraînement
 
-- [ ] Analyser moyennes, zones, dispersion, doubles, triples, Bull, finitions et records sur 7, 30 et 90 jours avec comparaison de périodes et carte thermique interactive. Séparer cible visée, impact, raté et score sans position.
-- [ ] Proposer des exercices de cinq minutes, saisir la zone visée, adapter les finitions au niveau et aux fléchettes restantes. Ajouter 1001, entraînements triples et Bull, défis chronométrés et personnalisés, options de règles. Vérifier les modes et tournois existants.
+- [x] Analyser moyennes, zones, dispersion, doubles, triples, Bull, finitions et records sur 7, 30 et 90 jours avec comparaison de périodes et carte thermique interactive. Séparer cible visée, impact, raté et score sans position.
+- [x] Proposer des exercices de cinq minutes, saisir la zone visée, adapter les finitions au niveau et aux fléchettes restantes. Ajouter 1001, entraînements triples et Bull, défis chronométrés et personnalisés, options de règles. Vérifier les modes et tournois existants.
 
 ## 0.13 · Vie du club
 

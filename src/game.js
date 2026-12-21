@@ -1,3 +1,4 @@
+import { validDrill } from "./drills.js";
 import { playPractice, practices } from "./practice.js";
 import { visit } from "./darts.js";
 export const modes = {
@@ -35,8 +36,30 @@ export const modes = {
     badge: 3,
     desc: "Passe de 701 à 0 en terminant sur un double.",
   },
+  1001: {
+    title: "1001 Intégral",
+    start: 1001,
+    double: true,
+    badge: 3,
+    desc: "Pars de 1 001 et termine à zéro sur un double.",
+  },
   ...practices,
 };
+// Separate mode IDs keep the rules of old games and daily leaderboards fixed.
+for (const base of ["301", "501", "701", "1001"]) {
+  const double = !modes[base].double;
+  modes[base + "-alt"] = {
+    ...modes[base],
+    base,
+    double,
+    title: base + (double ? " · Double" : " · Libre"),
+    desc:
+      "Passe de " +
+      base +
+      " à 0 " +
+      (double ? "en terminant sur un double." : "avec une finition libre."),
+  };
+}
 export const DAY = 86400000;
 export function today(date = new Date()) {
   return (
@@ -92,10 +115,12 @@ export function finishes(mode, n) {
     ),
   );
 }
-export function play({ mode, names, turns }) {
+export function play({ mode, names, turns, drill }) {
   const m = modes[mode];
   if (
+    typeof mode !== "string" ||
     !Object.hasOwn(modes, mode) ||
+    !validDrill(mode, drill) ||
     !Array.isArray(names) ||
     names.length < 1 ||
     names.length > 3 ||
@@ -104,7 +129,7 @@ export function play({ mode, names, turns }) {
     turns.length > 1000
   )
     throw Error("Partie invalide");
-  if (m.precise) return playPractice(mode, names, turns);
+  if (m.precise) return playPractice(mode, names, turns, drill);
   const players = names.map((name) => ({
     name,
     score: m.start,

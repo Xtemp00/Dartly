@@ -6,6 +6,16 @@ Application web de défis quotidiens de fléchettes en français. L’horloge de
 
 ![Écran d’accueil de Dartly avec le défi et les statistiques](docs/desktop.png)
 
+## Coach et entraînements
+
+Ouvre **Statistiques**, choisis une période et touche une zone de la carte pour l’isoler. Les écarts comparent les deux périodes consécutives de même durée, selon la date de jeu à Paris. Les finitions comptent les volées classiques où il était possible de terminer en trois fléchettes ou moins. Les totaux saisis au clavier contribuent aux moyennes. Ils ne fournissent aucune position sur la cible.
+
+Le coach connaît les zones visées uniquement dans les exercices avec une consigne. Il mesure la dispersion à partir de trois impacts localisés. Dès six essais sur une zone, il propose de travailler celle qui a le plus faible taux de réussite. Essaie **S’entraîner** pour lancer cinq volées en cinq minutes. La saisie et les pauses comptent dans le délai. Tu peux terminer à ton rythme une fois le temps écoulé.
+
+Dans **Jouer**, choisis la finition libre ou sur double en 301, 501, 701 ou 1001. Les règles des défis restent fixes. Essaie aussi les triples, le centre ou une zone personnalisée.
+
+<img src="docs/coach.png" width="300" alt="Coach et exercice conseillé"> <img src="docs/timed.png" width="300" alt="Entraînement chronométré sur le triple 20">
+
 ## Boutique et inventaire
 
 Depuis l’accueil ou ton profil, ouvre **Boutique**. Les invités peuvent parcourir le catalogue. Connecte-toi pour acheter avec les pièces du jeu et équiper tes objets. Touche le solde pour consulter tes gains et tes dépenses.

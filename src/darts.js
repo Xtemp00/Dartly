@@ -93,13 +93,20 @@ const setup = [
   [50, "Bull"],
   ...doubles,
 ];
-export function checkout(n, darts, double) {
+export function checkout(n, darts, double, beginner = false) {
   if (darts <= 0 || n <= 0 || n > 60 * darts) return [];
   const targets = double
     ? [...doubles, [50, "Bull"]]
     : [...singles, ...doubles, [25, "25"], [50, "Bull"], ...setup.slice(0, 20)];
   const ends = new Map([...targets].reverse());
   if (ends.has(n)) return [ends.get(n)];
+  // Prefer a broad single before a familiar double for new players.
+  if (beginner && double && darts >= 2) {
+    for (const [points, label] of doubles) {
+      const first = n - points;
+      if (first >= 1 && first <= 20) return ["S" + first, label];
+    }
+  }
   for (const [a, la] of setup) {
     if (darts >= 2 && ends.has(n - a)) return [la, ends.get(n - a)];
   }
