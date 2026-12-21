@@ -49,6 +49,109 @@ const slices = wheel.flatMap((n, i) =>
     d: segment(radii[b - 1], radii[b], 18 * i),
   })),
 );
+// The same radii and angles as the touch surface, including both parts of the Bull.
+const CricketFace = React.memo(function CricketFace({ zones, id }) {
+  const hatch = "url(#" + id + "hatch)";
+  const sector = segment(radii[1], radii[5], 0);
+  return (
+    <g className="cricketFace" pointerEvents="none" aria-hidden="true">
+      <defs>
+        <pattern
+          id={id + "hatch"}
+          width="8"
+          height="8"
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d="M-1 1L1 -1M0 8L8 0M7 9L9 7"
+            stroke="#13151e"
+            strokeWidth="3"
+            opacity=".56"
+          />
+        </pattern>
+        <linearGradient id={id + "sheen"} x2="0" y2="1">
+          <stop stopColor="white" stopOpacity=".34" />
+          <stop offset=".4" stopColor="white" stopOpacity="0" />
+          <stop offset="1" stopColor="#0b091c" stopOpacity=".6" />
+        </linearGradient>
+      </defs>
+      {wheel.map((n, i) => {
+        const status = zones[n];
+        if (!status) return null;
+        const [x, y] = polar(220, i * 18);
+        return (
+          <g key={n} data-zone={n} data-status={status}>
+            <g transform={`rotate(${i * 18})`}>
+              <path d={sector} fill="var(--bed)" />
+              <path d={sector} fill={"url(#" + id + "sheen)"} />
+              {[3, 5].map((b) => (
+                <path
+                  key={b}
+                  d={segment(radii[b - 1], radii[b], 0)}
+                  stroke="#17142d"
+                  strokeWidth="2"
+                  fill="var(--band)"
+                />
+              ))}
+              <path
+                d={sector}
+                fill={status === "closed" ? hatch : "url(#" + id + "grain)"}
+                stroke="var(--edge)"
+                strokeWidth="2"
+              />
+              <path d={segment(205, 236, 0)} fill="var(--badge)" />
+            </g>
+            <text
+              x={status === "score" ? x - 4 : x}
+              y={y + 8}
+              fontSize="23"
+              textAnchor="middle"
+              fontWeight="830"
+              fill="var(--ink)"
+              textDecoration={status === "closed" ? "line-through" : undefined}
+            >
+              {n}
+            </text>
+            {status === "score" && (
+              <g transform={`translate(${x + 18} ${y - 3})`}>
+                <circle r="8" fill="var(--ink)" />
+                <path
+                  d="M-4 0H4M0 -4V4"
+                  stroke="var(--badge)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </g>
+            )}
+          </g>
+        );
+      })}
+      <g data-zone="25" data-status={zones[25]}>
+        <circle
+          r={radii[1]}
+          fill="var(--bed)"
+          stroke="var(--edge)"
+          strokeWidth="2"
+        />
+        <circle
+          r={radii[0]}
+          fill="var(--band)"
+          stroke="#161329"
+          strokeWidth="2"
+        />
+        {zones[25] === "closed" && <circle r={radii[1]} fill={hatch} />}
+        {zones[25] === "score" && (
+          <path
+            d="M-5 0H5M0 -5V5"
+            stroke="var(--ink)"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        )}
+      </g>
+    </g>
+  );
+});
 export function Board({
   shots = [],
   onHit,
@@ -57,6 +160,7 @@ export function Board({
   dart = 0,
   impact = 0,
   aim,
+  cricket,
 }) {
   const id = "b" + useId().replace(/\W/g, "");
   const [focus, setFocus] = useState(null),
@@ -247,6 +351,7 @@ export function Board({
             ))
           )}
           {wheel.map((n, i) => {
+            if (cricket?.[n]) return null;
             const [x, y] = polar(220, 18 * i);
             return (
               <text
@@ -257,20 +362,30 @@ export function Board({
                 letterSpacing="-.8"
                 fontWeight={680}
                 textAnchor="middle"
-                fill={n === focus?.n ? colors[3] : "#f9f8ff"}
+                fill={
+                  n === focus?.n ? colors[3] : cricket ? "#9393a8" : "#f9f8ff"
+                }
               >
                 {n}
               </text>
             );
           })}
-          <g opacity={heat ? 0.57 : 1}>
+          <g opacity={heat ? 0.57 : cricket ? 0.36 : 1}>
             {slices.map(({ n, b, i, d }) => (
               <path
                 key={n + "-" + b}
                 d={d}
-                fill={paint(
-                  b % 2 ? (i % 2 ? "b" : "a") : i % 2 ? "cream" : "dark",
-                )}
+                fill={
+                  cricket
+                    ? b % 2
+                      ? "#696780"
+                      : i % 2
+                        ? "#48495f"
+                        : "#1d1e2d"
+                    : paint(
+                        b % 2 ? (i % 2 ? "b" : "a") : i % 2 ? "cream" : "dark",
+                      )
+                }
                 stroke="#181726"
                 strokeWidth="2.4"
               />
@@ -293,6 +408,7 @@ export function Board({
               />
             ))}
           </g>
+          {cricket && <CricketFace zones={cricket} id={id} />}
           {focus &&
             focus.band >= 0 &&
             (focus.band < 2 ? (

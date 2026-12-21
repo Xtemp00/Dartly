@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { wheel, identify, polar, visit, checkout, miss } from "../src/darts.js";
 import { play, modes, metric } from "../src/game.js";
+import { cricketZones, preview, sectors } from "../src/practice.js";
 test("Every sector, ring, bull and miss", () => {
   wheel.forEach((n, i) => {
     for (const [r, m] of [
@@ -115,4 +116,64 @@ test("Cricket scores use darts in solo and points in multiplayer", () => {
   assert.equal(metric("cricket", 8, 1), "8 fléchettes");
   assert.equal(metric("cricket", 18, 2), "18 pts");
   assert.equal(metric("around", 23, 3), "23 fléchettes");
+});
+
+test("Solo Cricket closes the Bull and all six numbers without ever scoring", () => {
+  const solo = run("cricket", []);
+  for (const n of sectors) {
+    const shots =
+      n === 25
+        ? [
+            [0, 0],
+            [0, -16],
+          ]
+        : [hit(n, 2), hit(n)];
+    const partial = preview("cricket", solo, shots.slice(0, 1));
+    assert.equal(cricketZones(partial.players, 0)[n], "open");
+    const full = preview("cricket", solo, [...shots, shots[0]]);
+    assert.equal(cricketZones(full.players, 0)[n], "closed");
+    assert.equal(full.marks, 3);
+    assert.equal(full.points, 0);
+    assert.deepEqual(full.cricketHits[2], { marks: 0, points: 0 });
+  }
+  assert.equal(cricketZones(solo.players, 0)[20], "open");
+  assert.equal(cricketZones(solo.players, 0)[14], undefined);
+});
+
+test("Cricket splits a closing dart into marks and points only against open opponents", () => {
+  const duo = ["A", "B"];
+  const shots = [hit(20, 2), hit(20, 3), hit(14, 3)];
+  const v = preview("cricket", run("cricket", [], duo), shots);
+  assert.deepEqual(v.cricketHits, [
+    { marks: 2, points: 0 },
+    { marks: 1, points: 40 },
+    { marks: 0, points: 0 },
+  ]);
+  assert.equal(cricketZones(v.players, 0)[20], "score");
+  const next = run("cricket", [turn(...shots)], duo);
+  assert.equal(next.history[0].marks, 3);
+  assert.equal(next.history[0].points, 40);
+  assert.equal(cricketZones(next.players, next.active)[20], "open");
+  const closed = preview("cricket", next, shots);
+  assert.equal(cricketZones(closed.players, next.active)[20], "closed");
+  assert.equal(closed.points, 0);
+  assert.equal(preview("cricket", next, [miss]).marks, 0);
+});
+
+test("Cricket keeps the Bull scoreable until the last of three players closes it", () => {
+  const trio = ["A", "B", "C"];
+  const pair = turn([0, 0], [0, 0], [0, -15]);
+  const state = run("cricket", [pair, pair], trio);
+  assert.deepEqual(
+    state.players.map((p, i) => cricketZones(state.players, i)[25]),
+    ["score", "score", "open"],
+  );
+  assert.deepEqual(
+    state.players.map((p) => p.score),
+    [50, 50, 0],
+  );
+  const next = run("cricket", [pair, pair, pair], trio);
+  assert.equal(cricketZones(next.players, next.active)[25], "closed");
+  assert.equal(next.players[2].score, 0);
+  assert.equal(preview("cricket", next, [[0, 0]]).points, 0);
 });

@@ -1,5 +1,11 @@
 # Historique des versions
 
+## [1.0.2] — Cible de Cricket et feuille de marques
+
+- En Cricket, les secteurs à fermer apparaissent en violet. Le vert et le signe « + » signalent les secteurs qui rapportent des points. Une fois fermés par tous, ils deviennent gris et hachurés. Ces repères couvrent aussi le Bull.
+- La cible et le tableau suivent le joueur actif après chaque fléchette, correction et changement de tour. Chaque lancer distingue les marques des points gagnés. En solo, le compteur indique les secteurs fermés sur sept.
+- Les règles de score restent identiques. Les parties en cours sont compatibles et aucune migration de données n’est nécessaire.
+
 ## [1.0.1] — Dictée iOS et stabilisation de Vision
 
 - **Dictée sur iPhone et iPad.** Touche « Dicter un lancer », utilise le micro du clavier, puis vérifie la zone et le score avant de confirmer. Dartly n’ouvre plus le moteur de reconnaissance vocale du navigateur sur ces appareils. Une panne de l’annonce sonore ne bloque plus la validation de la volée.

@@ -4,7 +4,13 @@ import { gapToGhost } from "./ghost.js";
 import { Ghost } from "lucide-react";
 import { TimerBar } from "./Training.jsx";
 import { playCue } from "./feedback.js";
-import { preview, sectors } from "./practice.js";
+import { preview, cricketZones, sectors } from "./practice.js";
+import {
+  CricketLegend,
+  CricketSheet,
+  CricketDart,
+  marksLabel,
+} from "./Cricket.jsx";
 import React, { useEffect, useState } from "react";
 import {
   Target,
@@ -92,34 +98,25 @@ export function Scorer({
       ? preview(game.mode, state, shots)
       : visit(p.score, shots, m),
     last = history.at(-1);
+  const zones =
+    game.mode === "cricket" ? cricketZones(v.players, active) : null;
+  const soloCricket = zones && players.length === 1;
   if (m.precise)
     extra = {
       preview: v,
       hint: editing >= 0 ? "Remplace la fléchette" : v.hint,
       aim: v.aim,
-      detail:
-        game.mode === "cricket" ? (
-          <div className="cricket">
-            {sectors.map((n) => (
-              <div key={n}>
-                <b>{n === 25 ? "B" : n}</b>
-                {v.players.map((pl, i) => (
-                  <span className={i === active ? "good" : ""} key={i}>
-                    {["·", "/", "×", "⊗"][pl.marks[n]]}
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        ) : game.mode === "killer" ? (
-          <div className="killer">
-            {v.players.map((o) => (
-              <small key={o.name}>
-                {o.name} · {o.number} {o.killer ? "⚡" : ""} · {o.score} ♥
-              </small>
-            ))}
-          </div>
-        ) : null,
+      detail: zones ? (
+        <CricketSheet players={v.players} active={active} zones={zones} />
+      ) : game.mode === "killer" ? (
+        <div className="killer">
+          {v.players.map((o) => (
+            <small key={o.name}>
+              {o.name} · {o.number} {o.killer ? "⚡" : ""} · {o.score} ♥
+            </small>
+          ))}
+        </div>
+      ) : null,
     };
   const route =
     !m.rounds && !v.ready && !m.precise && editing < 0
@@ -157,7 +154,7 @@ export function Scorer({
     if (v.ready && slot < 0) return;
     const bull = decode(xy).value === 50;
     playCue(bull ? "bull" : "dart");
-    if (bull) setFlash("Bull !");
+    if (bull && !zones) setFlash("Bull !");
     const list =
       slot === -1 ? [...shots, xy] : shots.map((s, i) => (i === slot ? xy : s));
     if (slot >= 0) {
@@ -228,7 +225,7 @@ export function Scorer({
               ? "Fléchette " + (shots.length + 1) + " sur 3"
               : "Touche la cible ou maintiens pour zoomer";
   return (
-    <section className="arena">
+    <section className={zones ? "arena cricketGame" : "arena"}>
       <div className="arenaTop">
         <button className="circle" aria-label="Mettre en pause" onClick={pause}>
           <Pause size={18} />
@@ -242,6 +239,7 @@ export function Scorer({
                 : game.day === null
                   ? "Partie libre"
                   : "Défi quotidien"}
+            {zones && !soloCricket && " · Volée " + (p.rounds + 1)}
           </small>
           <h2>{m.title}</h2>
         </div>
@@ -270,14 +268,22 @@ export function Scorer({
             <div key={i} className={i === active ? "live" : ""}>
               <div>
                 <small>{pl.name}</small>
-                {i === active && (
+                {i === active && (!zones || soloCricket) && (
                   <span>
                     Volée {pl.rounds + 1}
                     {m.rounds ? " / " + (game.drill?.rounds ?? m.rounds) : ""}
                   </span>
                 )}
               </div>
-              <b>{pl.score}</b>
+              {soloCricket ? (
+                <b className="cricketCount" aria-live="polite">
+                  <small>Secteurs fermés</small>
+                  {sectors.filter((n) => zones[n] === "closed").length} /{" "}
+                  {sectors.length}
+                </b>
+              ) : (
+                <b>{pl.score}</b>
+              )}
               {i === active && shots.length > 0 && v.remaining !== pl.score && (
                 <>
                   <ChevronRight size={16} />
@@ -307,7 +313,9 @@ export function Scorer({
           )}
         </div>
         <div className="hints">
-          {m.precise ? (
+          {zones && editing < 0 ? (
+            <CricketLegend solo={soloCricket} />
+          ) : m.precise ? (
             extra.hint
           ) : route.length ? (
             <>
@@ -336,6 +344,7 @@ export function Scorer({
               shots={shots}
               onHit={hit}
               aim={extra?.aim}
+              cricket={zones}
             />
           )}
           {flash && (
@@ -375,7 +384,14 @@ export function Scorer({
               <div className="throwLine">
                 <span>Ta volée</span>
                 <strong aria-live="polite">
-                  {m.precise ? v.points : v.value} <small>pts</small>
+                  {zones && (
+                    <small className="throwMarks">{marksLabel(v.marks)}</small>
+                  )}
+                  {!soloCricket && (
+                    <>
+                      {m.precise ? v.points : v.value} <small>pts</small>
+                    </>
+                  )}
                 </strong>
               </div>
               <div className="darts">
@@ -396,7 +412,9 @@ export function Scorer({
                       disabled={!h}
                       onClick={() => setEdit(editing === i ? -1 : i)}
                     >
-                      {h ? (
+                      {h && zones ? (
+                        <CricketDart label={h.label} hit={v.cricketHits[i]} />
+                      ) : h ? (
                         <>
                           <span>{h.label}</span>
                           <b>{h.value}</b>
@@ -501,7 +519,9 @@ export function Scorer({
             <details className="turnLog">
               <summary>
                 Dernière volée · {game.names[last.player]} ·{" "}
-                {last.bust ? "Annulée" : last.points + " pts"}
+                {zones && marksLabel(last.marks)}
+                {zones && !soloCricket && " · "}
+                {!soloCricket && (last.bust ? "Annulée" : last.points + " pts")}
               </summary>
               <Log game={game} />
             </details>
