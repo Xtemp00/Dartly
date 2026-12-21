@@ -44,9 +44,9 @@ export function breakdown(games, prizes = []) {
     formats.add(m.base || g.mode);
     if (g.names.length === 3 && s.winners.length === 1 && s.winners[0] === p)
       inc("trio");
-    if (g.mode === "weekend" && g.weekend != null) {
+    if ((m.base || g.mode) === "weekend" && g.weekend != null) {
       races.add(g.weekend);
-      peak("weekend", p.score);
+      if (g.mode === "weekend") peak("weekend", p.score);
     }
     if (["count", "sprint"].includes(g.mode)) peak(g.mode, p.score);
     if (g.mode === "around" && p.score === 20 && p.darts === 20) inc("clock");

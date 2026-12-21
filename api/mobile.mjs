@@ -1,3 +1,4 @@
+import { liveWeekend } from "../src/weekend.js";
 import { generateVAPIDKeys, sendNotification } from "web-push";
 import { today } from "../src/game.js";
 import { fail } from "./scores.mjs";
@@ -13,7 +14,11 @@ export async function keypair(sql) {
   );
   return pair;
 }
-export async function mobile(sql, user, { action, subscription, hour }) {
+export async function mobile(
+  sql,
+  user,
+  { action, subscription, hour, race = false },
+) {
   if (action === "key") return { key: (await keypair(sql)).public_key };
   const endpoint = subscription?.endpoint;
   if (typeof endpoint !== "string" || endpoint.length > 1400)
@@ -53,7 +58,7 @@ export async function mobile(sql, user, { action, subscription, hour }) {
     [
       endpoint,
       user.id,
-      JSON.stringify({ endpoint, keys: { auth, p256dh } }),
+      JSON.stringify({ endpoint, keys: { auth, p256dh }, race: race === true }),
       hour,
     ],
   );
@@ -71,11 +76,13 @@ export async function notify(sql, now = new Date(), send = sendNotification) {
   );
   if (![9, 13, 19].includes(hour)) return;
   const day = today(now);
+  const weekend = liveWeekend(day);
   const jobs = await sql(
     `update dartly.reminders r set last_day=$2 where hour=$1 and last_day is distinct from $2
- and not exists (select 1 from dartly.matches m where m.player=r.player and day=$2)
- returning subscription`,
-    [hour, day],
+ and (not exists (select 1 from dartly.matches m where m.player=r.player and day=$2)
+ or ($3::boolean and r.subscription->>'race'='true'))
+ returning subscription,not exists(select 1 from dartly.matches m where m.player=r.player and day=$2) as daily`,
+    [hour, day, weekend != null],
   );
   if (!jobs.length) return;
   const keys = await keypair(sql);
@@ -90,13 +97,20 @@ export async function notify(sql, now = new Date(), send = sendNotification) {
   };
   for (let i = 0; i < jobs.length; i += 12)
     await Promise.all(
-      jobs.slice(i, i + 12).map(async ({ subscription }) => {
+      jobs.slice(i, i + 12).map(async ({ subscription, daily }) => {
+        const { race, ...destination } = subscription;
+        const text = [
+          daily ? "Ton défi du jour est disponible !" : "",
+          race && weekend != null
+            ? weekend === day
+              ? "La course du week-end commence."
+              : "Dernier jour pour améliorer ton score du week-end."
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
         try {
-          await send(
-            subscription,
-            "Ton défi du jour est disponible !",
-            options,
-          );
+          await send(destination, text, options);
         } catch (e) {
           if ([404, 410].includes(e.statusCode))
             await sql("delete from dartly.reminders where endpoint=$1", [

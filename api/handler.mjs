@@ -1,3 +1,4 @@
+import { finalize } from "./seasons.mjs";
 import { shop } from "./shop.mjs";
 import { nickname, nameError, newNickname } from "../src/nickname.js";
 import { weekendTable, settle } from "./weekend.mjs";
@@ -203,7 +204,7 @@ export async function handle(request, { sql, ip, sendCode }) {
     const user = session
       ? (
           await sql(
-            "select id,nickname as name,look-'vault'-'prefs' as look,(look->'prefs')-'crests' as prefs,public_stats from dartly.sessions join dartly.players on player=id where token_hash=$1 and expires>now()",
+            "select id,nickname as name,look-'vault'-'prefs' as look,(look->'prefs')-'crests'-'archive' as prefs,public_stats from dartly.sessions join dartly.players on player=id where token_hash=$1 and expires>now()",
             [session],
           )
         )[0] || null
@@ -303,6 +304,7 @@ export async function handle(request, { sql, ip, sendCode }) {
         }
         if (body.action === "delete" && body.confirm === user.name) {
           await settle(sql);
+          await finalize(sql);
           await sql("delete from dartly.players where id=$1", [user.id]);
           return json({ ok: true }, 200, cookie());
         }

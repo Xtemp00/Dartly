@@ -33,6 +33,8 @@ export function instructed(mode, round, drill) {
   if (["doubles", "bob"].includes(mode)) return { n: round, k: 2 };
   if (mode === "triples") return { n: 21 - round, k: 3 };
   if (mode === "bull" || mode === "weekend") return { n: 25, k: 0 };
+  if (mode === "race20" || mode === "raceTour")
+    return { n: mode === "race20" ? 20 : 21 - round, k: 0 };
   if (mode === "shanghai") return { n: round, k: 0 };
 }
 export function clockText(seconds) {

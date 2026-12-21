@@ -1,3 +1,4 @@
+import { Season } from "./Season.jsx";
 import { Shop } from "./Shop.jsx";
 import { badgeTitle, frameStyle } from "./catalog.js";
 import { Weekend } from "./Weekend.jsx";
@@ -285,7 +286,7 @@ function App() {
     if (
       state &&
       !state.user &&
-      ["profile", "rename", "security", "compare", "invite"].includes(
+      ["profile", "rename", "security", "compare", "invite", "season"].includes(
         popup?.type,
       )
     )
@@ -597,6 +598,8 @@ function App() {
               }}
               close={close}
             />
+          ) : show === "season" ? (
+            user && <Season {...props} />
           ) : show === "weekend" ? (
             <Weekend {...props} apply={apply} draft={draft} />
           ) : show === "mobile" ? (

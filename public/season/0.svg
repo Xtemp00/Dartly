@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 186"><title>Bronze</title><defs><linearGradient id="metal" x1=".3" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffdc99"/><stop offset="0.2" stop-color="#de8448"/><stop offset="0.4" stop-color="#804832"/><stop offset="0.6" stop-color="#ffdc99"/><stop offset="0.8" stop-color="#de8448"/><stop offset="1" stop-color="#804832"/></linearGradient><linearGradient id="inner" x1=".3" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#804832"/><stop offset="0.5" stop-color="#391f30"/><stop offset="1" stop-color="#130c26"/></linearGradient><linearGradient id="gem" x1=".3" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.3333333333333333" stop-color="#ffdc99"/><stop offset="0.6666666666666666" stop-color="#de8448"/><stop offset="1" stop-color="#804832"/></linearGradient><g id="wing"><path d="M63 108 L38 94  49 116 73 130Z" fill="url(#metal)" stroke="#391f30" stroke-width="2.5"/><path d="M62 112 L43 100  51 111 64 120Z" fill="#ffdc99" opacity=".57"/></g><clipPath id="stone"><path d="M110 56 135 94 110 119 85 94Z"/></clipPath></defs>
+ <ellipse cx="110" cy="174" rx="48" ry="5" opacity=".23"/>
+ <use href="#wing"/><use href="#wing" transform="translate(220 0) scale(-1 1)"/>
+ <path d="M110 22 172 49 166 113 145 146 110 164 75 146 54 113 48 49Z" transform="translate(0 6)" fill="#391f30" stroke="#0f0b20" stroke-width="4"/>
+ <path d="M110 22 172 49 166 113 145 146 110 164 75 146 54 113 48 49Z" fill="url(#inner)" stroke="url(#metal)" stroke-width="8"/>
+ <path d="M110 32 162 55 157 110 138 139 110 153 82 139 63 110 58 55Z" fill="none" stroke="#ffdc99" stroke-width="1.6" opacity=".6"/>
+ <path d="M110 27 52 52 59 111 79 142 110 159Z" fill="#fff" opacity=".06"/>
+ <path d="M110 56 135 94 110 119 85 94Z" transform="translate(0 5)" fill="#391f30" stroke="#140c28" stroke-width="5"/>
+ <path d="M110 56 135 94 110 119 85 94Z" fill="url(#gem)" stroke="#ffdc99" stroke-width="2.5"/>
+ <g clip-path="url(#stone)"><path d="M110 50 110 87 64 72Z" fill="white" opacity=".7"/><path d="M110 87 161 71 110 129Z" fill="#804832" opacity=".68"/><path d="M110 129 97 76 112 52 124 76Z" fill="#ffdc99" opacity=".42"/><path d="M62 75 160 75" stroke="#fff" opacity=".6"/></g>
+ <path transform="translate(110 139) scale(0.53)" fill="#ffdc99" d="M0 -10 3 -3 10 -3 4 2 6 9 0 5 -6 9 -4 2 -10 -3 -3 -3Z"/>
+ <path d="M66 31 68 45 80 48 68 50 66 64 63 50 51 48 63 45Z" fill="white"/></svg>

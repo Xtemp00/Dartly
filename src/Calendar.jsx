@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useMemo } from "react";
 import {
   CalendarDays,
   Check,
@@ -9,10 +9,17 @@ import {
   LockKeyhole,
   Play,
   Trophy,
+  Medal,
   ArrowRight,
 } from "lucide-react";
 import { daily, DAY, modes, play, metric } from "./game.js";
-import { date, monthGrid, remaining, challengeStatus } from "./calendar.js";
+import {
+  date,
+  monthGrid,
+  remaining,
+  challengeStatus,
+  monthStats,
+} from "./calendar.js";
 import "./calendar.css";
 
 const week = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
@@ -34,9 +41,10 @@ export function Calendar({ state, initial, draft, rank, setup, start }) {
     games.filter((g) => g.day != null).map((g) => [g.day, g]),
   );
   const { first, last, year, name, cells } = monthGrid(selected);
-  const count = [...completed.keys()].filter(
-    (d) => d >= first && d <= last,
-  ).length;
+  const { count, badges, series, cups, coins, records } = useMemo(
+    () => monthStats(games, state.prizes || [], first, last),
+    [games, state.prizes, first, last],
+  );
   const status = (d) => challengeStatus(d, day, epoch, completed);
   const kind = status(selected);
   const mode = daily(selected, epoch);
@@ -144,7 +152,11 @@ export function Calendar({ state, initial, draft, rank, setup, start }) {
           {cells.map((d) => {
             const mark = status(d);
             const outside = d < first || d > last;
-            const Mark = icons[mark];
+            const Mark = cups.has(d)
+              ? Trophy
+              : badges.has(d)
+                ? Medal
+                : icons[mark];
             const number = new Date(d * DAY).getUTCDate();
             const description =
               mark === "before"
@@ -157,7 +169,13 @@ export function Calendar({ state, initial, draft, rank, setup, start }) {
                 className={"calDay " + mark + (outside ? " outside" : "")}
                 aria-current={d === day ? "date" : undefined}
                 aria-pressed={d === selected}
-                aria-label={date(d) + ", " + description}
+                aria-label={
+                  date(d) +
+                  ", " +
+                  description +
+                  (badges.has(d) ? ", record" : "") +
+                  (cups.has(d) ? ", victoire du week-end" : "")
+                }
                 onClick={() => select(d)}
               >
                 {number}
@@ -201,6 +219,15 @@ export function Calendar({ state, initial, draft, rank, setup, start }) {
               </span>
               <h3>{kind === "before" ? "Aucun défi" : challenge.title}</h3>
               <small>{statusText}</small>
+              {badges.has(selected) && (
+                <small className="good">Record personnel ce jour-là</small>
+              )}
+              {series.has(selected) && (
+                <small className="good">Série de 7 jours · +500 pièces</small>
+              )}
+              {cups.has(selected) && (
+                <small className="good">Course gagnée · +300 pièces</small>
+              )}
             </div>
           </div>
           {kind === "before" && (
@@ -235,6 +262,20 @@ export function Calendar({ state, initial, draft, rank, setup, start }) {
             </button>
           )}
         </section>
+        {(coins > 0 || count > 0) && (
+          <details className="calMonthStats">
+            <summary>Bilan du mois · {coins} DartCoins</summary>
+            <p>
+              {records} record{records > 1 ? "s" : ""} personnel
+              {records > 1 ? "s" : ""} en défi. Les médailles marquent les
+              records par mode et les coupes, les courses gagnées entre amis.
+            </p>
+            <small>
+              Défis, séries de sept jours et victoires du week-end uniquement.
+              Les gains sont validés à la synchronisation avec ton compte.
+            </small>
+          </details>
+        )}
       </div>
     </section>
   );

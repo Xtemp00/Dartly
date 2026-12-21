@@ -79,6 +79,22 @@ export const practices = {
     desc: "Termine tes volées dans le temps choisi.",
     help: "Un point par touche dans la zone annoncée. Le chrono inclut la saisie et continue en pause. Termine à ton rythme même si le délai est dépassé.",
   },
+  race20: {
+    base: "weekend",
+    title: "Défi du 20",
+    badge: 1,
+    rounds: 5,
+    desc: "Vise uniquement le secteur 20 en cinq volées.",
+    help: "Compte 20 pour un simple, 40 pour un double et 60 pour un triple 20. Les autres secteurs valent zéro.",
+  },
+  raceTour: {
+    base: "weekend",
+    title: "La descente",
+    badge: 2,
+    rounds: 5,
+    desc: "Vise successivement le 20, le 19, le 18, le 17 et le 16.",
+    help: "À chaque volée, seuls les points du secteur annoncé comptent. Les doubles et les triples s’appliquent.",
+  },
   weekend: {
     title: "Défi du week-end",
     badge: 2,
@@ -133,7 +149,14 @@ function evaluate(mode, players, i, shots, drill) {
       mode === "bob"
         ? 2 * r * (count === 0 && hits.length === 3 ? -1 : count)
         : count;
+  } else if (mode === "race20" || mode === "raceTour") {
+    aim = instructed(mode, r);
+    hint = "Vise le " + aim.n + " · Doubles et triples inclus";
+    p.score += hits
+      .filter((h) => h.n === aim.n)
+      .reduce((sum, h) => sum + h.value, 0);
   } else if (mode === "weekend") {
+    aim = { n: 25 };
     hint = "Vise le centre · 25 ou 50";
     p.score += hits.filter((h) => h.n === 25).reduce((s, h) => s + h.value, 0);
   } else if (mode === "shanghai") {

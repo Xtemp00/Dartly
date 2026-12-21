@@ -1,0 +1,214 @@
+.seasonBanner,
+.seasonHero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 12px 0;
+  padding: 12px 16px;
+  background:
+    repeating-linear-gradient(130deg, #ffffff06 1px, transparent 1px 14px),
+    radial-gradient(ellipse at 15% 50%, #8c4cc895, transparent 60%),
+    linear-gradient(112deg, #302051, #171225);
+  border: 1px solid #634f8b;
+  border-radius: 20px;
+  text-align: left;
+}
+.seasonBanner small,
+.seasonHero small {
+  display: block;
+  color: #e3cffd;
+  font-size: 12px;
+}
+.seasonBanner div,
+.rivalRow div {
+  flex: 1;
+}
+.seasonBanner b,
+.seasonHero h3,
+.sportPodium strong {
+  font: italic 800 24px/1.1 var(--sport);
+  text-transform: uppercase;
+}
+.emblem {
+  width: 74px;
+  filter: drop-shadow(0 5px 8px #12092377);
+}
+.seasonHero {
+  flex-wrap: wrap;
+  row-gap: 7px;
+  padding: 14px;
+}
+.seasonHero h3 {
+  font-size: 32px;
+  margin: 2px 0;
+}
+.seasonHero b {
+  font-size: 13px;
+  color: var(--green);
+}
+.seasonHero img {
+  width: 35%;
+  animation: riseBadge 0.55s cubic-bezier(0.15, 1.58, 0.54, 1);
+}
+@keyframes riseBadge {
+  from {
+    transform: translateY(12px) scale(0.8) rotate(-8deg);
+    opacity: 0.2;
+  }
+}
+.seasonTrack {
+  background: #0d0a1a66;
+  border-radius: 9px;
+  width: 100%;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.seasonTrack span {
+  display: block;
+  height: 7px;
+  background: linear-gradient(90deg, #82e82c, var(--green));
+  border-radius: 8px;
+  transition: width 0.4s;
+}
+.seasonNav,
+.rivalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px auto;
+}
+.seasonNav select {
+  min-width: 0;
+  padding: 10px;
+  font-size: 14px;
+}
+.seasonNav strong {
+  text-transform: capitalize;
+}
+.rivalRow {
+  background: #2c293a;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.rivalRow small,
+.divisionShelf small {
+  display: block;
+  margin: 4px 0;
+}
+.seasonBox {
+  min-width: 0;
+  text-align: left;
+}
+.seasonBox .picker {
+  margin: 12px 0;
+}
+.seasonRules summary {
+  font-size: 14px;
+  cursor: pointer;
+  color: #c4a4ff;
+  padding: 10px 0;
+}
+.seasonRules p {
+  font-size: 13px;
+}
+.divisionShelf {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.divisionShelf div {
+  border-radius: 13px;
+  background: #282536;
+  padding: 6px;
+  text-align: center;
+}
+.divisionShelf img {
+  display: block;
+  margin: 0 auto;
+  width: 90%;
+  max-width: 90px;
+}
+.divisionShelf b {
+  font-size: 12px;
+}
+.seasonBox .listItem img {
+  width: 48px;
+}
+.sportPodium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  padding: 15px 3px 0;
+  border-bottom: 1px solid #4d4265;
+  margin-bottom: 12px;
+}
+.spot {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  --step: #a9c9ed;
+}
+.spot b,
+.spot small {
+  font-size: 12px;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 5px 0;
+}
+.spot div {
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(
+    175deg,
+    color-mix(in srgb, var(--step) 26%, #191628),
+    #161521
+  );
+  border-top: 3px solid var(--step);
+  padding: 10px 3px;
+  min-height: 77px;
+  animation: podium 0.58s cubic-bezier(0.18, 0.75, 0.32, 1) both;
+  transform-origin: bottom;
+}
+.spot strong {
+  color: var(--step);
+}
+.spot0 {
+  order: 2;
+  --step: #ffd25d;
+}
+.spot0 div {
+  min-height: 92px;
+  animation-delay: 0.19s;
+}
+.spot1 {
+  order: 1;
+}
+.spot1 div {
+  animation-delay: 0.1s;
+}
+.spot2 {
+  order: 3;
+  --step: #ff986e;
+}
+.spot2 div {
+  min-height: 62px;
+  padding: 6px 3px;
+}
+@keyframes podium {
+  from {
+    transform: scaleY(0.5);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spot div,
+  .seasonHero img {
+    animation: none;
+  }
+}

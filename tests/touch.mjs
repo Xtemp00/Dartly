@@ -158,7 +158,27 @@ try {
   await page.locator(".level").click();
   await snap("medals");
   await press("Fermer");
-  await press("Amis");
+  await press("Classement");
+  await page.locator(".seasonBanner").click();
+  await page.getByText("Divisions et récompenses").click();
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll(".divisionShelf img")].filter(
+        (img) => img.naturalWidth > 0,
+      ).length === 6,
+  );
+  await page.waitForTimeout(600);
+  await snap("season14");
+  await press("Records");
+  await page.getByLabel("Mode classé").selectOption("count");
+  await page.getByText(/Aucun résultat pour cette sélection/).waitFor();
+  await press("Trophées");
+  await page.getByText("Mes saisons").waitFor();
+  await press("Fermer");
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "Amis" })
+    .click();
   await press("Lancer un duel");
   await page.locator("canvas").waitFor();
   await page.waitForFunction(

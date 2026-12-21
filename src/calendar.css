@@ -419,3 +419,19 @@ article:has(> .calendar) > .close {
     min-height: 40px;
   }
 }
+
+.calMonthStats {
+  margin: 10px 0 0;
+  padding: 8px 0;
+  font-size: 13px;
+  text-align: left;
+}
+.calMonthStats summary {
+  color: #d8bfff;
+  cursor: pointer;
+  font-weight: 650;
+}
+.calDay:not([aria-current]) .lucide-medal,
+.calDay:not([aria-current]) .lucide-trophy {
+  color: #ffd564;
+}
