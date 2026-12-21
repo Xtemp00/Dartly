@@ -44,7 +44,7 @@ L'application en français sert les joueurs sur cible traditionnelle. La journé
 - [x] Optimiser installation mobile, paysage, commandes à une main, notifications facultatives, hors ligne, reprise et synchronisation.
 - [x] Mode TV par code temporaire ou QR sécurisé, saisie et annonces vocales si disponibles. Partage de cartes de résultats illustrées incluant pseudo, avatar, statistiques, records et succès en formats portrait et story.
 
-- [x] 0.15.0 (52231c4) et 0.16.0 (22406f4) intégrées et publiées sur GitHub. Livraison Netlify groupée prévue avec Vision.
+- [x] 0.15.0 (52231c4) et 0.16.0 (22406f4) intégrées et publiées sur GitHub. Lot Netlify commun avec Vision et la 1.0.
 
 ## 0.17 à 0.19 · Dartly Vision
 
@@ -52,8 +52,17 @@ L'application en français sert les joueurs sur cible traditionnelle. La journé
 - [x] Traitement différé et local uniquement, référence stabilisée, localisation des pointes, confiance, détection des retraits, ratés, rebonds, doublons, occultations, ombres et mouvements. Modes assisté et automatique avec validation des doutes, correction tactile et zones voisines.
 - [x] Respecter busts et fins anticipées. Arrêter la caméra en quittant. Diagnostic, économie de batterie, plein écran, combinaison TV et voix. Parcours sur simulations et vidéo synthétique automatisés. Aucune séquence réelle autorisée disponible dans ce dépôt. Rester en bêta tant que la fiabilité sur cible physique ne peut être mesurée.
 
+- [x] 0.19.0 (2c79598) intégrée et publiée sur GitHub pour les trois étapes Vision.
+
 ## 0.20 et 1.0 · Finitions et livraison
 
-- [ ] Trajectoires, vibrations, impacts, 180, Bull, cible fissurée, records, victoires, niveaux, coffres, podium et flamme évolutive. Réglages pour les animations, le son et les vibrations.
-- [ ] Pour chaque lot, compléter les tests unitaires, PostgreSQL, SQLite et les parcours Chromium. Examiner les captures mobile et ordinateur. Vérifier performances, accessibilité, confidentialité et conservation des comptes. Sauvegarder avant migration.
-- [ ] Tenir à jour README et CHANGELOG, branches, revues, tags et versions GitHub. Grouper les publications Netlify sur le site existant, vérifier la production et documenter les validations physiques restantes. Aucune dépense supplémentaire sans accord.
+- [x] Trajectoires, vibrations, impacts, 180, Bull, cible fissurée, records, victoires, niveaux, coffres, podium et flamme évolutive. Réglages pour les animations, le son et les vibrations.
+- [x] Pour chaque lot, compléter les tests unitaires, PostgreSQL, SQLite et les parcours Chromium. Examiner les captures mobile et ordinateur. Vérifier performances, accessibilité, confidentialité et conservation des comptes. Sauvegarder avant migration.
+- [x] Tenir à jour README et CHANGELOG, branches, revues, tags et versions GitHub. Grouper les publications Netlify sur le site existant, vérifier la production et documenter les validations physiques restantes. Aucune dépense supplémentaire sans accord.
+
+
+## Contrôles de livraison de la 1.0
+
+- Lancer `npm run check` sur la branche de livraison et sur le commit intégré. Conserver les résultats du contrôle public `npm run verify:production` dans les notes de la version GitHub. Voir [le guide de publication](docs/versions.md).
+- Les essais de comptes et de récompenses utilisent des bases isolées. Les migrations PostgreSQL n’ont pas changé depuis la 0.10.0. La démo SQLite sauvegarde la base existante avant la création de la table des achats.
+- Vision reste expérimentale. Le [protocole de validation](README.md#validation) décrit les mesures à relever sur des cibles physiques. Les essais de la dictée et des rappels sont simulés. Les services de reconnaissance, les notifications et les vibrations dépendent du navigateur et du téléphone.

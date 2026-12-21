@@ -74,6 +74,10 @@ try {
   await page.goto(host);
   await page.locator(".raceCard").waitFor();
   await snap("race-home");
+  await press("Série en cours");
+  await dial.locator(".torch").waitFor();
+  await snap("streak");
+  await press("Fermer");
   await page.locator(".raceCard").tap();
   await dial.locator(".raceTable").getByText("Sacha").waitFor();
   await snap("race-live");
@@ -95,6 +99,35 @@ try {
     await press("Valider");
   }
   await page.getByText("Voir la course").waitFor();
+  await page.locator(".recordTag").waitFor();
+  assert.equal(await page.locator(".recordTotal").textContent(), "750 pts");
+  assert.equal(await page.locator(".impact .board span").count(), 20);
+  assert.equal(await page.locator(".fissure path").count(), 9);
+  await page.locator(".winningDart").evaluate((img) => img.decode());
+  if (process.env.CAPTURE) {
+    await page.locator(".impact").evaluate((el) => {
+      for (const a of el.getAnimations({ subtree: true })) {
+        a.pause();
+        a.currentTime = 654;
+      }
+    });
+    await snap("shatter");
+    await page
+      .locator(".impact")
+      .evaluate((el) =>
+        el.getAnimations({ subtree: true }).forEach((a) => a.finish()),
+      );
+    await snap("win");
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert(
+    parseFloat(
+      await page
+        .locator(".winningDart")
+        .evaluate((el) => getComputedStyle(el).animationDuration),
+    ) < 0.001,
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   assert.equal(data.games.length, 1);
   assert.equal(data.games[0].weekend, day);
   assert.equal(play(data.games[0]).result, 750);

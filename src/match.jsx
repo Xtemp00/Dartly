@@ -1,3 +1,5 @@
+import { cosmetic } from "./catalog.js";
+import { Trophy } from "lucide-react";
 import { Voice } from "./Voice.jsx";
 import { isDrill } from "./drills.js";
 import { TrainingOptions, TrainingSummary } from "./Training.jsx";
@@ -355,10 +357,28 @@ export function Result({
     past.every((v) =>
       countDarts(game.mode, players.length) ? v > result : v < result,
     );
+  const palette = cosmetic("theme", look?.theme)?.colors;
+  const dart =
+    cosmetic("dart", look?.dart)?.value ??
+    [12, 14, 15, 16][look?.dart ?? 0] ??
+    12;
   return (
     <div className={"panel result narrow party" + (look?.party || 0)}>
       <div className="impact" aria-hidden="true">
-        <div className="board">
+        <div
+          className="board"
+          style={
+            palette
+              ? {
+                  "--ring": palette[0],
+                  "--triple": palette[1],
+                  "--double": palette[3],
+                  "--dark": palette[4],
+                  "--pale": palette[5],
+                }
+              : undefined
+          }
+        >
           {Array.from({ length: 20 }, (_, i) => (
             <span
               key={i}
@@ -369,7 +389,25 @@ export function Result({
             />
           ))}
         </div>
-        <img src="/badge1.webp" alt="" />
+        <svg className="fissure" viewBox="-90 -90 180 180" aria-hidden="true">
+          {Array.from({ length: 9 }, (_, i) => (
+            <path
+              key={i}
+              transform={"rotate(" + (i * 40 + (i % 3) * 7) + ")"}
+              d={
+                i % 2
+                  ? "M0 0L-3 -14L8 -26L4 -39L18 -52L16 -76M4 -39L-9 -46L-14 -61"
+                  : "M0 0L6 -11L-6 -23L-2 -37L-17 -50L-16 -75M-2 -37L5 -47L3 -62"
+              }
+            />
+          ))}
+        </svg>
+        <img
+          className="winningDart"
+          src={"/shop/dart-" + dart + ".svg"}
+          alt=""
+        />
+        <div className="shock" />
         {Array.from({ length: 28 }, (_, i) => (
           <i
             key={i}
@@ -381,7 +419,10 @@ export function Result({
         ))}
       </div>
       <div className="reveal">
-        <span className="good">{best ? "Record personnel !" : m.title}</span>
+        <span className={best ? "recordTag good" : "good"}>
+          {best && <Trophy size={16} />}
+          {best ? "Record personnel !" : m.title}
+        </span>
         <h2>
           {valid
             ? "Défi réussi !"
@@ -391,7 +432,9 @@ export function Result({
                 ? "Éliminé !"
                 : "Partie terminée !"}
         </h2>
-        <h3>{metric(game.mode, result ?? winners[0].darts, players.length)}</h3>
+        <h3 className={best ? "recordTotal" : ""}>
+          {metric(game.mode, result ?? winners[0].darts, players.length)}
+        </h3>
         {game.ghost && (
           <div className="rivalry">
             <h3>

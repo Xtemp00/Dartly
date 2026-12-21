@@ -319,25 +319,24 @@ export class Observer {
   reset() {
     this.empty = this.reference = this.previous = this.proposal = null;
     this.stable = 0;
-    this.quiet = false;
     this.clearing = false;
     this.movement = false;
     this.blocked = false;
     this.count = 0;
   }
+  // The accepted image is already stable. Only a new movement or turn
+  // should lock the controls for another three frames.
   accept(candidate = this.proposal) {
     if (!candidate) return;
     this.reference = candidate.frame;
     this.count++;
     this.proposal = null;
-    this.stable = 0;
     this.movement = false;
     this.blocked = false;
   }
   ignore() {
     if (this.proposal) this.reference = this.proposal.frame;
     this.proposal = null;
-    this.stable = 0;
     this.movement = false;
     this.blocked = false;
   }
@@ -350,6 +349,7 @@ export class Observer {
     const shift = this.previous && stability(this.previous, frame);
     this.previous = frame;
     if (!shift || shift.moved || shift.ratio > 0.00055 || shift.noise > 6) {
+      if (this.reference && shift?.moved) this.blocked = true;
       if (this.reference && shift?.ratio > 0.0006) this.movement = true;
       this.stable = 0;
       return { type: "wait" };

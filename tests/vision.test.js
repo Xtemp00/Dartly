@@ -100,6 +100,7 @@ test("Stability, transients, duplicates, partial and complete removal, multiple 
   assert.equal(repeat(empty, 4).type, "bounce");
   assert.equal(repeat(a).type, "dart");
   observer.accept();
+  assert.equal(observer.push(a).type, "ready");
   assert.equal(repeat(a).type, "ready");
   assert.equal(repeat(b).type, "dart");
   observer.accept();
@@ -118,6 +119,13 @@ test("Stability, transients, duplicates, partial and complete removal, multiple 
   assert(!compare(empty, shifted, grid).auto);
   const covered = { ...empty, data: new Uint8ClampedArray(empty.data.length) };
   assert.equal(compare(empty, covered, grid).type, "blocked");
+  // Even a single obstructed frame between stable images cancels automatic acceptance.
+  observer.push(covered);
+  const review = repeat(a);
+  assert.equal(review.type, "dart");
+  assert(!review.auto && review.reasons.includes("Vue interrompue"));
+  observer.ignore();
+  assert.equal(observer.push(a).type, "ready");
   observer.reset();
   assert.equal(observer.reference, null);
 });

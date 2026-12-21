@@ -1,5 +1,12 @@
 # Historique des versions
 
+## [1.0.0] — Première version stable
+
+- Les étapes 0.20 et 1.0 sont réunies. La cible se fissure à l’arrivée de la fléchette. Le record, la progression de niveau et le podium ont chacun une animation. La flamme et sa jauge suivent les défis consécutifs.
+- Une correction tactile reste disponible juste après un retrait ou un rebond. Même une brève occultation suspend la validation automatique. Vision reste en bêta jusqu’aux essais sur cible physique.
+- Les contrôles couvrent les préférences de mouvement réduit, les corrections successives de lancers et la libération de la caméra. Ajout du contrôle explicite du site via `npm run verify:production`.
+- Publication groupée sur Netlify avec les 200 succès, les événements, la TV, la voix et Vision. Aucun changement du schéma PostgreSQL existant.
+
 ## [0.19.0] — Dartly Vision en bêta
 
 - Dans une partie, **Dartly Vision** ouvre un guide de placement du téléphone pour les cibles classiques. Détection des anneaux, calibration manuelle de quatre repères et correction de perspective.

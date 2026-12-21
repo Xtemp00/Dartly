@@ -1,4 +1,4 @@
-# Dartly
+# Dartly 1.0
 
 Application web de défis quotidiens de fléchettes en français. L’horloge de référence est celle de Paris.
 
@@ -78,14 +78,22 @@ Le compteur indique les défis réussis dans le mois affiché. Choisir une date 
 
 ## Saisir une volée
 
-Dans **Jouer**, sélectionne un mode. Touche chaque zone atteinte ou maintiens le doigt et glisse pour viser avec la loupe. Relâche pour inscrire la fléchette. Touche sa case sous la cible pour la corriger avant validation. Le clavier accepte aussi les totaux de volée pour les parties classiques. Seuls les impacts saisis sur la cible alimentent la carte de précision.
+Dans **Jouer**, sélectionne un mode. Touche chaque zone atteinte ou maintiens le doigt et glisse pour viser avec la loupe. Relâche pour inscrire la fléchette. Touche sa case sous la cible pour la corriger avant validation. Le clavier accepte aussi les totaux de volée pour les parties classiques. La carte de précision utilise les impacts positionnés au toucher ou avec Vision. Un total, une zone dictée ou une zone voisine choisie sans position exacte ne crée aucun point artificiel.
 
-<img src="docs/cible.png" width="325" alt="Cible tactile avec trois fléchettes et décompte en direct du 501">
+<img src="docs/saisie.png" width="325" alt="Cible tactile avec trois fléchettes et décompte en direct du 501">
 
 - Les statistiques se filtrent par période et par mode. Ouvre la jauge de niveau pour consulter les 200 succès et changer de cible ou de fléchettes.
 - Les entraînements comprennent Cricket, Shanghai, Killer, Around the Clock, Bob’s 27, les doubles, les finitions et le défi du week-end. Un tournoi en 301 accepte quatre ou huit personnes et reste sur cet appareil.
 - Sur Netlify, **Amis** regroupe les duels de 24 h, les ligues privées et les réactions. Les invitations fonctionnent par code, lien et QR code. Les classements des défis restent publics.
 - Les points de classement périodique valent 5, 3 et 2 pour les trois premières places de chaque défi et 1 pour les autres. Le classement d’une ligue se calcule entre ses membres.
+
+## Records et séries
+
+À la fin d’une partie, la fléchette vient fissurer la cible avant de laisser place au trophée. Le meilleur résultat apparaît sur la carte de victoire. Depuis l’accueil, **Installation, effets et rappels** permet de réduire les animations et de choisir les sons et les vibrations sur les appareils compatibles. Le réglage de réduction des animations du système est aussi respecté.
+
+Touche la flamme en haut de l’écran pour connaître ta progression vers le prochain bonus de 500 DartCoins. Son apparence change après 3, 7, 14 et 30 jours consécutifs.
+
+<img src="docs/impact.png" width="300" alt="Fléchette et éclats de cible au moment de l’impact"> <img src="docs/victoire.png" width="300" alt="Trophée et record personnel de 750 points sur une partie simulée">
 
 ## Saisons et records
 
@@ -105,7 +113,7 @@ Du lundi au samedi inclus, dans **Entre amis**, pronostique le vainqueur de la p
 
 Le classement mondial est séparé de la course entre amis. Chacun concourt avec ses amis acceptés à la clôture. Il faut au moins un ami participant pour gagner un cadeau. En cas d’égalité pour la première place, chaque premier reçoit 250 XP et débloque définitivement les fléchettes en or. La récompense apparaît dans la course et dans **Mes succès → Équipement**. Les résultats entre amis sont enregistrés à la première consultation après la clôture ou avant une modification des amitiés ou une suppression de compte. Les récompenses s’appliquent automatiquement une seule fois par édition.
 
-Les 21 séries regroupent 200 succès, avec cinq raretés et neuf secrets dont le nom et la condition restent cachés jusqu’à leur obtention. Chaque succès donne un avatar, 100 XP et 100 DartCoins. Les huit premiers succès restent les seuls prérequis de Collectionneur. Les statistiques d’impact nécessitent la cible tactile. `npm run awards` régénère les 191 illustrations SVG de la collection à partir des emblèmes Lucide. Leur licence se trouve dans `artwork/LUCIDE-LICENSE.txt`.
+Les 21 séries regroupent 200 succès, avec cinq raretés et neuf secrets dont le nom et la condition restent cachés jusqu’à leur obtention. Chaque succès donne un avatar, 100 XP et 100 DartCoins. Les huit premiers succès restent les seuls prérequis de Collectionneur. Les statistiques d’impact nécessitent une position sur la cible tactile ou une pointe localisée dans Vision. `npm run awards` régénère les 191 illustrations SVG de la collection à partir des emblèmes Lucide. Leur licence se trouve dans `artwork/LUCIDE-LICENSE.txt`.
 
 <img src="docs/course.png" width="300" alt="Exemple de course entre amis"> <img src="docs/succes.png" width="300" alt="Collection de succès du week-end">
 
@@ -190,7 +198,7 @@ Avant une ouverture au public, prévoir les sauvegardes SQLite, une politique de
 npm run check
 ```
 
-Cette commande lance les tests de règles et de l’API cloud sur PostgreSQL embarqué, la compilation, le test SMTP et les parcours navigateur sur SQLite et PostgreSQL embarqué. Le test SMTP utilise un serveur de réception local et une base temporaire. Le test navigateur demande une compilation préalable et Chromium sous /usr/bin/chromium ou un chemin fourni via CHROMIUM. Il utilise un serveur séparé et trois comptes fictifs. Les ports 3717 et 3718 doivent être disponibles.
+Cette commande lance les tests de règles et de l’API cloud sur PostgreSQL embarqué, la compilation, le test SMTP et les parcours navigateur sur SQLite et PostgreSQL embarqué. Le test SMTP utilise un serveur de réception local et une base temporaire. La vérification publique facultative est décrite dans [le guide de publication](docs/versions.md). Le test navigateur demande une compilation préalable et Chromium sous /usr/bin/chromium ou un chemin fourni via CHROMIUM. Il utilise un serveur séparé et trois comptes fictifs. Les ports 3717 et 3718 doivent être disponibles.
 
 ## Structure
 
