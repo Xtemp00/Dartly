@@ -1,3 +1,4 @@
+import { festivalTitle } from "./events.js";
 import { income } from "./rewards.js";
 import { Coins } from "./Shop.jsx";
 import React, { useState } from "react";
@@ -127,6 +128,16 @@ export function Victory({ game, games, prizes, showCoins }) {
           +<Coins value={gain} />
         </div>
       )}
+      {after.event.items
+        .filter((id) => !before.event.items.includes(id))
+        .map((id) => (
+          <div key={id} className="rewardStrip">
+            <span>
+              <img src={picture(id)} alt="" width="58" />
+              Avatar · {festivalTitle(id)}
+            </span>
+          </div>
+        ))}
       {after.unlocked.some((ok, i) => ok && !before.unlocked[i]) && (
         <div className="rewardStrip" aria-label="Succès débloqués">
           {awards.map(

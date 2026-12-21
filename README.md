@@ -63,7 +63,7 @@ Dans **Jouer**, sélectionne un mode. Touche chaque zone atteinte ou maintiens l
 
 <img src="docs/cible.png" width="325" alt="Cible tactile avec trois fléchettes et décompte en direct du 501">
 
-- Les statistiques se filtrent par période et par mode. Ouvre la jauge de niveau pour consulter les 81 succès et changer de cible ou de fléchettes.
+- Les statistiques se filtrent par période et par mode. Ouvre la jauge de niveau pour consulter les 200 succès et changer de cible ou de fléchettes.
 - Les entraînements comprennent Cricket, Shanghai, Killer, Around the Clock, Bob’s 27, les doubles, les finitions et le défi du week-end. Un tournoi en 301 accepte quatre ou huit personnes et reste sur cet appareil.
 - Sur Netlify, **Amis** regroupe les duels de 24 h, les ligues privées et les réactions. Les invitations fonctionnent par code, lien et QR code. Les classements des défis restent publics.
 - Les points de classement périodique valent 5, 3 et 2 pour les trois premières places de chaque défi et 1 pour les autres. Le classement d’une ligue se calcule entre ses membres.
@@ -86,9 +86,19 @@ Du lundi au samedi inclus, dans **Entre amis**, pronostique le vainqueur de la p
 
 Le classement mondial est séparé de la course entre amis. Chacun concourt avec ses amis acceptés à la clôture. Il faut au moins un ami participant pour gagner un cadeau. En cas d’égalité pour la première place, chaque premier reçoit 250 XP et débloque définitivement les fléchettes en or. La récompense apparaît dans la course et dans **Mes succès → Équipement**. Les résultats entre amis sont enregistrés à la première consultation après la clôture ou avant une modification des amitiés ou une suppression de compte. Les récompenses s’appliquent automatiquement une seule fois par édition.
 
-Les [neuf séries de neuf médailles](docs/collection.png) proposent un avatar et 100 XP pour chaque succès. Les huit premiers succès restent les seuls prérequis de Collectionneur. Les statistiques d’impact nécessitent la cible tactile. `npm run awards` régénère les 72 illustrations SVG de la collection à partir des emblèmes Lucide. Leur licence se trouve dans `artwork/LUCIDE-LICENSE.txt`.
+Les 21 séries regroupent 200 succès, avec cinq raretés et neuf secrets dont le nom et la condition restent cachés jusqu’à leur obtention. Chaque succès donne un avatar, 100 XP et 100 DartCoins. Les huit premiers succès restent les seuls prérequis de Collectionneur. Les statistiques d’impact nécessitent la cible tactile. `npm run awards` régénère les 191 illustrations SVG de la collection à partir des emblèmes Lucide. Leur licence se trouve dans `artwork/LUCIDE-LICENSE.txt`.
 
 <img src="docs/course.png" width="300" alt="Exemple de course entre amis"> <img src="docs/succes.png" width="300" alt="Collection de succès du week-end">
+
+## Événements
+
+La carte **Événement** de l’accueil ouvre le championnat en cours. Les participants contribuent une fois par défi quotidien. Les compteurs de la communauté et les dix premières places sont accessibles aux joueurs connectés sur Netlify. Les jours de rattrapage restent attribués à leur événement d’origine.
+
+La Saint-Patrick se joue du 14 au 20 mars, Halloween du 25 au 31 octobre, l’Avent du 1er au 24 décembre et Noël du 25 au 31 décembre. En dehors de ces périodes, la coupe mensuelle rassemble les défis du mois. La collection limitée compte dix avatars à obtenir lors de ces événements. Le cumul de participations repart à zéro à chaque édition. Les avatars gagnés restent disponibles dans **Équipement**. Une édition commencée après l’ouverture de l’application peut être partielle.
+
+Le premier samedi du mois et le dimanche qui suit, chaque défi quotidien donne 150 XP au lieu de 75. Les points des succès et les autres récompenses restent inchangés. Les dates, seuils et objectifs se configurent dans `src/events.js`. Les jours personnels sont ceux de la date du défi à Paris. Les succès horaires utilisent la date de réception du score par le serveur pour un compte connecté. Les parties hors ligne peuvent donc compter à l’heure de la synchronisation.
+
+<img src="docs/evenement.png" width="300" alt="Collection de l’Avent"> <img src="docs/medailles.png" width="300" alt="Succès du coach">
 
 ## Sur téléphone
 

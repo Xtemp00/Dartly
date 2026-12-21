@@ -1,3 +1,4 @@
+import { FestivalButton } from "./Festival.jsx";
 import { SeasonButton } from "./Season.jsx";
 import { ghostMatch, replay } from "./ghost.js";
 import { Ghost } from "lucide-react";
@@ -190,6 +191,7 @@ export function Home({ state, go, setup, modal, rank, info }) {
       </div>
       <Numbers games={games} />
       <Level info={info} open={() => modal({ type: "closet" })} />
+      <FestivalButton modal={modal} day={day} games={games} />
       <VisitShop modal={modal} />
       <button className="panel quick" onClick={() => go("play")}>
         <Gamepad2 />

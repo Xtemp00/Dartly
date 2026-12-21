@@ -157,6 +157,38 @@ try {
   );
   await page.locator(".level").click();
   await snap("medals");
+  await page.getByLabel("Série de succès").selectOption("20");
+  await page.getByText("Succès secret", { exact: true }).first().waitFor();
+  await page.getByLabel("Série de succès").selectOption("17");
+  await page.locator(".collection").evaluate((el) => el.scrollIntoView());
+  await page.waitForTimeout(300);
+  await snap("medals15");
+  await press("Fermer");
+  await press("Accueil");
+  await page.locator(".festivalBanner").click();
+  await page.getByRole("progressbar", { name: "Objectif collectif" }).waitFor();
+  await page.waitForTimeout(300);
+  await snap("festival15");
+  for (const size of [
+    { width: 320, height: 640 },
+    { width: 1280, height: 950 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(size);
+    assert(
+      await page
+        .locator(".festivalGifts button b")
+        .evaluateAll((items) =>
+          items.every((el) => el.clientWidth >= 48 && el.clientHeight < 60),
+        ),
+    );
+    assert(
+      await page
+        .getByRole("dialog")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    );
+    if (size.width === 1280) await snap("festival-desktop");
+  }
   await press("Fermer");
   await press("Classement");
   await page.locator(".seasonBanner").click();

@@ -1,3 +1,4 @@
+import { extraSets } from "./extras.js";
 // The order is persistent. Existing avatar numbers always point to the same award.
 export const groups = [
   "Origines",
@@ -9,6 +10,7 @@ export const groups = [
   "Classiques",
   "Entraînement",
   "Week-end",
+  ...Object.keys(extraSets),
 ];
 const sets = [
   [
@@ -31,7 +33,7 @@ const sets = [
     ["Infatigable", "Terminer 500 parties", "games", 500, "Infinity"],
     ["Le millénaire", "Terminer 1 000 parties", "games", 1000, "Castle"],
     ["Touche-à-tout", "Essayer 5 modes différents", "modes", 5, "Dices"],
-    ["Grand tour", "Jouer aux 13 modes", "modes", 13, "Earth"],
+    ["Grand tour", "Essayer 13 modes différents", "modes", 13, "Earth"],
   ],
   [
     ["Enchaînement", "Valider 3 jours de suite", "run", 3, "Link"],
@@ -338,9 +340,65 @@ const sets = [
     ],
     ["Dynastie", "Remporter 5 courses entre amis", "wins", 5, "Trophy"],
   ],
+  ...Object.values(extraSets),
 ];
+// The difficulty of the underlying feat determines its permanent medal tier.
+function rarity(key, goal, index, group) {
+  if (
+    [
+      "nine",
+      "threeBull",
+      "doubleFinish",
+      "chain",
+      "tripleDrill",
+      "bullDrill",
+      "race20",
+      "wins",
+      "run",
+      "shots",
+      "games",
+    ].includes(key) &&
+    (key === "nine" ||
+      goal >=
+        {
+          threeBull: 3,
+          doubleFinish: 170,
+          chain: 3,
+          tripleDrill: 60,
+          bullDrill: 60,
+          race20: 900,
+          wins: 25,
+          run: 180,
+          shots: 10000,
+          games: 2000,
+        }[key])
+  )
+    return 4;
+  if (group === groups.indexOf("Secrets")) return 3;
+  if (group === 0) return [0, 2, 1, 1, 4, 2, 2, 3, 4][index];
+  const thresholds = {
+    games: [25, 100, 500],
+    days: [10, 75, 200],
+    run: [5, 21, 60],
+    shots: [100, 1000, 5000],
+    bull: [10, 50, 100],
+    wins: [1, 3, 10],
+    modes: [5, 10, 16],
+    tripleHits: [50, 100, 500],
+    doubleHits: [50, 100, 500],
+    focus: [5, 15, 50],
+    best: [80, 120, 160],
+    raceAttempts: [10, 30, 50],
+    maxima: [1, 5, 25],
+    outs: [5, 20, 50],
+  };
+  if (thresholds[key]) return thresholds[key].filter((n) => goal >= n).length;
+  return Math.min(3, Math.floor(index / 3) + (goal >= 20 ? 1 : 0));
+}
 export const awards = sets.flatMap((entries, group) =>
-  entries.map(([name, desc, key, goal, emblem]) => ({
+  entries.map(([name, desc, key, goal, emblem], index) => ({
+    rarity: rarity(key, goal, index, group),
+    secret: groups[group] === "Secrets",
     name,
     desc,
     key,
@@ -354,9 +412,11 @@ export const picture = (n) =>
     ? "/avatar.webp"
     : n >= 1001
       ? "/shop/avatar-" + n + ".svg"
-      : n <= 9
-        ? "/medal" + (n - 1) + ".webp"
-        : "/awards/" + n + ".svg";
+      : n >= 201 && n <= 211
+        ? "/festival/" + n + ".svg"
+        : n <= 9
+          ? "/medal" + (n - 1) + ".webp"
+          : "/awards/" + n + ".svg";
 export function achievements(counters) {
   const values = awards.map(({ key, goal }) =>
     Math.min(goal, counters[key] || 0),

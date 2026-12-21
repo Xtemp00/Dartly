@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+ <title>Club des 2 000</title>
+ <defs>
+ <linearGradient id="metal" x2=".35" y2="1"><stop stop-color="#fff4d0"/><stop offset=".23" stop-color="#ff964e"/><stop offset=".45" stop-color="#fff4d0"/><stop offset=".6" stop-color="#ff964e"/><stop offset=".85" stop-color="#882647"/><stop offset="1" stop-color="#ff964e"/></linearGradient>
+ <radialGradient id="gem" cx=".35" cy=".14" r=".92"><stop stop-color="#ff82b7"/><stop offset=".43" stop-color="#c72069"/><stop offset=".85" stop-color="#310949"/><stop offset="1" stop-color="#c72069"/></radialGradient>
+ <linearGradient id="gloss" x2=".75" y2="1"><stop stop-color="white" stop-opacity=".6"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <g id="mark" transform="translate(66 61) scale(2.84)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5V3"></path><path d="M14 5V3"></path><path d="M15 21v-3a3 3 0 0 0-6 0v3"></path><path d="M18 3v8"></path><path d="M18 5H6"></path><path d="M22 11H2"></path><path d="M22 9v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9"></path><path d="M6 3v8"></path></g>
+ <g id="side">
+ <path d="M56 87 6 55 18 105 53 130Z" fill="url(#metal)" stroke="#882647" stroke-width="3"/><path d="M17 79 53 101 21 93Z M20 100 48 109 26 113Z" fill="#310949"/>
+ </g></defs>
+ <use href="#side"/><use href="#side" transform="translate(200 0) scale(-1 1)"/>
+ <polygon points="124.2,12.5 165,38.7 185.1,82.8 178.2,130.7 146.5,167.3 100,181 53.5,167.3 21.8,130.7 14.9,82.8 35,38.7 75.8,12.5" transform="translate(0 6)" fill="#882647" stroke="#310949" stroke-width="9" stroke-linejoin="round"/>
+ <polygon points="124.2,12.5 165,38.7 185.1,82.8 178.2,130.7 146.5,167.3 100,181 53.5,167.3 21.8,130.7 14.9,82.8 35,38.7 75.8,12.5" fill="url(#metal)" stroke="url(#metal)" stroke-width="6" stroke-linejoin="round"/>
+ <polygon points="124.2,12.5 165,38.7 156.7,45.9 121.1,23" fill="#ff964e" opacity=".60"/><polygon points="165,38.7 185.1,82.8 174.2,84.3 156.7,45.9" fill="#882647" opacity=".60"/><polygon points="185.1,82.8 178.2,130.7 168.2,126.2 174.2,84.3" fill="#ff964e" opacity=".60"/><polygon points="178.2,130.7 146.5,167.3 140.5,158.1 168.2,126.2" fill="#fff4d0" opacity=".60"/><polygon points="146.5,167.3 100,181 100,170 140.5,158.1" fill="#ff964e" opacity=".60"/><polygon points="100,181 53.5,167.3 59.5,158.1 100,170" fill="#882647" opacity=".60"/><polygon points="53.5,167.3 21.8,130.7 31.8,126.2 59.5,158.1" fill="#ff964e" opacity=".60"/><polygon points="21.8,130.7 14.9,82.8 25.8,84.3 31.8,126.2" fill="#fff4d0" opacity=".60"/><polygon points="14.9,82.8 35,38.7 43.3,45.9 25.8,84.3" fill="#ff964e" opacity=".60"/><polygon points="35,38.7 75.8,12.5 78.9,23 43.3,45.9" fill="#882647" opacity=".60"/><polygon points="75.8,12.5 124.2,12.5 121.1,23 78.9,23" fill="#ff964e" opacity=".60"/>
+ <polygon points="121.1,23 156.7,45.9 174.2,84.3 168.2,126.2 140.5,158.1 100,170 59.5,158.1 31.8,126.2 25.8,84.3 43.3,45.9 78.9,23" fill="url(#gem)" stroke="#882647" stroke-width="3"/>
+ <circle cx="100" cy="95" r="63" fill="#310949" stroke="url(#metal)" stroke-width="3"/>
+ <circle cx="100" cy="95" r="56" fill="url(#gem)" stroke="#ff82b7" stroke-width="2"/>
+ <circle cx="100" cy="95" r="60" fill="none" stroke="#ff82b7" stroke-dasharray="1 9" stroke-width="3"/>
+ <path d="M47 86Q60 18 140 57Q108 57 47 108Z" fill="url(#gloss)" opacity=".55"/>
+ <use href="#mark" transform="translate(0 4)" stroke="#310949" stroke-width="3.3"/>
+ <use href="#mark" stroke="url(#metal)" stroke-width="2.7"/>
+ <use href="#mark" stroke="#fff4d0" stroke-width="1.15"/>
+ <g fill="url(#metal)" stroke="#882647" stroke-width="2"><path transform="translate(89.5 159)" d="M0-10 9 0 0 11 -9 0Z"/><path transform="translate(110.5 159)" d="M0-10 9 0 0 11 -9 0Z"/></g>
+ <path d="M0-12 3-3 12 0 3 3 0 12 -3 3 -12 0 -3-3Z" transform="translate(37 48) scale(1)" fill="white"/><path d="M0-12 3-3 12 0 3 3 0 12 -3 3 -12 0 -3-3Z" transform="translate(160 129) scale(0.63)" fill="white"/><path d="M0-12 3-3 12 0 3 3 0 12 -3 3 -12 0 -3-3Z" transform="translate(51 35) scale(0.4)" fill="white"/>
+ </svg>

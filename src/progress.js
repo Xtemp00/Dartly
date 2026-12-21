@@ -1,3 +1,5 @@
+import { eventRewards } from "./events.js";
+import { counters } from "./counters.js";
 import { play, modes, today } from "./game.js";
 import { decode } from "./darts.js";
 export const titles = [
@@ -20,6 +22,7 @@ export function breakdown(games, prizes = []) {
   const counts = { games: games.length, wins: prizes.length };
   const inc = (k) => (counts[k] = (counts[k] || 0) + 1);
   const peak = (k, v) => (counts[k] = Math.max(counts[k] || 0, v));
+  const countExtras = counters({ counts, inc, peak });
   let hits = [],
     best = 0,
     darts = 0,
@@ -36,6 +39,7 @@ export function breakdown(games, prizes = []) {
     const s = play(g),
       p = s.players[0],
       m = modes[g.mode];
+    countExtras(g, s);
     if (g.day != null) {
       dates.add(g.day);
       const day = today(new Date(g.created));
@@ -163,7 +167,9 @@ export function breakdown(games, prizes = []) {
     modes: formats.size,
     races: races.size,
   });
+  const event = eventRewards(dates);
   const xp =
+    event.bonus +
     prizes.length * 250 +
     games.length * 25 +
     dates.size * 50 +
@@ -177,6 +183,7 @@ export function breakdown(games, prizes = []) {
     .sort((a, b) => a.w / a.n - b.w / b.n || b.n - a.n)[0];
   return {
     xp,
+    event,
     rank,
     level,
     unlocked,

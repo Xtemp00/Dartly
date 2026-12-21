@@ -112,7 +112,7 @@ try {
   await dial.waitFor({ state: "hidden" });
   assert.equal(equipped.dart, 3);
   await page.locator(".level").tap();
-  assert.equal(await page.locator(".medalTile").count(), 81);
+  assert.equal(await page.locator(".medalTile").count(), 200);
   await dial
     .getByLabel("Série de succès")
     .selectOption({ label: "Week-end · 6/9" });
