@@ -1,3 +1,4 @@
+import { preference, setPreference } from "./feedback.js";
 import { liveWeekend } from "./weekend.js";
 import React, { useEffect, useState } from "react";
 import { api } from "./ui.jsx";
@@ -141,6 +142,23 @@ export function Mobile({ state }) {
         connexion. Rouvre Dartly en ligne avec le même compte pour les
         synchroniser. Un défi expiré devient une partie libre.
       </p>
+      <h2>Effets de jeu</h2>
+      {[
+        ["sound", "Effets sonores"],
+        ["haptic", "Vibrations"],
+        ["calm", "Réduire les animations"],
+      ].map(([key, title]) =>
+        key === "haptic" && !navigator.vibrate ? null : (
+          <label key={key} className="visibility">
+            {title}
+            <input
+              type="checkbox"
+              defaultChecked={preference(key)}
+              onChange={(e) => setPreference(key, e.target.checked)}
+            />
+          </label>
+        ),
+      )}
       <h2>Rappel du jour</h2>
       {state.cloud &&
       owner &&

@@ -1,3 +1,4 @@
+import { badgeTitle, frameStyle } from "./catalog.js";
 import React, { useState } from "react";
 import { Check, ChevronRight, Lock, Sparkles, Trophy } from "lucide-react";
 import { awards, picture, groups } from "./achievements.js";
@@ -143,7 +144,7 @@ export function Medals({ unlocked, values, onEquip }) {
     </div>
   );
 }
-export function Closet({ info, look, apply, initial = false }) {
+export function Closet({ info, look, apply, modal, initial = false }) {
   const [style, edit] = useState(look),
     [error, set] = useState(""),
     [gear, showGear] = useState(initial);
@@ -201,8 +202,15 @@ export function Closet({ info, look, apply, initial = false }) {
         <>
           <div className="outfit">
             <div>
-              <img src={picture(style.avatar)} alt="" width="68" />
-              <strong>{awards[style.avatar - 1]?.name || "Ninja"}</strong>
+              <img
+                src={picture(style.avatar)}
+                alt=""
+                width="68"
+                style={frameStyle(style.frame)}
+              />
+              <strong>
+                {badgeTitle(style) || awards[style.avatar - 1]?.name || "Ninja"}
+              </strong>
               <small>
                 {titles[info.rank]} · Niveau {info.level}
               </small>
@@ -211,6 +219,7 @@ export function Closet({ info, look, apply, initial = false }) {
               <Board
                 theme={style.theme}
                 dart={style.dart}
+                impact={style.impact}
                 shots={[
                   [0, 0],
                   [4, -118],
@@ -218,6 +227,29 @@ export function Closet({ info, look, apply, initial = false }) {
               />
             </div>
           </div>
+          <button
+            className="link"
+            style={{ marginBottom: 15 }}
+            onClick={() => modal({ type: "shop", tab: 2 })}
+          >
+            Mes achats et cadeaux <ChevronRight size={16} />
+          </button>
+          {style.title > 0 && (
+            <button
+              className="link"
+              onClick={() => edit({ ...style, title: 0 })}
+            >
+              Retirer le titre
+            </button>
+          )}
+          {style.impact > 0 && (
+            <button
+              className="link"
+              onClick={() => edit({ ...style, impact: 0 })}
+            >
+              Revenir à l’impact classique
+            </button>
+          )}
           <strong>Avatar et titre</strong>
           <div className="picker">
             {[true, ...info.unlocked].map(

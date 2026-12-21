@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { today, DAY } from "../src/game.js";
 import { prizesFor } from "./weekend.mjs";
-import { breakdown, awards } from "../src/progress.js";
+import { shop } from "./shop.mjs";
+import { breakdown } from "../src/progress.js";
 import { fail } from "./scores.mjs";
 const gen = () => randomBytes(8).toString("hex");
 const friend = async (sql, uid, id) =>
@@ -33,10 +34,12 @@ export async function club(
       visible,
       uid,
     ]);
-  } else if (action === "style" || action === "profile") {
-    const id = action === "style" ? uid : other || uid;
+  } else if (action === "style") {
+    await shop(sql, uid, { action, style });
+  } else if (action === "profile") {
+    const id = other || uid;
     const [p] = await sql(
-      "select nickname as name,look,public_stats from dartly.players where id=$1",
+      "select nickname as name,look-'vault' as look,public_stats from dartly.players where id=$1",
       [id],
     );
     if (!p) fail("Profil introuvable.");
@@ -50,30 +53,7 @@ export async function club(
       rows.map((r) => r.game),
       prizes,
     );
-    if (action === "profile")
-      return { name: p.name, look: p.look, stats, unlocked, rank, level };
-    const clean = {};
-    const limits = {
-      avatar: Array(awards.length + 1).fill(1),
-      frame: [1, 2, 4],
-      theme: [1, 1, 3, 6],
-      party: [1, 2, 4],
-      dart: prizes.length ? [1, 2, 4, 1] : [1, 2, 4],
-    };
-    for (const [k, min] of Object.entries(limits)) {
-      const n = style?.[k] ?? 0;
-      if (
-        !Number.isInteger(n) ||
-        !(level >= min[n]) ||
-        (k === "avatar" && n && !unlocked[n - 1])
-      )
-        fail("Objet verrouillé.");
-      clean[k] = n;
-    }
-    await sql("update dartly.players set look=$1::jsonb where id=$2", [
-      JSON.stringify(clean),
-      uid,
-    ]);
+    return { name: p.name, look: p.look, stats, unlocked, rank, level };
   } else if (action === "duel") {
     if (!["501", "301", "count", "sprint", "701"].includes(mode))
       fail("Mode invalide.");
