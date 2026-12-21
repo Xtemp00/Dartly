@@ -383,6 +383,20 @@ export function Result({
                 : "Partie terminée !"}
         </h2>
         <h3>{metric(game.mode, result ?? winners[0].darts, players.length)}</h3>
+        {game.ghost && (
+          <div className="rivalry">
+            <h3>
+              {result === game.ghost.result
+                ? "Égalité"
+                : result > game.ghost.result === !!m.rounds
+                  ? "Fantôme battu !"
+                  : "Le fantôme l’emporte"}
+            </h3>
+            <small>
+              {game.ghost.name} · {metric(game.mode, game.ghost.result)}
+            </small>
+          </div>
+        )}
         {game.drill && <TrainingSummary game={game} />}
         {players.map((p, i) => (
           <p key={i}>

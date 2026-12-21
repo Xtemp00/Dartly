@@ -1,3 +1,5 @@
+import { gapToGhost } from "./ghost.js";
+import { Ghost } from "lucide-react";
 import { TimerBar } from "./Training.jsx";
 import { playCue } from "./feedback.js";
 import { preview, sectors } from "./practice.js";
@@ -190,6 +192,7 @@ export function Scorer({
     };
     change({ ...game, turns: [...game.turns, t] });
   }
+  const shadow = game.ghost && gapToGhost(game.ghost, p);
   const toggle = () => {
     switchInput(!keyboard);
     localStorage.setItem("pad", keyboard ? "0" : "1");
@@ -214,11 +217,13 @@ export function Scorer({
         </button>
         <div>
           <small>
-            {game.weekend != null
-              ? "Course classée"
-              : game.day === null
-                ? "Partie libre"
-                : "Défi quotidien"}
+            {shadow
+              ? "Fantôme · Libre"
+              : game.weekend != null
+                ? "Course classée"
+                : game.day === null
+                  ? "Partie libre"
+                  : "Défi quotidien"}
           </small>
           <h2>{m.title}</h2>
         </div>
@@ -263,6 +268,25 @@ export function Scorer({
               )}
             </div>
           ))}
+          {shadow && (
+            <div className="shadowScore">
+              <div>
+                <small>
+                  <Ghost size={14} /> {game.ghost.name}
+                </small>
+                <span>
+                  {shadow.ended
+                    ? "Terminé"
+                    : p.rounds === 0
+                      ? "À battre"
+                      : shadow.delta === 0
+                        ? "Égalité"
+                        : (shadow.delta > 0 ? "+" : "") + shadow.delta + " pts"}
+                </span>
+              </div>
+              <b key={p.rounds}>{shadow.score}</b>
+            </div>
+          )}
         </div>
         <div className="hints">
           {m.precise ? (

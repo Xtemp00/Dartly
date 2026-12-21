@@ -1,3 +1,5 @@
+import { ghostMatch, replay } from "./ghost.js";
+import { Ghost } from "lucide-react";
 import { Coach } from "./Coach.jsx";
 import { periods } from "./coach.js";
 import { targetLabel } from "./drills.js";
@@ -392,7 +394,7 @@ export function Empty({ title, desc, onClick, label, id = 3 }) {
     </div>
   );
 }
-export function Rankings({ state, initial, setup, modal, go }) {
+export function Rankings({ state, initial, setup, modal, go, start }) {
   const [day, setDay] = useState(initial || state.day),
     [friends, setFriends] = useState(false),
     [data, setData] = useState(null),
@@ -535,6 +537,16 @@ export function Rankings({ state, initial, setup, modal, go }) {
           onClick={friends ? () => go("friends") : null}
         />
       )}
+      {done && (
+        <button
+          className="outline wide"
+          onClick={() =>
+            start(ghostMatch(replay(done, "Mon fantôme"), state.user))
+          }
+        >
+          <Ghost size={18} /> Affronter mon fantôme
+        </button>
+      )}
       {done && !state.user ? (
         <p>
           Ton score invité de {metric(mode, play(done).result)} reste sur cet
@@ -627,7 +639,9 @@ export function Friends({ state, modal, load, start }) {
                   {l.name}
                   <small>
                     {l.accepted
-                      ? "Ami"
+                      ? l.online && !state.offline
+                        ? "● En ligne"
+                        : "Ami"
                       : l.sender === state.user.id
                         ? "Demande envoyée"
                         : "Invitation reçue"}

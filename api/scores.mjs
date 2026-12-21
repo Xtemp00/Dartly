@@ -17,7 +17,10 @@ export async function loadState(sql, user, mail) {
     );
     games = rows.map((r) => r.game);
     links = await sql(
-      `select id,nickname as name,sender,accepted from dartly.friends
+      `select id,nickname as name,sender,accepted,
+      coalesce(accepted and look->'prefs'->>'online'='true' and
+        (look->'prefs'->>'seen')::bigint >= extract(epoch from now())-180,false) as online
+      from dartly.friends
     join dartly.players on id=case when sender=$1 then receiver else sender end
     where sender=$1 or receiver=$1 order by nickname`,
       [user.id],

@@ -46,7 +46,13 @@ import { Library, Setup, Result } from "./match.jsx";
 import { Scorer as Match } from "./Scorer.jsx";
 import { Closet } from "./Progress.jsx";
 import { breakdown, picture } from "./progress.js";
-import { Compare, Invite, Visibility, inviteCode } from "./Club.jsx";
+import {
+  Compare,
+  Invite,
+  Visibility,
+  inviteCode,
+  usePresence,
+} from "./Club.jsx";
 const nav = [
   ["home", "Accueil", House],
   ["play", "Jouer", Gamepad2],
@@ -285,6 +291,7 @@ function App() {
     )
       modal(null);
   }, [state?.user?.id]);
+  usePresence(state);
   const info = useMemo(
     () => (state ? breakdown(state.games, state.prizes) : null),
     [state?.games, state?.prizes],
@@ -368,6 +375,7 @@ function App() {
     try {
       if (play(g).result === null) g = { ...g, day: null };
       const record = { ...g, created: Date.now() };
+      delete record.ghost;
       if (state.user) {
         try {
           await api("game", { ...record, owner: state.user.id });

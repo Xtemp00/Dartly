@@ -72,7 +72,8 @@ export function verifyStyle(style, info, owned) {
 // receives the original result, including after a lost response.
 export function transact(snapshot, body, draw = randomInt) {
   const { games, prizes, look = {}, seasons = [] } = snapshot;
-  const { vault = empty(), ...worn } = look;
+  const { vault = empty(), prefs, ...worn } = look;
+  const kept = prefs ? { prefs, vault } : { vault };
   const info = breakdown(games, prizes);
   const status = () => wallet(games, info, vault, seasons);
   const account = status();
@@ -85,7 +86,7 @@ export function transact(snapshot, body, draw = randomInt) {
   if (action === "list") return { result: reply() };
   if (action === "style") {
     const style = verifyStyle(body.style, info, account.owned);
-    return { next: { ...style, vault }, result: reply(undefined, style) };
+    return { next: { ...style, ...kept }, result: reply(undefined, style) };
   }
   if (typeof id !== "string" || id.length > 48) reject("Référence invalide.");
   if (action === "buy") {
@@ -94,7 +95,7 @@ export function transact(snapshot, body, draw = randomInt) {
     if (account.owned.includes(id)) return { result: reply() };
     if (account.balance < item.cost) reject("Solde insuffisant.", 409);
     vault.orders[id] = item.cost;
-    return { next: { ...worn, vault }, result: reply() };
+    return { next: { ...worn, ...kept }, result: reply() };
   }
   if (action !== "open") reject("Action inconnue.");
   if (Object.hasOwn(vault.opened, id))
@@ -109,7 +110,7 @@ export function transact(snapshot, body, draw = randomInt) {
     [30, 60, 120, 250, 450][tier] + (duplicate ? Math.floor(item.cost / 2) : 0);
   const receipt = { id: item.id, bonus, duplicate };
   vault.opened[id] = receipt;
-  return { next: { ...worn, vault }, result: reply(receipt) };
+  return { next: { ...worn, ...kept }, result: reply(receipt) };
 }
 
 // Optimistic compare-and-swap on the player's existing private loadout.

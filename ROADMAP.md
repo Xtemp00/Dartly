@@ -23,12 +23,13 @@ L'application en français sert les joueurs sur cible traditionnelle. La journé
 
 ## 0.13 · Vie du club
 
-- [ ] Profils, mot de passe, préférences et confidentialité, statut volontaire, palmarès, fil d'amis, réactions, duels, revanche, historique des confrontations, invitations, groupes privés avec logos et classements.
+- [x] Profils, mot de passe, préférences et confidentialité, statut volontaire, palmarès, fil d'amis, réactions, duels, revanche, historique des confrontations, invitations, groupes privés avec logos et classements.
 
 ## 0.14 · Compétition
 
 - [ ] Saisons mensuelles, six divisions de Bronze à Légende avec emblèmes, promotions, relégations, récompenses du top 10 %, trophées et archives. Records par mode, classements global, amis, hebdomadaire et mensuel.
-- [ ] Rival de niveau similaire, fantôme volée par volée et pronostics gratuits.
+- [x] Fantôme volée par volée intégré au club en 0.13, sur les défis personnels ou partagés par les amis.
+- [ ] Rival de niveau similaire et pronostics gratuits.
 - [ ] Course du week-end avec compte à rebours, écarts, évolution du meilleur score, podium, alertes facultatives, historique et formats variés. Calendrier avec médailles, records, statistiques, récompenses et rattrapage à J−2.
 
 ## 0.15 · Collection et événements

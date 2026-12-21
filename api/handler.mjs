@@ -203,7 +203,7 @@ export async function handle(request, { sql, ip, sendCode }) {
     const user = session
       ? (
           await sql(
-            "select id,nickname as name,look-'vault' as look,public_stats from dartly.sessions join dartly.players on player=id where token_hash=$1 and expires>now()",
+            "select id,nickname as name,look-'vault'-'prefs' as look,(look->'prefs')-'crests' as prefs,public_stats from dartly.sessions join dartly.players on player=id where token_hash=$1 and expires>now()",
             [session],
           )
         )[0] || null
@@ -252,6 +252,30 @@ export async function handle(request, { sql, ip, sendCode }) {
           )
         )
           fail("Mot de passe incorrect.");
+        if (body.action === "password") {
+          const next = body.next;
+          if (
+            typeof next !== "string" ||
+            next.length < 8 ||
+            next.length > 128 ||
+            next === body.password
+          )
+            fail("Choisis un nouveau mot de passe de 8 à 128 caractères.");
+          const salt = token(),
+            hash = (await derive(next, salt)).toString("hex");
+          const key = token();
+          // Rotate the current cookie and revoke all sessions and the old recovery key atomically.
+          const [changed] = await sql(
+            `with changed as (
+            update dartly.players set salt=$1,password_hash=$2,recovery_hash=null
+            where id=$3 and password_hash=$4 returning id
+          ), revoked as (delete from dartly.sessions where player in(select id from changed))
+          insert into dartly.sessions(token_hash,player) select $5,id from changed returning player`,
+            [salt, hash, user.id, row.password_hash, digest(key)],
+          );
+          if (!changed) fail("Session modifiée. Actualise la page.", 409);
+          return json({ ok: true }, 200, cookie(key, 2592000));
+        }
         if (body.action === "rename") {
           const name = newNickname(body.name);
           if (!name) fail(nameError);
