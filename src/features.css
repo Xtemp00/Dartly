@@ -199,7 +199,6 @@
   padding: 10px;
   font-size: 12px;
 }
-.cricket,
 .killer {
   display: flex;
   justify-content: space-between;
@@ -208,11 +207,6 @@
   background: #1f1e2d;
   border-radius: 12px;
   margin: 6px 0;
-}
-.cricket span {
-  font-size: 19px;
-  text-align: center;
-  display: block;
 }
 .bracket {
   padding: 10px 12px;

@@ -5,6 +5,7 @@ import { chromium } from "playwright";
 import { handle } from "../api/handler.mjs";
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { checkCricket } from "./cricket.mjs";
 const db = new PGlite();
 for (const file of (await readdir("netlify/database/migrations")).sort())
   await db.exec(await readFile("netlify/database/migrations/" + file, "utf8"));
@@ -80,6 +81,7 @@ try {
   await press("Commencer");
   const board = page.locator(".dartboard");
   await board.waitFor();
+  assert.equal(await page.locator(".cricketFace").count(), 0);
   await page.waitForTimeout(500);
   await press("Mode TV");
   await press("Créer un code privé");
@@ -325,12 +327,7 @@ try {
   await page.getByText(/Mot de passe modifié/).waitFor();
   await press("Fermer");
   console.log("Club badge, presence opt-in, password rotation OK");
-  await press("Jouer");
-  await page.getByText("Cricket", { exact: true }).click();
-  await press("Commencer");
-  await page.locator(".cricket").waitFor();
-  await page.waitForTimeout(400);
-  await snap("cricket");
+  await checkCricket(page, "cricket");
   // On New Year's Day both catch-up dates are in December.
   const calendar = await browser.newPage({
     viewport: { width: 375, height: 667 },

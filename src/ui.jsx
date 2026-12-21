@@ -11,6 +11,7 @@ import { Club, Standings } from "./Club.jsx";
 import { Level, Details } from "./Progress.jsx";
 
 import { decode } from "./darts.js";
+import { marksLabel } from "./Cricket.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import {
   X,
@@ -375,9 +376,14 @@ export function Log({ game }) {
                 <small>{t.shots.map((s) => decode(s).label).join(" · ")}</small>
               )}
             </div>
-            <b>{t.bust ? "Annulée" : t.points + " pts"}</b>
-            <ArrowRight size={14} />
-            {t.remaining}
+            {game.mode === "cricket" && <b>{marksLabel(t.marks)}</b>}
+            {(game.mode !== "cricket" || game.names.length > 1) && (
+              <>
+                <b>{t.bust ? "Annulée" : t.points + " pts"}</b>
+                <ArrowRight size={14} />
+                {t.remaining}
+              </>
+            )}
           </div>
         ))}
     </div>

@@ -1,6 +1,6 @@
 {
   "name": "dartly",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Défis quotidiens de fléchettes",
   "main": "server.js",
   "scripts": {

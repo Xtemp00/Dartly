@@ -10,8 +10,8 @@ export const practices = {
   cricket: {
     title: "Cricket",
     badge: 1,
-    desc: "Ferme le 15 au 20 et le centre.",
-    help: "Trois marques ferment un secteur. Doubles et triples valent 2 et 3 marques. Les marques en plus rapportent des points si un adversaire n’a pas fermé. Ferme tout en ayant au moins autant de points que chacun pour gagner.",
+    desc: "Ferme les secteurs de 15 à 20 et le Bull.",
+    help: "Vise les zones violettes du 15 au 20 et le Bull. Trois marques ferment un secteur. Les doubles et triples valent 2 et 3 marques. Au centre, le cercle extérieur vaut une marque et le cœur en vaut deux. En vert, chaque marque en plus rapporte des points tant qu’un adversaire n’a pas fermé. Les zones grisées et hachurées sont fermées pour tous. Pour gagner, ferme tout avec au moins autant de points que chaque adversaire.",
   },
   shanghai: {
     title: "Shanghai",
@@ -109,12 +109,32 @@ for (const v of Object.values(practices)) {
 }
 export const targets = [40, 32, 50, 60, 61, 72, 81, 90, 100, 121];
 export const sectors = [20, 19, 18, 17, 16, 15, 25];
+
+function opponentOpen(players, player, n) {
+  return players.some((other) => other !== player && other.marks[n] < 3);
+}
+
+export function cricketZones(players, active) {
+  const player = players[active];
+  return Object.fromEntries(
+    sectors.map((n) => [
+      n,
+      player.marks[n] < 3
+        ? "open"
+        : opponentOpen(players, player, n)
+          ? "score"
+          : "closed",
+    ]),
+  );
+}
+
 function evaluate(mode, players, i, shots, drill) {
   if (!Array.isArray(shots) || shots.length > 3) throw Error("Impacts requis");
   const p = players[i],
     r = p.rounds + 1,
     hits = shots.map(decode);
   const start = p.score;
+  const cricketHits = mode === "cricket" ? [] : null;
   let finish = false,
     bust = false,
     hint,
@@ -179,11 +199,15 @@ function evaluate(mode, players, i, shots, drill) {
           if (victim) victim.score = Math.max(0, victim.score - h.k);
         }
         finish = players.filter((o) => o.score > 0).length === 1 || !p.score;
-      } else if (mode === "cricket" && sectors.includes(h.n)) {
-        const sum = p.marks[h.n] + h.k;
-        if (sum > 3 && players.some((o) => o !== p && o.marks[h.n] < 3))
-          p.score += (sum - 3) * h.n;
-        p.marks[h.n] = Math.min(3, sum);
+      } else if (mode === "cricket") {
+        const valid = sectors.includes(h.n);
+        const marks = valid ? Math.min(h.k, 3 - p.marks[h.n]) : 0;
+        const points =
+          valid && opponentOpen(players, p, h.n) ? (h.k - marks) * h.n : 0;
+        cricketHits.push({ marks, points });
+        if (!valid) continue;
+        p.marks[h.n] += marks;
+        p.score += points;
         finish =
           sectors.every((n) => p.marks[n] === 3) &&
           players.every((o) => p.score >= o.score);
@@ -207,6 +231,10 @@ function evaluate(mode, players, i, shots, drill) {
     bust,
     remaining: p.score,
     points: p.score - start,
+    ...(cricketHits && {
+      cricketHits,
+      marks: cricketHits.reduce((sum, hit) => sum + hit.marks, 0),
+    }),
     hint,
     aim,
   };
@@ -283,6 +311,7 @@ export function playPractice(mode, names, turns, drill) {
       player,
       round: p.rounds,
       points: v.points,
+      ...(mode === "cricket" && { marks: v.marks }),
       remaining: p.score,
       shots: t.shots,
       ...(t.declared ? { declared: t.declared } : {}),

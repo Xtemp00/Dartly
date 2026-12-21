@@ -1,0 +1,213 @@
+.arena [data-status="open"] {
+  --bed: #7136e6;
+  --band: #d3baff;
+  --edge: #c4a4ff;
+  --badge: #7440d9;
+  --ink: #fff;
+  --tile: #39265e;
+}
+.arena [data-status="score"] {
+  --bed: #569216;
+  --band: #d4ff61;
+  --edge: var(--green);
+  --badge: var(--green);
+  --ink: #172404;
+  --tile: #314321;
+}
+.arena [data-status="closed"] {
+  --bed: #565766;
+  --band: #93939e;
+  --edge: #a7a7b6;
+  --badge: #333441;
+  --ink: #b7b7c3;
+  --tile: #2b2c37;
+}
+.cricketFace path,
+.cricketFace circle {
+  transition:
+    fill 0.22s ease-out,
+    stroke 0.22s ease-out;
+}
+.cricketLegend,
+.cricketLegend span,
+.players .cricketCount {
+  display: flex;
+  align-items: center;
+}
+.cricketLegend {
+  gap: clamp(10px, 3.2vw, 22px);
+  font-weight: 650;
+  font-size: clamp(10px, 3vw, 13px);
+}
+.cricketLegend span {
+  color: var(--edge);
+  gap: 5px;
+}
+.hints .cricketLegend svg {
+  color: inherit;
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.4;
+}
+.players .cricketCount {
+  color: var(--green);
+  gap: 10px;
+  font-size: 32px;
+}
+.players .cricketCount small {
+  color: #d2c8e9;
+  font:
+    550 12px Inter,
+    sans-serif;
+}
+.cricket {
+  background: linear-gradient(155deg, #211f31, #181821);
+  border: 1px solid #383448;
+  width: 100%;
+  border-radius: 15px;
+  table-layout: fixed;
+  border-spacing: 0;
+  padding: 5px;
+  font-size: 13px;
+  margin: 4px 0 12px;
+}
+.cricket th,
+.cricket td {
+  padding: 3px 0;
+  text-align: center;
+  height: 26px;
+  color: var(--muted);
+}
+.cricket th:first-child {
+  text-align: left;
+  font-size: 12px;
+  padding: 0 6px;
+  width: 23%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cricket thead th[data-status] {
+  color: var(--edge);
+  font-weight: 820;
+}
+.cricket thead th[data-status="closed"] {
+  text-decoration: line-through;
+}
+.cricket sup {
+  font-size: 11px;
+  line-height: 0;
+}
+.cricket svg {
+  vertical-align: middle;
+  width: 18px;
+  height: 18px;
+}
+.cricket tr[aria-current] th {
+  color: #fff;
+  background: #362856;
+  border-radius: 8px 0 0 8px;
+  box-shadow: inset 3px 0 var(--purple);
+  padding-left: 9px;
+}
+.cricket tr[aria-current] td {
+  background: var(--tile);
+  color: var(--edge);
+}
+.cricket tr[aria-current] td:last-child {
+  border-radius: 0 8px 8px 0;
+}
+.cricket tr[aria-current] svg {
+  animation: cricketMark 0.32s ease-out;
+}
+@keyframes cricketMark {
+  45% {
+    transform: scale(1.22) rotate(-8deg);
+  }
+}
+.throwLine .throwMarks {
+  color: #c5acff;
+  font-size: 14px;
+}
+.throwLine .throwMarks:not(:last-child) {
+  padding-right: 12px;
+  margin-right: 11px;
+  border-right: 1px solid #49445f;
+}
+.darts .cricketDart {
+  color: #d5c1ff;
+  display: grid;
+  gap: 2px;
+  line-height: 1.1;
+}
+.darts .cricketDart b {
+  font:
+    750 16px Inter,
+    sans-serif;
+}
+.cricketDart small {
+  font-size: clamp(10px, 2.7vw, 12px);
+}
+.cricketDart strong {
+  color: var(--green);
+}
+@media (max-width: 850px), (max-height: 520px) {
+  .cricket {
+    margin: 2px 0 6px;
+    padding: 4px;
+  }
+  .cricket td,
+  .cricket th {
+    height: 22px;
+    padding: 2px 0;
+  }
+  .cricket th:first-child {
+    font-size: 11px;
+  }
+  .cricket svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+@media (min-width: 851px) and (min-height: 521px) {
+  .cricketGame .arenaLayout {
+    grid-template-rows: auto auto 1fr;
+    row-gap: 12px;
+  }
+  .cricketGame .stage {
+    align-self: start;
+  }
+}
+@media (max-width: 850px) and (max-height: 750px) and (orientation: portrait) {
+  .cricketGame .arenaTop {
+    padding-bottom: 5px;
+    margin-bottom: 5px;
+  }
+  .cricketGame .arenaLayout {
+    row-gap: 4px;
+  }
+  .cricketGame .hints {
+    min-height: 20px;
+  }
+  .cricketGame .targetFrame {
+    width: min(100%, max(276px, calc(100svh - 390px)));
+  }
+  .cricketGame .cricket {
+    margin: 0;
+  }
+  .cricketGame .cricket :is(th, td) {
+    height: 20px;
+    padding-block: 1px;
+  }
+  .cricketGame .throwLine {
+    margin: 4px 3px;
+  }
+  .cricketGame .arenaBtns {
+    margin-top: 6px;
+  }
+  .cricketGame .arenaBtns button,
+  .cricketGame .darts button {
+    min-height: 44px;
+    height: 44px;
+  }
+}

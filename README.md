@@ -6,6 +6,18 @@ Application web de défis quotidiens de fléchettes en français. L’horloge de
 
 ![Écran d’accueil de Dartly avec le défi et les statistiques](docs/desktop.png)
 
+## Cricket
+
+Dans **Jouer → Cricket**, la cible et la feuille de marques suivent le joueur actif, dès chaque lancer. Les doubles et triples restent visibles grâce aux bandes claires.
+
+- **Violet** — Il te manque encore des marques pour fermer ce secteur. Il en faut trois. Le Bull extérieur compte pour une marque, le cœur pour deux.
+- **Vert avec un +** — Tu as fermé ce secteur et au moins un adversaire doit encore le fermer. Tu peux y marquer des points.
+- **Gris hachuré** — Tout le monde a fermé ce secteur. Il reste possible d’y saisir un impact. Les autres numéros hors jeu restent sombres.
+
+Sur cet exemple à trois, Lucie a déjà une marque sur le 18. Son triple lui donne les deux marques restantes et 18 points, car Nina peut encore fermer le 18. Son simple 19 rapporte 19 points de plus. En solo, le compteur indique combien de secteurs tu as fermés sur sept.
+
+<img src="docs/cricket.png" width="320" alt="Cricket à trois. Le 20 est fermé pour tous. Le 19 et le 18 rapportent des points. Les autres zones violettes restent à fermer.">
+
 ## Dartly Vision · bêta
 
 1. Lance une partie et ouvre **Dartly Vision** sous la cible. Si tu utilises le clavier, repasse par **Afficher la cible**. Active d’abord le mode TV ou les annonces vocales si tu les souhaites.
