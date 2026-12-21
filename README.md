@@ -6,6 +6,25 @@ Application web de défis quotidiens de fléchettes en français. L’horloge de
 
 ![Écran d’accueil de Dartly avec le défi et les statistiques](docs/desktop.png)
 
+## Dartly Vision · bêta
+
+1. Lance une partie et ouvre **Dartly Vision** sous la cible. Si tu utilises le clavier, repasse par **Afficher la cible**. Active d’abord le mode TV ou les annonces vocales si tu les souhaites.
+2. Place le téléphone sur un support fixe **à l’écart des lancers et des rebonds**, sans personne près de la cible. Prévois un bon éclairage et un léger angle de vue pour distinguer chaque pointe. La caméra arrière est privilégiée. L’accès nécessite HTTPS ou localhost.
+3. Cadre la cible vide avec le 20 en haut. Essaie **Détecter** sur les anneaux rouges et verts. Le motif se répétant tous les 36°, vérifie le 20. Déplace la grille et ses quatre points sur le bord extérieur des doubles 20, 6, 3 et 11. Contrôle le centre et les triples avant de confirmer. L’option **Mémoriser** conserve seulement les quatre positions normalisées. Décoche-la puis confirme pour les effacer.
+4. Attends **Prêt pour le lancer**. Lance une fléchette à la fois. En mode **Assisté**, vérifie chaque proposition. En **Auto**, les pointes nettes et stables sont ajoutées directement. Un doute ou un fil proche impose une intervention. Le pourcentage indique la qualité des indices visuels, sans garantie statistique.
+5. Pour corriger, touche la pointe ou sélectionne une zone voisine. Pour changer un tir déjà ajouté, touche son numéro, puis sa position sur la vidéo. Un rebond peut passer inaperçu. Vérifie les scores et saisis **Raté** si nécessaire. Un échec hors champ ne peut pas être détecté. Valide la volée, même en cas de dépassement ou de finition anticipée, puis retire les fléchettes en toute sécurité.
+6. Si le téléphone bouge ou si la lumière change, utilise **Recaler** avec la cible vide. Des pointes cachées, deux lancers rapprochés, une main devant la cible, la compression vidéo et les ombres peuvent empêcher la détection. Reviens à la saisie tactile à tout moment. En mode économie le traitement passe de huit à quatre images par seconde au maximum.
+
+Le navigateur utilise une image carrée de 800 px de côté au plus. Les images de référence et de travail sont temporaires et locales. Elles sont abandonnées à la fermeture ou au passage en arrière-plan. Le score et les positions de jeu suivent les mêmes règles que la saisie au toucher. Le mode TV ne reçoit aucune image. La dictée est indépendante et requiert un consentement distinct.
+
+<img src="docs/vision-calibration.png" width="300" alt="Repères de calibration sur une cible simulée"> <img src="docs/vision-fil.png" width="300" alt="Proposition de triple près du fil dans un essai synthétique">
+
+### Validation
+
+`npm run build && npm run vision` teste le parcours Chromium avec un flux simulé. `npm test` couvre notamment dimensions réglementaires, perspective, lancers, retraits et mouvements. Les captures ci-dessus utilisent des simulations. Aucun enregistrement réel autorisé n’était disponible dans le projet pour cette version.
+
+Pour mesurer la fiabilité, comparer les propositions **avant correction** au score relevé à la main. Séparer chaque configuration de téléphone, angle et éclairage. Noter les lancers manqués, doublons, erreurs automatiques, demandes de confirmation, pointes masquées et rebonds sur iPhone et Android. Vérifier aussi la coupure de la caméra en arrière-plan. Ne partager aucune vidéo sans consentement.
+
 ## Coach et entraînements
 
 Ouvre **Statistiques**, choisis une période et touche une zone de la carte pour l’isoler. Les écarts comparent les deux périodes consécutives de même durée, selon la date de jeu à Paris. Les finitions comptent les volées classiques où il était possible de terminer en trois fléchettes ou moins. Les totaux saisis au clavier contribuent aux moyennes. Ils ne fournissent aucune position sur la cible.
