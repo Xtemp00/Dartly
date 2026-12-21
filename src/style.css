@@ -1456,3 +1456,36 @@ nav button {
     gap: 6px;
   }
 }
+.streak.warming svg,
+.streak.blazing svg {
+  filter: drop-shadow(0 0 5px #ff6022cc);
+  animation: flame 2.2s ease-in-out infinite;
+  transform-origin: 50% 92%;
+}
+.streak.blazing {
+  border-color: #ff8d32;
+  background: #4b251e;
+}
+.streak.blazing svg {
+  animation-duration: 1.2s;
+}
+@keyframes flame {
+  50% {
+    scale: 1.1 1.21;
+    rotate: 4deg;
+  }
+}
+.levelUp {
+  display: block;
+  animation: win 0.55s 1s backwards;
+  text-shadow: 0 0 16px #bfff4055;
+}
+html.calm *,
+html.calm *:after,
+html.calm *:before {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  transition: none !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}

@@ -352,9 +352,11 @@ export const awards = sets.flatMap((entries, group) =>
 export const picture = (n) =>
   !n
     ? "/avatar.webp"
-    : n <= 9
-      ? "/medal" + (n - 1) + ".webp"
-      : "/awards/" + n + ".svg";
+    : n >= 1001
+      ? "/shop/avatar-" + n + ".svg"
+      : n <= 9
+        ? "/medal" + (n - 1) + ".webp"
+        : "/awards/" + n + ".svg";
 export function achievements(counters) {
   const values = awards.map(({ key, goal }) =>
     Math.min(goal, counters[key] || 0),

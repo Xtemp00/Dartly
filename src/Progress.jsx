@@ -1,3 +1,5 @@
+import { income } from "./rewards.js";
+import { Coins } from "./Shop.jsx";
 import React, { useState } from "react";
 import { Share2 } from "lucide-react";
 import { breakdown, awards, picture } from "./progress.js";
@@ -108,18 +110,32 @@ async function shareGame(g) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-export function Victory({ game, games, prizes }) {
+export function Victory({ game, games, prizes, showCoins }) {
   const after = breakdown(games, prizes),
     before = breakdown(
       games.filter((g) => g.id !== game.id),
       prizes,
     );
+  const gain =
+    income(games, after).coins -
+    income(
+      games.filter((g) => g.id !== game.id),
+      before,
+    ).coins;
   const [error, warn] = useState(false);
   return (
     <>
-      <strong className="good">
-        +{after.xp - before.xp} XP · Niveau {after.level}
+      <strong
+        className={"good" + (after.level > before.level ? " levelUp" : "")}
+      >
+        {after.level > before.level ? "Niveau supérieur ! · " : ""}+
+        {after.xp - before.xp} XP · Niveau {after.level}
       </strong>
+      {showCoins && gain > 0 && (
+        <div className="giftCoins">
+          +<Coins value={gain} />
+        </div>
+      )}
       {after.unlocked.some((ok, i) => ok && !before.unlocked[i]) && (
         <div className="rewardStrip" aria-label="Succès débloqués">
           {awards.map(

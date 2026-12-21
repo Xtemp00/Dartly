@@ -1,0 +1,54 @@
+# Dartly · route vers la version 1.0
+
+L'application en français sert les joueurs sur cible traditionnelle. La journée de référence est celle de Paris. Les nouveautés gardent la navigation tactile, le violet, le vert citron et les illustrations en relief. Les achats restent virtuels et cosmétiques.
+
+## État de départ
+
+- [x] 0.9.0 en production sur https://dartly-spk9.netlify.app/ avec 81 succès, calendrier, duels et course du week-end.
+- [x] 0.10.0 sur main (a06ee29) avec modification du pseudo protégée par mot de passe.
+- [ ] Confirmer que la modification du pseudo est publiée lors de la prochaine livraison groupée.
+
+## 0.11 · Boutique et récompenses
+
+- [x] Calculer côté serveur les DartCoins issus de l'historique, 50 par défi, 100 par succès, 300 par victoire du week-end, 500 par tranche de sept jours consécutifs. Conserver les 250 XP et les fléchettes dorées.
+- [x] Permettre l'achat, l'aperçu et l'équipement de 15 modèles de fléchettes et 10 cibles, de cadres, d'avatars, de titres et d'effets. Garantir l'unicité des achats sur deux appareils.
+- [x] Animer le déblocage de coffres gratuits bronze, argent, or, épique et légendaire. Enregistrer les lots avant de les révéler et compenser les doublons.
+
+- [ ] Relier les droits au coffre épique au classement définitif des saisons en 0.14.
+
+## 0.12 · Statistiques et entraînement
+
+- [ ] Analyser moyennes, zones, dispersion, doubles, triples, Bull, finitions et records sur 7, 30 et 90 jours avec comparaison de périodes et carte thermique interactive. Séparer cible visée, impact, raté et score sans position.
+- [ ] Proposer des exercices de cinq minutes, saisir la zone visée, adapter les finitions au niveau et aux fléchettes restantes. Ajouter 1001, entraînements triples et Bull, défis chronométrés et personnalisés, options de règles. Vérifier les modes et tournois existants.
+
+## 0.13 · Vie du club
+
+- [ ] Profils, mot de passe, préférences et confidentialité, statut volontaire, palmarès, fil d'amis, réactions, duels, revanche, historique des confrontations, invitations, groupes privés avec logos et classements.
+
+## 0.14 · Compétition
+
+- [ ] Saisons mensuelles, six divisions de Bronze à Légende avec emblèmes, promotions, relégations, récompenses du top 10 %, trophées et archives. Records par mode, classements global, amis, hebdomadaire et mensuel.
+- [ ] Rival de niveau similaire, fantôme volée par volée et pronostics gratuits.
+- [ ] Course du week-end avec compte à rebours, écarts, évolution du meilleur score, podium, alertes facultatives, historique et formats variés. Calendrier avec médailles, records, statistiques, récompenses et rattrapage à J−2.
+
+## 0.15 · Collection et événements
+
+- [ ] 200 succès illustrés avec rareté et progression, dont des secrets, rétroactivité selon les données disponibles, identifiants historiques préservés.
+- [ ] Halloween, Noël et Avent, Saint-Patrick, week-ends double XP, championnats communautaires, collections limitées et défis collectifs configurables.
+
+## 0.16 · Expérience de jeu
+
+- [ ] Optimiser installation mobile, paysage, commandes à une main, notifications facultatives, hors ligne, reprise et synchronisation.
+- [ ] Mode TV par code temporaire ou QR sécurisé, saisie et annonces vocales si disponibles. Partage de cartes de résultats illustrées incluant pseudo, avatar, statistiques, records et succès en formats portrait et story.
+
+## 0.17 à 0.19 · Dartly Vision
+
+- [ ] Caméra arrière sur support stable hors des trajectoires. Guide animé, calibration automatique et ajustement manuel, homographie, centre, 20, doubles, triples et rayons réglementaires. Superposition vérifiable et enregistrable.
+- [ ] Traitement différé et local uniquement, référence stabilisée, localisation des pointes, confiance, détection des retraits, ratés, rebonds, doublons, occultations, ombres et mouvements. Modes assisté et automatique avec validation des doutes, correction tactile et zones voisines.
+- [ ] Respecter busts et fins anticipées. Arrêter la caméra en quittant. Diagnostic, économie de batterie, plein écran, combinaison TV et voix. Tester sur simulations puis séquences réelles autorisées. Rester en bêta tant que la fiabilité sur cible physique ne peut être mesurée.
+
+## 0.20 et 1.0 · Finitions et livraison
+
+- [ ] Trajectoires, vibrations, impacts, 180, Bull, cible fissurée, records, victoires, niveaux, coffres, podium et flamme évolutive. Réglages pour les animations, le son et les vibrations.
+- [ ] Pour chaque lot, compléter les tests unitaires, PostgreSQL, SQLite et les parcours Chromium. Examiner les captures mobile et ordinateur. Vérifier performances, accessibilité, confidentialité et conservation des comptes. Sauvegarder avant migration.
+- [ ] Tenir à jour README et CHANGELOG, branches, revues, tags et versions GitHub. Grouper les publications Netlify sur le site existant, vérifier la production et documenter les validations physiques restantes. Aucune dépense supplémentaire sans accord.

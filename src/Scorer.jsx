@@ -1,3 +1,4 @@
+import { playCue } from "./feedback.js";
 import { preview, sectors } from "./practice.js";
 import React, { useEffect, useState } from "react";
 import {
@@ -111,6 +112,8 @@ export function Scorer({ game, update, pause, modal, style = {}, extra }) {
         : null;
     if (before) {
       if (sound) speak(before.points);
+      if (before.points === 180) playCue("max");
+      else if (play(next).done) playCue("win");
       if (before.points >= 100 || before.bust)
         setFlash(
           before.bust
@@ -128,7 +131,9 @@ export function Scorer({ game, update, pause, modal, style = {}, extra }) {
   }
   function hit(xy) {
     if (v.ready && editing < 0) return;
-    navigator.vibrate?.(18);
+    const bull = decode(xy).value === 50;
+    playCue(bull ? "bull" : "dart");
+    if (bull) setFlash("Bull !");
     const list =
       editing === -1
         ? [...shots, xy]
@@ -268,13 +273,37 @@ export function Scorer({ game, update, pause, modal, style = {}, extra }) {
             <Board
               theme={style.theme}
               dart={style.dart}
+              impact={style.impact}
               shots={shots}
               onHit={hit}
               aim={extra?.aim}
             />
           )}
           {flash && (
-            <div className="shout" key={flash}>
+            <div
+              className={
+                "shout" +
+                (flash === "180 !"
+                  ? " maximum"
+                  : flash === "Bull !"
+                    ? " bullShot"
+                    : "")
+              }
+              key={flash}
+            >
+              {flash === "180 !" &&
+                [0, 1, 2].map((n) => (
+                  <img
+                    alt=""
+                    key={n}
+                    style={{ "--n": n }}
+                    src={
+                      "/shop/dart-" +
+                      (style.dart >= 4 ? style.dart : 12) +
+                      ".svg"
+                    }
+                  />
+                ))}
               {flash}
             </div>
           )}

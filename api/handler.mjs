@@ -1,3 +1,4 @@
+import { shop } from "./shop.mjs";
 import { nickname, nameError, newNickname } from "../src/nickname.js";
 import { weekendTable, settle } from "./weekend.mjs";
 import { mobile } from "./mobile.mjs";
@@ -202,7 +203,7 @@ export async function handle(request, { sql, ip, sendCode }) {
     const user = session
       ? (
           await sql(
-            "select id,nickname as name,look,public_stats from dartly.sessions join dartly.players on player=id where token_hash=$1 and expires>now()",
+            "select id,nickname as name,look-'vault' as look,public_stats from dartly.sessions join dartly.players on player=id where token_hash=$1 and expires>now()",
             [session],
           )
         )[0] || null
@@ -263,7 +264,8 @@ export async function handle(request, { sql, ip, sendCode }) {
             return json(updated);
           } catch (error) {
             // The unique index on lower(nickname) also handles concurrent edits.
-            if (error.code === "23505") fail("Ce pseudo est déjà utilisé.", 409);
+            if (error.code === "23505")
+              fail("Ce pseudo est déjà utilisé.", 409);
             throw error;
           }
         }
@@ -281,6 +283,10 @@ export async function handle(request, { sql, ip, sendCode }) {
           return json({ ok: true }, 200, cookie());
         }
         fail("Confirmation incorrecte.");
+      }
+      if (route === "shop") {
+        await limit(sql, "shop:" + user.id, 120);
+        return json(await shop(sql, user.id, body));
       }
       if (route === "club") {
         await limit(sql, "club:" + user.id, 180);

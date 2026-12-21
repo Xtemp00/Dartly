@@ -1,3 +1,4 @@
+import { exchange } from "./api/shop.mjs";
 import { nickname, nameError, newNickname } from "./src/nickname.js";
 import { checkEntry } from "./src/weekend.js";
 import { cupSQL, weekendTable } from "./api/weekend.mjs";
@@ -39,6 +40,17 @@ if (
   db.exec("alter table matches add column weekend integer");
 db.exec(`create index if not exists by_weekend on matches(weekend,uid,result desc) where weekend is not null;
 create table if not exists weekend_results(weekend integer,viewer integer,player integer,result integer,place integer,participants integer, primary key(weekend,viewer,player));`);
+if (!query("SELECT 1 FROM sqlite_schema WHERE name='wardrobe'").get()) {
+  if (query("SELECT 1 FROM users LIMIT 1").get())
+    query("VACUUM INTO ?").run(
+      folder + "/before-shop-" + Date.now() + ".sqlite",
+    );
+  db.exec("CREATE TABLE wardrobe(uid INTEGER PRIMARY KEY, look TEXT NOT NULL)");
+}
+const readLook = (uid) =>
+  JSON.parse(
+    query("SELECT look FROM wardrobe WHERE uid=?").get(uid)?.look || "{}",
+  );
 const cup = cupSQL(true);
 const cupQuery = (sql, params) =>
   query(sql).all(Object.fromEntries(params.map((v, i) => ["$" + (i + 1), v])));
@@ -213,6 +225,11 @@ app.get("/api/state", (req, res) => {
     day: today(),
     preview,
     user,
+    wardrobe: true,
+    look: user
+      ? (({ vault, ...style }) =>
+          Object.keys(style).length ? style : undefined)(readLook(user.id))
+      : undefined,
     games,
     prizes: user ? cupQuery(cup.prizes, [user.id]) : [],
     links: user ? friends(user.id) : [],
@@ -284,6 +301,26 @@ app.post("/api/security", async (req, res) => {
   );
   if (!result.changes) fail("Ce pseudo est déjà utilisé.", 409);
   res.json({ name });
+});
+app.post("/api/shop", async (req, res) => {
+  const uid = req.user.id;
+  limit("shop:" + uid, 120);
+  settleCup();
+  const result = await exchange(
+    () => ({
+      games: query("SELECT game FROM matches WHERE uid=?")
+        .all(uid)
+        .map((r) => JSON.parse(r.game)),
+      prizes: cupQuery(cup.prizes, [uid]),
+      look: readLook(uid),
+    }),
+    (next, before) =>
+      query(
+        "INSERT INTO wardrobe(uid,look) VALUES(?,?) ON CONFLICT(uid) DO UPDATE SET look=excluded.look WHERE look=?",
+      ).run(uid, next, before).changes > 0,
+    req.body,
+  );
+  res.json(result);
 });
 app.post("/api/friends", (req, res) => {
   const uid = req.user.id,

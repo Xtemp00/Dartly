@@ -1,3 +1,4 @@
+import { cosmetic } from "./catalog.js";
 import React, { useId, useState, useRef } from "react";
 import { wheel, radii, identify, polar } from "./darts.js";
 const palettes = [
@@ -48,12 +49,22 @@ const slices = wheel.flatMap((n, i) =>
     d: segment(radii[b - 1], radii[b], 18 * i),
   })),
 );
-export function Board({ shots = [], onHit, heat, theme = 0, dart = 0, aim }) {
+export function Board({
+  shots = [],
+  onHit,
+  heat,
+  theme = 0,
+  dart = 0,
+  impact = 0,
+  aim,
+}) {
   const id = "b" + useId().replace(/\W/g, "");
   const [focus, setFocus] = useState(null),
     [lens, setLens] = useState(false);
   const down = useRef(null);
-  const colors = palettes[theme] || palettes[0];
+  const skin = cosmetic("theme", theme);
+  const colors = skin?.colors || palettes[theme] || palettes[0];
+  const sparks = cosmetic("impact", impact)?.colors[0];
   const paint = (k) => "url(#" + id + k + ")";
   function point(e) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -124,8 +135,12 @@ export function Board({ shots = [], onHit, heat, theme = 0, dart = 0, aim }) {
               "#79768d",
             ],
             wire: ["#fffefc", "#a0a1ae", "#676675", "#d3d5e0"],
-            dark: ["#313342", "#151623", "#20212e"],
-            cream: ["#fff7dd", "#e5d9c3", "#f6efdb"],
+            dark: skin
+              ? [colors[4], "#0b0c1a", colors[4]]
+              : ["#313342", "#151623", "#20212e"],
+            cream: skin
+              ? ["#fff", colors[5], colors[5]]
+              : ["#fff7dd", "#e5d9c3", "#f6efdb"],
             a: [colors[1], colors[0], colors[1]],
             b: [colors[3], colors[2], colors[3]],
           }).map(([name, list]) => (
@@ -178,15 +193,59 @@ export function Board({ shots = [], onHit, heat, theme = 0, dart = 0, aim }) {
             opacity=".6"
             strokeWidth="1.2"
           />
-          {Array.from({ length: 100 }, (_, i) => (
-            <path
-              key={i}
-              transform={"rotate(" + 3.6 * i + ")"}
-              d="M0 -237v3"
-              stroke="#fff"
-              opacity={i % 5 === 0 ? 0.85 : 0.22}
-            />
-          ))}
+          {skin ? (
+            <g stroke={colors[3]} fill={colors[1]}>
+              <circle
+                r="242"
+                strokeWidth="2"
+                fill="none"
+                strokeDasharray={
+                  [
+                    "4 16",
+                    "21 8 3 8",
+                    "1 5",
+                    "30 8",
+                    "6 5 1 4",
+                    "8 14",
+                    "17 3 1 3",
+                    "1 8",
+                    "40 8 4 8",
+                    "1 10",
+                  ][skin.cut]
+                }
+              />
+              {wheel.map((n, i) => (
+                <path
+                  key={n}
+                  transform={"rotate(" + (i * 18 + 9) + ") translate(0 -220)"}
+                  d={
+                    [
+                      "M0 -7L2 0 0 7 -2 0Z",
+                      "M-4 -5L4 5M4 -5L-4 5M0 -8V8",
+                      "M0 7Q-8 -3 2 -8Q7 0 0 7",
+                      "M-4 4Q0 -7 4 4Z",
+                      "M0 -6L5 0 0 6 -5 0ZM0 -2V2",
+                      "M-3 6L1 -8 3 3Z",
+                      "M-3 6V-3M1 1V-8M4 3V-5",
+                      "M0 0Q-9 -5 0 -7Q9 -5 0 0Q8 6 0 7Q-8 6 0 0",
+                      "M-5 5L0 -6 5 5 0 0Z",
+                      "M0 -8L1 -1 5 0 1 1 0 8 -1 1 -5 0 -1 -1Z",
+                    ][skin.cut]
+                  }
+                />
+              ))}
+            </g>
+          ) : (
+            Array.from({ length: 100 }, (_, i) => (
+              <path
+                key={i}
+                transform={"rotate(" + 3.6 * i + ")"}
+                d="M0 -237v3"
+                stroke="#fff"
+                opacity={i % 5 === 0 ? 0.85 : 0.22}
+              />
+            ))
+          )}
           {wheel.map((n, i) => {
             const [x, y] = polar(220, 18 * i);
             return (
@@ -286,7 +345,7 @@ export function Board({ shots = [], onHit, heat, theme = 0, dart = 0, aim }) {
               className="ripple"
               r="13"
               fill="none"
-              stroke="#dcff7f"
+              stroke={sparks || "#dcff7f"}
               strokeWidth="2"
             />
             <g
@@ -295,12 +354,20 @@ export function Board({ shots = [], onHit, heat, theme = 0, dart = 0, aim }) {
               strokeLinecap="round"
               strokeWidth="2.4"
             >
-              {Array.from({ length: 7 }, (_, k) => (
+              {Array.from({ length: impact === 2 ? 14 : 7 }, (_, k) => (
                 <path
                   key={k}
-                  d={k % 2 ? "M13 0h8" : "M12 0h4"}
-                  transform={"rotate(" + k * 51 + ")"}
-                  stroke={k % 2 ? "#fff" : colors[3]}
+                  d={
+                    impact === 3
+                      ? "M7 0L17 -3 15 1 29 -4"
+                      : impact === 1
+                        ? "M11 -4Q14 0 11 4"
+                        : k % 2
+                          ? "M13 0h8"
+                          : "M12 0h4"
+                  }
+                  transform={"rotate(" + k * (impact === 2 ? 25.7 : 51) + ")"}
+                  stroke={k % 2 ? "#fff" : sparks || colors[3]}
                 />
               ))}
             </g>
@@ -315,41 +382,58 @@ export function Board({ shots = [], onHit, heat, theme = 0, dart = 0, aim }) {
                   strokeWidth="1.6"
                   strokeLinecap="round"
                 />
-                <path d="M0 0L42 0" stroke="#191629" strokeWidth="5" />
-                <path d="M0 0L42 0" stroke="white" strokeWidth="2" />
-                <rect
-                  x="10"
-                  y="-3.6"
-                  width="21"
-                  height="7.2"
-                  rx="3.5"
-                  stroke="#191525"
-                  fill={paint(dart === 3 ? "gold" : "wire")}
-                />
-                {[12, 15, 18, 21, 24, 27].map((v) => (
-                  <path
-                    key={v}
-                    d={"M" + v + " -3v6"}
-                    stroke="#1b1930"
-                    strokeWidth="1.5"
+                {cosmetic("dart", dart) ? (
+                  <image
+                    data-model={dart}
+                    href={"/shop/dart-" + dart + ".svg"}
+                    x="0"
+                    y="-12.6"
+                    width="84"
+                    height="25.2"
                   />
-                ))}
-                <path
-                  d="M34 0L43 -10 59 -7 55 0 59 7 43 10Z"
-                  fill={
-                    dart === 3
-                      ? paint("gold")
-                      : ["#beff34", "#53eafa", "#ff8144"][dart] || "#beff34"
-                  }
-                  stroke="#16142c"
-                  strokeWidth="1.6"
-                />
-                <path d="M34 0L55 0 59 7 43 10Z" fill="#151431" opacity=".34" />
-                <path
-                  d="M35 0L55 0 M44 -8L56 -6"
-                  stroke="#fff"
-                  strokeWidth="1.3"
-                />
+                ) : (
+                  <>
+                    <path d="M0 0L42 0" stroke="#191629" strokeWidth="5" />
+                    <path d="M0 0L42 0" stroke="white" strokeWidth="2" />
+                    <rect
+                      x="10"
+                      y="-3.6"
+                      width="21"
+                      height="7.2"
+                      rx="3.5"
+                      stroke="#191525"
+                      fill={paint(dart === 3 ? "gold" : "wire")}
+                    />
+                    {[12, 15, 18, 21, 24, 27].map((v) => (
+                      <path
+                        key={v}
+                        d={"M" + v + " -3v6"}
+                        stroke="#1b1930"
+                        strokeWidth="1.5"
+                      />
+                    ))}
+                    <path
+                      d="M34 0L43 -10 59 -7 55 0 59 7 43 10Z"
+                      fill={
+                        dart === 3
+                          ? paint("gold")
+                          : ["#beff34", "#53eafa", "#ff8144"][dart] || "#beff34"
+                      }
+                      stroke="#16142c"
+                      strokeWidth="1.6"
+                    />
+                    <path
+                      d="M34 0L55 0 59 7 43 10Z"
+                      fill="#151431"
+                      opacity=".34"
+                    />
+                    <path
+                      d="M35 0L55 0 M44 -8L56 -6"
+                      stroke="#fff"
+                      strokeWidth="1.3"
+                    />
+                  </>
+                )}
               </g>
             </g>
           </g>

@@ -1,3 +1,5 @@
+import { Shop } from "./Shop.jsx";
+import { badgeTitle, frameStyle } from "./catalog.js";
 import { Weekend } from "./Weekend.jsx";
 import { Rename } from "./Rename.jsx";
 import {
@@ -277,7 +279,9 @@ function App() {
     if (
       state &&
       !state.user &&
-      ["profile", "rename", "security", "compare", "invite"].includes(popup?.type)
+      ["profile", "rename", "security", "compare", "invite"].includes(
+        popup?.type,
+      )
     )
       modal(null);
   }, [state?.user?.id]);
@@ -414,8 +418,16 @@ function App() {
   const apply = async (style) => {
     if (user && state.cloud)
       await api("club", { owner: user.id, action: "style", style });
+    else if (user && state.wardrobe)
+      await api("shop", { owner: user.id, action: "style", style });
     localStorage.setItem(equipKey, JSON.stringify(style));
-    setState({ ...state, look: style });
+    setState((s) => (s.user?.id === user?.id ? { ...s, look: style } : s));
+    const cache = JSON.parse(localStorage.getItem("offline-player") || "{}");
+    if (user && cache.user?.id === user.id)
+      localStorage.setItem(
+        "offline-player",
+        JSON.stringify({ ...cache, look: style }),
+      );
     modal(null);
   };
   const hasGuest = JSON.parse(localStorage.getItem("guest") || "[]").length > 0;
@@ -467,7 +479,9 @@ function App() {
           </nav>
           <div className="account">
             <button
-              className="streak"
+              className={
+                "streak" + (run >= 7 ? " blazing" : run >= 3 ? " warming" : "")
+              }
               aria-label="Série en cours"
               onClick={() => modal({ type: "streak" })}
             >
@@ -483,9 +497,7 @@ function App() {
                 className="avatar"
                 alt=""
                 src={picture(look.avatar)}
-                style={{
-                  borderColor: ["#ac81f8", "#4de7ff", "#ffcb52"][look.frame],
-                }}
+                style={frameStyle(look.frame)}
               />
               <span>{user?.name || "Connexion"}</span>
               <ChevronDown size={16} />
@@ -562,7 +574,7 @@ function App() {
           close={close}
           key={show}
           titleId={
-            show === "calendar" || show === "rename"
+            show === "calendar" || show === "rename" || show === "shop"
               ? show + "-title"
               : undefined
           }
@@ -593,12 +605,20 @@ function App() {
             <Invite code={popup.code} />
           ) : show === "compare" ? (
             user && <Compare user={user} other={popup.other} info={info} />
+          ) : show === "shop" ? (
+            <Shop
+              key={user?.id || "guest"}
+              {...props}
+              apply={apply}
+              initial={popup.tab}
+            />
           ) : show === "closet" ? (
             <Closet
               info={info}
               look={look}
               apply={apply}
               initial={!!popup.gear}
+              modal={modal}
             />
           ) : show === "auth" ? (
             <Auth state={state} finish={finish} modal={modal} look={look} />
@@ -619,9 +639,13 @@ function App() {
                 <img
                   className="avatar large"
                   src={picture(look.avatar)}
+                  style={frameStyle(look.frame)}
                   alt=""
                 />
                 <h2 className="profileName">{user.name}</h2>
+                {badgeTitle(look) && (
+                  <small className="good">{badgeTitle(look)}</small>
+                )}
                 <button
                   className="link editName"
                   onClick={() => modal({ type: "rename" })}
@@ -647,7 +671,7 @@ function App() {
                       className="link wide"
                       onClick={() => modal({ type: "mobile" })}
                     >
-                      Rappels et installation
+                      Sons, animations et rappels
                     </button>
                   </>
                 )}
@@ -656,6 +680,12 @@ function App() {
                   onClick={() => modal({ type: "closet", gear: true })}
                 >
                   Équipement et succès
+                </button>
+                <button
+                  className="link wide"
+                  onClick={() => modal({ type: "shop" })}
+                >
+                  Boutique et coffres
                 </button>
                 <p>
                   {state.preview ? "Compte de démonstration · " : ""}

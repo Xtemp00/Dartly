@@ -1,5 +1,13 @@
 # Historique des versions
 
+## [0.11.0] — Boutique, DartCoins et coffres
+
+- La boutique propose 40 objets cosmétiques, dont 15 fléchettes et 10 cibles. Prévisualise une pièce, achète-la avec les DartCoins du jeu et équipe-la depuis ton inventaire.
+- Les défis, les succès, les séries et les victoires du week-end déjà enregistrés comptent. Touche ton solde pour consulter le détail.
+- Les coffres bronze, argent, or et légendaire sont accessibles en jouant. Le coffre épique rejoindra les récompenses du top 10 % à l’arrivée des saisons.
+- Les achats et les lots sont enregistrés côté serveur. Les doublons sont compensés. Les effets sonores et les vibrations sont facultatifs, les animations peuvent être réduites.
+- Cette publication comprend aussi la modification du pseudo de la version 0.10.0. Aucun changement de schéma sur PostgreSQL.
+
 ## [0.10.0] — Pseudo modifiable
 
 - Dans le profil, change ton pseudo en confirmant ton mot de passe actuel. Le nouveau pseudo sert aussi à la connexion et à la récupération du compte sur Netlify.

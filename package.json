@@ -1,6 +1,6 @@
 {
   "name": "dartly",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Défis quotidiens de fléchettes",
   "main": "server.js",
   "scripts": {
@@ -10,10 +10,12 @@
     "preview": "node server.js --preview",
     "smoke": "node tests/smoke.mjs",
     "mailtest": "node tests/email.mjs",
-    "check": "npm test && npm run build && npm run mailtest && npm run smoke && npm run touch && npm run race",
+    "check": "npm test && npm run build && npm run mailtest && npm run smoke && npm run touch && npm run race && npm run shop",
     "touch": "node tests/touch.mjs",
     "awards": "node scripts/awards.mjs",
-    "race": "node tests/race.mjs"
+    "race": "node tests/race.mjs",
+    "atelier": "node scripts/atelier.mjs",
+    "shop": "node tests/shop.mjs"
   },
   "keywords": [],
   "author": "",

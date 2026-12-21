@@ -1,0 +1,582 @@
+.shopEntry {
+  width: 100%;
+  margin: 16px 0;
+  padding: 13px 20px;
+  gap: 14px;
+  justify-content: flex-start;
+  background:
+    radial-gradient(ellipse 55% 140% at 75% 100%, #673565, transparent),
+    linear-gradient(115deg, #332149, #221d2f);
+  overflow: hidden;
+}
+.shopEntry span {
+  text-align: left;
+  flex: 1;
+}
+.shopEntry small,
+.income small,
+.chestRow small {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.45;
+}
+.entryDart {
+  width: min(27%, 164px);
+  transform: rotate(-18deg);
+  filter: drop-shadow(0 6px 5px #09021a97);
+}
+.shopEntry:hover {
+  border-color: #d4a0ff;
+}
+dialog:has(.atelier) {
+  width: min(94vw, 785px);
+  overscroll-behavior: contain;
+}
+article:has(.atelier) {
+  padding: 0;
+  background: #181721;
+  min-height: 320px;
+  overflow: clip;
+}
+article:has(.atelier) > .close {
+  position: sticky;
+  float: right;
+  margin-left: -34px;
+  z-index: 6;
+  top: 15px;
+  right: 15px;
+  background: #100e1bbd;
+  border: 1px solid #ffffff3d;
+}
+.shopHead,
+.shopHead small,
+.shopSort,
+.coins,
+.balance,
+.income,
+.chestRow,
+.giftCoins,
+.inscription,
+.shopBody .good,
+.guestShop {
+  display: flex;
+  align-items: center;
+}
+.shopHead {
+  min-height: 115px;
+  justify-content: space-between;
+  padding: 18px 67px 18px 24px;
+  gap: 10px;
+  background:
+    radial-gradient(circle at 75% 145%, #a56c1f88, transparent 50%),
+    repeating-linear-gradient(124deg, transparent 0 15px, #ffffff05 16px 17px),
+    linear-gradient(125deg, #592b92, #301d49 67%, #53305a);
+  border-bottom: 1px solid #775993;
+}
+.shopHead small {
+  color: #ebd9ff;
+  font-weight: 840;
+  gap: 6px;
+  letter-spacing: 2px;
+  font-size: 11px;
+}
+.shopHead h2 {
+  margin-top: 5px;
+  text-transform: uppercase;
+  font: italic 900 39px/1 var(--sport);
+  padding: 0;
+}
+.coins,
+.balance {
+  gap: 5px;
+  font-weight: 770;
+  color: #ffd877;
+  font-variant-numeric: tabular-nums;
+}
+.balance {
+  border-radius: 24px;
+  padding: 8px 10px;
+  background: #160e24c7;
+  border: 1px solid #ffc06060;
+}
+.balance img {
+  width: 25px;
+}
+.shopBody {
+  padding: 18px 24px 24px;
+  clear: both;
+}
+.atelier .shopTabs {
+  margin: 0 0 18px;
+  font-size: 14px;
+}
+.shopTabs b {
+  background: #ffcb54;
+  color: #341a00;
+  padding: 2px 6px;
+  font-size: 11px;
+  border-radius: 20px;
+}
+.shopSort,
+.income {
+  justify-content: space-between;
+}
+.shopSort {
+  margin: 0 0 14px;
+}
+.shopSort select {
+  min-width: 45%;
+  font-size: 14px;
+  padding: 11px;
+}
+.atelier .back {
+  min-height: 42px;
+  margin-bottom: 8px;
+}
+.guestShop {
+  width: 100%;
+  border-radius: 11px;
+  padding: 10px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  background: #292435;
+  color: #d9bdff;
+  line-height: 1.45;
+}
+.merchGrid,
+.giftList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+.merchCard,
+.tryItem {
+  position: relative;
+  background:
+    radial-gradient(
+      ellipse 70% 59% at 50% 29%,
+      color-mix(in srgb, var(--ink) 24%, transparent),
+      transparent
+    ),
+    linear-gradient(147deg, #ffffff06, #0d091400 65%), #211f2d;
+  border: 1px solid color-mix(in srgb, var(--rarity) 32%, #252232);
+  border-radius: 17px;
+  overflow: hidden;
+}
+.merchCard {
+  padding: 0 10px 15px;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  text-align: center;
+}
+.merchCard:hover {
+  border-color: var(--rarity);
+}
+.merchCard:hover .merchDart {
+  transform: rotate(-22deg) scale(1.08);
+}
+.merchCard > small,
+.tryInfo > small:first-child {
+  color: var(--rarity);
+  letter-spacing: 1.3px;
+  font-size: 10px;
+  font-weight: 820;
+  text-transform: uppercase;
+}
+.merchStage {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 100%;
+  height: 129px;
+  isolation: isolate;
+}
+.merchStage:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(
+    118deg,
+    #ffffff0b 0 1px,
+    transparent 1px 12px
+  );
+  mask-image: radial-gradient(ellipse at center, black, transparent 77%);
+}
+.merchDart {
+  width: 95%;
+  transform: rotate(-23deg);
+  transition: transform 0.35s ease;
+  filter: drop-shadow(0 8px 4px #07001985);
+}
+.merchAvatar {
+  width: 83px;
+}
+.merchStage .sampleBoard {
+  width: 106px;
+  pointer-events: none;
+}
+.sampleBoard .targetFrame {
+  width: 100%;
+}
+.merchCard .targetFrame:before {
+  box-shadow: none;
+  background: transparent;
+}
+.merchCard .dartboard {
+  filter: drop-shadow(0 3px 4px #070615b3);
+}
+.shopBody .good,
+.giftCoins {
+  gap: 5px;
+  justify-content: center;
+}
+.merchCard .good,
+.merchCard .coins {
+  font-size: 13px;
+  min-height: 23px;
+}
+.merchCard .coins img {
+  width: 18px;
+}
+.tryItem {
+  text-align: center;
+  padding: 0 18px 20px;
+}
+.tryItem .merchStage {
+  height: clamp(170px, 34vh, 300px);
+}
+.tryItem .merchDart {
+  width: min(90%, 400px);
+}
+.tryItem .sampleBoard {
+  width: min(31vh, 245px, 87%);
+}
+.tryItem .merchAvatar {
+  width: 140px;
+}
+.tryInfo {
+  max-width: 320px;
+  margin: auto;
+}
+.tryInfo h3 {
+  margin: 10px 0;
+  font-size: 38px;
+  overflow-wrap: anywhere;
+}
+.tryInfo p {
+  margin: 9px auto;
+}
+.tryInfo .primary {
+  margin: 15px auto 8px;
+}
+.tryInfo .primary .coins {
+  color: #202516;
+}
+.inscription {
+  font-size: 14px;
+  color: var(--ink);
+  gap: 8px;
+  text-align: center;
+  text-transform: uppercase;
+  flex-direction: column;
+  letter-spacing: 1px;
+  font-weight: 800;
+}
+.itemBurst {
+  position: relative;
+  color: var(--ink);
+  filter: drop-shadow(0 0 11px var(--ink));
+}
+.itemBurst i {
+  position: absolute;
+  width: 3px;
+  height: 18px;
+  top: 50%;
+  left: 50%;
+  transform: rotate(var(--a)) translateY(-45px);
+  background: var(--ink);
+  border-radius: 30px;
+}
+.partyArt1 i,
+.partyArt4 i {
+  height: 5px;
+}
+.partyArt2 i:nth-child(even),
+.partyArt3 i:nth-child(even) {
+  height: 9px;
+  background: #fff2b1;
+}
+.tryItem .itemBurst {
+  animation: pulsePrize 1.65s ease infinite;
+}
+@keyframes pulsePrize {
+  0% {
+    scale: 0.45;
+    opacity: 0.1;
+  }
+  50% {
+    scale: 1.8;
+    opacity: 1;
+  }
+  100% {
+    scale: 2;
+    opacity: 0;
+  }
+}
+.giftList {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.chestRow {
+  background:
+    radial-gradient(circle at 18% 25%, #433560, transparent 55%), #242331;
+  border: 1px solid #39374e;
+  border-radius: 17px;
+  padding: 14px;
+  gap: 12px;
+}
+.treasure {
+  width: 36%;
+  max-width: 140px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 5px #070619a1);
+}
+.chestRow strong {
+  font-size: 17px;
+}
+.chestRow .primary {
+  margin-top: 8px;
+  min-height: 39px;
+  font-size: 14px;
+  padding: 0 20px;
+}
+.readyChest {
+  border-color: #e6c06895;
+}
+.readyChest .treasure {
+  animation: floatPrize 2.8s ease-in-out infinite;
+}
+@keyframes floatPrize {
+  50% {
+    translate: 0 -4px;
+    rotate: -3deg;
+  }
+}
+.income {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.purse h3 {
+  font-size: 27px;
+}
+.dropHistory summary {
+  cursor: pointer;
+  color: var(--green);
+}
+.opening {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--rarity), transparent 30%),
+    #1c1029 75%
+  );
+  animation: fadeGift 1.45s both;
+  pointer-events: none;
+}
+.opening .treasure {
+  width: 65%;
+  max-width: 218px;
+  overflow: visible;
+  animation: shakeBox 0.12s 4 alternate;
+}
+.lid {
+  transform-origin: 110px 75px;
+}
+.unlocked .lid {
+  animation: prizeLid 0.6s 0.5s both;
+}
+.winnerBox .merchStage,
+.winnerBox .tryInfo {
+  animation: prizeReveal 0.46s 1.16s both;
+}
+@keyframes shakeBox {
+  to {
+    rotate: -6deg;
+    scale: 1.07;
+  }
+}
+@keyframes fadeGift {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  72% {
+    filter: brightness(2);
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes prizeLid {
+  to {
+    transform: translateY(-46px) rotate(9deg);
+  }
+}
+@keyframes prizeReveal {
+  from {
+    opacity: 0;
+    translate: 0 15px;
+    scale: 0.85;
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+    scale: 1;
+  }
+}
+.party3 .impact i {
+  background: #ffdc61;
+  width: 8px;
+  height: 20px;
+  border-radius: 3px;
+}
+.party4 .impact {
+  filter: hue-rotate(302deg) drop-shadow(0 0 23px #81ebff);
+}
+.party4 .impact i {
+  clip-path: polygon(
+    50% 0,
+    60% 40%,
+    100% 50%,
+    60% 60%,
+    50% 100%,
+    40% 60%,
+    0 50%,
+    40% 40%
+  );
+  height: 22px;
+  width: 22px;
+}
+@media (max-width: 680px) {
+  .shopHead {
+    min-height: 91px;
+    padding: 16px 54px 16px 15px;
+  }
+  .shopHead h2 {
+    font-size: 30px;
+  }
+  .shopHead small {
+    font-size: 9px;
+  }
+  .shopBody {
+    padding: 12px;
+  }
+  .balance {
+    font-size: 13px;
+    gap: 0;
+    padding: 6px;
+  }
+  .balance img {
+    width: 21px;
+  }
+  .atelier .shopTabs {
+    gap: 2px;
+    margin-bottom: 12px;
+  }
+  .shopTabs button {
+    font-size: 12px;
+    gap: 3px;
+    min-height: 42px;
+    padding: 8px 2px;
+  }
+  .shopTabs svg {
+    display: none;
+  }
+  .merchGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .merchStage {
+    height: 97px;
+  }
+  .merchCard strong {
+    font-size: 14px;
+  }
+  .merchCard:has(.sampleBoard) .merchStage {
+    height: 127px;
+  }
+  .merchCard small {
+    font-size: 9px;
+  }
+  .giftList {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .chestRow {
+    padding: 9px 14px;
+  }
+  .chestRow small {
+    font-size: 12px;
+  }
+  .treasure {
+    max-width: 105px;
+  }
+  .shopEntry {
+    gap: 9px;
+    padding: 12px;
+  }
+  .shopEntry small {
+    font-size: 11px;
+  }
+  .entryDart {
+    width: 21%;
+  }
+  .merchCard .inscription {
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .shopHead h2 {
+    font-size: 24px;
+  }
+  .balance svg {
+    display: none;
+  }
+  .shopEntry .entryDart {
+    display: none;
+  }
+}
+
+@media (min-height: 570px) {
+  .shopHead {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+  }
+}
+@media (max-height: 569px) {
+  article:has(.atelier) > .close {
+    position: relative;
+    right: 11px;
+    top: 9px;
+  }
+}
+.atelier .merchStage img {
+  max-width: 100%;
+}
+.atelier .balance .coins img {
+  animation: coinRise 0.45s ease-out both;
+}
+@keyframes coinRise {
+  from {
+    transform: translateY(7px) rotateY(180deg);
+    opacity: 0.2;
+  }
+}

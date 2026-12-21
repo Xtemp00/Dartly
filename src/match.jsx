@@ -386,7 +386,12 @@ export function Result({
           </>
         ) : games.some((g) => g.id === game.id) ? (
           <>
-            <Victory game={game} games={games} prizes={state.prizes} />
+            <Victory
+              game={game}
+              games={games}
+              prizes={state.prizes}
+              showCoins={state.user && !state.offline && !state.unsynced}
+            />
             {game.weekend != null && state.offline && (
               <p>Reconnecte-toi avant la clôture pour classer ton score.</p>
             )}

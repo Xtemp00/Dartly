@@ -461,3 +461,47 @@ main:has(.arena) {
     transform: scale(2.4);
   }
 }
+.shout.maximum {
+  font-size: clamp(54px, 8vw, 95px);
+  background: linear-gradient(140deg, #280843ea, #4f1d89ed);
+  text-shadow:
+    0 3px #8e3cc6,
+    0 0 15px #adff372e;
+  box-shadow: 0 0 35px #9344ef88;
+  border: 1px solid #d5b9ff82;
+}
+.shout.maximum img {
+  width: 93px;
+  position: absolute;
+  bottom: 100%;
+  left: 44%;
+  filter: drop-shadow(0 5px 3px #0007);
+  transform-origin: 5% 50%;
+  rotate: calc(-88deg + var(--n) * 29deg);
+  animation: maxHit 0.39s cubic-bezier(0.53, 0, 0.4, 1)
+    calc(0.08s + var(--n) * 0.12s) both;
+}
+@keyframes maxHit {
+  0% {
+    translate: 99px -146px;
+    opacity: 0;
+  }
+  55% {
+    translate: 0 7px;
+    opacity: 1;
+  }
+  78% {
+    translate: 0 -4px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+.shout.bullShot {
+  background: radial-gradient(ellipse, #51255d, #330f47);
+  border: 2px solid #c0fb46;
+  box-shadow:
+    0 0 0 6px #764bed9a,
+    0 0 0 9px #bffa459c,
+    0 0 30px #a252ff;
+}

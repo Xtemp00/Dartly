@@ -1,3 +1,4 @@
+import { badgeTitle, frameStyle } from "./catalog.js";
 import React, { useEffect, useRef, useState } from "react";
 import { Crown, Copy, Swords, RefreshCw } from "lucide-react";
 import { api, date } from "./ui.jsx";
@@ -59,10 +60,17 @@ export function Compare({ user, other, info }) {
       ) : (
         <>
           <div className="featureRow summaryProfile">
-            <img width={65} src={picture(p.look?.avatar)} alt="" />
+            <img
+              width={65}
+              style={frameStyle(p.look?.frame)}
+              src={picture(p.look?.avatar)}
+              alt=""
+            />
             <strong>
               {titles[p.rank]} · Niv. {p.level}
-              <small>{awards[p.look?.avatar - 1]?.name}</small>
+              <small>
+                {badgeTitle(p.look) || awards[p.look?.avatar - 1]?.name}
+              </small>
             </strong>
           </div>
           <div className="listItem">

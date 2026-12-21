@@ -1,3 +1,4 @@
+import { VisitShop } from "./Shop.jsx";
 import { RaceCard } from "./Weekend.jsx";
 import { Club, Standings } from "./Club.jsx";
 import { Level, Details } from "./Progress.jsx";
@@ -183,13 +184,14 @@ export function Home({ state, go, setup, modal, rank, info }) {
       </div>
       <Numbers games={games} />
       <Level info={info} open={() => modal({ type: "closet" })} />
+      <VisitShop modal={modal} />
       <button className="panel quick" onClick={() => go("play")}>
         <Gamepad2 />
         Partie libre <span>Joue à ton rythme, seul ou à plusieurs.</span>
         <ChevronRight />
       </button>
       <button className="link wide" onClick={() => modal({ type: "mobile" })}>
-        Installer Dartly et gérer mes rappels
+        Installation, effets et rappels
       </button>
     </>
   );

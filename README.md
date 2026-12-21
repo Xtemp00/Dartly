@@ -6,6 +6,23 @@ Application web de défis quotidiens de fléchettes en français. L’horloge de
 
 ![Écran d’accueil de Dartly avec le défi et les statistiques](docs/desktop.png)
 
+## Boutique et inventaire
+
+Depuis l’accueil ou ton profil, ouvre **Boutique**. Les invités peuvent parcourir le catalogue. Connecte-toi pour acheter avec les pièces du jeu et équiper tes objets. Touche le solde pour consulter tes gains et tes dépenses.
+
+| Action | DartCoins |
+| --- | ---: |
+| Valider un défi quotidien | 50 |
+| Obtenir un succès | 100 |
+| Gagner la course du week-end entre amis | 300 |
+| Valider sept jours consécutifs, par tranche complète | 500 |
+
+Les jours rattrapés et les anciennes parties enregistrées comptent. Une victoire du week-end conserve aussi ses 250 XP et ses fléchettes en or. Un coffre bronze se débloque tous les trois défis et un argent tous les sept. Chaque victoire entre amis donne un coffre or. Le 501 en neuf fléchettes et trois doubles Bull dans une volée offrent chacun un coffre légendaire. Le coffre épique est réservé aux futures saisons.
+
+Les coffres contiennent un équipement et des pièces. Un doublon donne en plus la moitié du prix de l’objet. Les reçus sont privés et conservés dans le champ JSONB existant du joueur sur PostgreSQL. Le serveur recalcule les gains et effectue une écriture conditionnelle, y compris si plusieurs appareils sont connectés. La démo SQLite effectue une copie locale de sauvegarde avant de créer sa table de reçus sur une base peuplée. `npm run atelier` régénère les fléchettes, les avatars et la pièce SVG.
+
+<img src="docs/boutique.png" width="300" alt="Catalogue de fléchettes"> <img src="docs/coffres.png" width="300" alt="Coffres et conditions d’obtention">
+
 ## Modifier son pseudo
 
 Ouvre ton profil en touchant ton avatar, puis **Modifier mon pseudo**. Indique un pseudo disponible de 3 à 18 caractères (lettres sans accent, chiffres, tiret ou tiret bas), confirme avec ton mot de passe actuel et touche **Enregistrer**. Sur le site, utilise ensuite ce nouveau pseudo pour te connecter ou récupérer ton compte. Les amis et les classements affichent le nouveau nom à leur prochaine actualisation. Les feuilles des parties terminées conservent les noms de l’époque.
