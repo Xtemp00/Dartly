@@ -1,5 +1,10 @@
 # Historique des versions
 
+## [0.10.0] — Pseudo modifiable
+
+- Dans le profil, change ton pseudo en confirmant ton mot de passe actuel. Le nouveau pseudo sert aussi à la connexion et à la récupération du compte sur Netlify.
+- Les scores, les succès, les liens d’amitié et les parties restent associés au même compte. Le pseudo se met à jour dans les classements, même pour les défis déjà joués.
+
 ## [0.9.0] — Collection et course entre amis
 
 - 81 succès en neuf séries. Les 72 nouvelles illustrations servent aussi d’avatars. Les filtres séparent les médailles obtenues de celles à débloquer.

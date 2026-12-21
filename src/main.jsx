@@ -1,5 +1,13 @@
 import { Weekend } from "./Weekend.jsx";
-import { Mobile, Security, queue, sync, localState } from "./Mobile.jsx";
+import { Rename } from "./Rename.jsx";
+import {
+  Mobile,
+  Security,
+  queue,
+  sync,
+  localState,
+  renameCachedPlayer,
+} from "./Mobile.jsx";
 import { Cup, advance } from "./Cup.jsx";
 import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -12,6 +20,7 @@ import {
   ChevronDown,
   Flame,
   LogOut,
+  Pencil,
   Play,
   Trash2,
 } from "lucide-react";
@@ -248,6 +257,11 @@ function ImportGuest({ state, finish, close }) {
     </>
   );
 }
+// Tournament rosters belong to the bracket, not the signed-in player.
+function playerNames(game, user) {
+  if (!user || game.cup) return game.names;
+  return [user.name, ...game.names.slice(1)];
+}
 function App() {
   const [state, setState] = useState(null),
     [view, setView] = useState(inviteCode() ? "friends" : "home"),
@@ -263,7 +277,7 @@ function App() {
     if (
       state &&
       !state.user &&
-      ["profile", "security", "compare", "invite"].includes(popup?.type)
+      ["profile", "rename", "security", "compare", "invite"].includes(popup?.type)
     )
       modal(null);
   }, [state?.user?.id]);
@@ -328,8 +342,10 @@ function App() {
     )
       return;
     go("game");
+    const match = draft?.id === g.id ? draft : g;
     update({
-      ...(draft?.id === g.id ? draft : g),
+      ...match,
+      names: playerNames(match, state.user),
       ownerId: state.user?.id ?? null,
     });
   }
@@ -408,6 +424,20 @@ function App() {
     if (isGame) go("home");
     modal(data?.user && hasGuest ? { type: "import" } : null);
   };
+  function renamed(name) {
+    const next = { ...user, name };
+    setState((s) => (s.user?.id === next.id ? { ...s, user: next } : s));
+    renameCachedPlayer(next);
+    if (game && !game.cup && game.ownerId === next.id) {
+      const current = { ...game, names: playerNames(game, next) };
+      changeGame(current);
+      if (draft?.id === game.id)
+        localStorage.setItem(draftKey, JSON.stringify(current));
+    }
+    modal((open) =>
+      open?.type === "rename" ? { type: "profile", saved: name } : open,
+    );
+  }
   const close = () => modal(null);
   const show = popup?.type;
   const active = isGame ? "play" : view;
@@ -531,7 +561,11 @@ function App() {
         <Modal
           close={close}
           key={show}
-          titleId={show === "calendar" ? "calendar-title" : undefined}
+          titleId={
+            show === "calendar" || show === "rename"
+              ? show + "-title"
+              : undefined
+          }
         >
           {show === "import" ? (
             <ImportGuest
@@ -568,6 +602,15 @@ function App() {
             />
           ) : show === "auth" ? (
             <Auth state={state} finish={finish} modal={modal} look={look} />
+          ) : show === "rename" ? (
+            user && (
+              <Rename
+                key={user.id}
+                state={state}
+                saved={renamed}
+                cancel={() => modal({ type: "profile" })}
+              />
+            )
           ) : show === "profile" ? (
             !user ? (
               <p>Session terminée.</p>
@@ -578,7 +621,19 @@ function App() {
                   src={picture(look.avatar)}
                   alt=""
                 />
-                <h2>{user.name}</h2>
+                <h2 className="profileName">{user.name}</h2>
+                <button
+                  className="link editName"
+                  onClick={() => modal({ type: "rename" })}
+                >
+                  <Pencil size={15} aria-hidden="true" />
+                  Modifier mon pseudo
+                </button>
+                {popup.saved === user.name && (
+                  <p className="good" role="status">
+                    Pseudo mis à jour.
+                  </p>
+                )}
                 {state.cloud && (
                   <>
                     <Visibility state={state} load={load} />

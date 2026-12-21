@@ -210,6 +210,21 @@ nav button i {
   border: 2px solid #ac81f8;
   transition: transform 0.2s;
 }
+.profileName {
+  overflow-wrap: anywhere;
+}
+.editName {
+  color: var(--green);
+  min-height: 44px;
+}
+#nickname-help {
+  display: block;
+  line-height: 1.5;
+  margin-top: -10px;
+}
+.invalidName {
+  color: #ff997d;
+}
 .profile:hover img {
   transform: scale(1.09);
 }

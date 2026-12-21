@@ -130,7 +130,7 @@ export function Standings({ user, modal, code }) {
     return () => {
       stale = true;
     };
-  }, [period, code]);
+  }, [period, code, user.id, user.name]);
   return (
     <div className="standings">
       <div className="picker">

@@ -36,6 +36,12 @@ export function localState() {
     usernameAuth: true,
   };
 }
+export function renameCachedPlayer({ id, name }) {
+  const data = JSON.parse(localStorage.getItem(cached) || "{}");
+  if (data.user?.id !== id) return;
+  data.user.name = name;
+  localStorage.setItem(cached, JSON.stringify(data));
+}
 export async function sync(data) {
   localStorage.setItem(
     cached,

@@ -1,3 +1,4 @@
+import { nickname, nameError, newNickname } from "../src/nickname.js";
 import { weekendTable, settle } from "./weekend.mjs";
 import { mobile } from "./mobile.mjs";
 import { club } from "./club.mjs";
@@ -20,9 +21,6 @@ const token = () => randomBytes(32).toString("hex");
 const digest = (value) => createHash("sha256").update(value).digest("hex");
 const derive = (secret, salt) =>
   promisify(scrypt)(secret, salt, 64, { N: 32768, maxmem: 64 * 1024 * 1024 });
-const nickname = /^[a-zA-Z0-9_-]{3,18}$/;
-const nameError =
-  "Pseudo de 3 à 18 caractères, lettres sans accent, chiffres, _ ou -.";
 const cookie = (key = "", lifetime = 0) =>
   "__Host-dartly=" +
   key +
@@ -253,6 +251,22 @@ export async function handle(request, { sql, ip, sendCode }) {
           )
         )
           fail("Mot de passe incorrect.");
+        if (body.action === "rename") {
+          const name = newNickname(body.name);
+          if (!name) fail(nameError);
+          try {
+            const [updated] = await sql(
+              "update dartly.players set nickname=$1 where id=$2 and password_hash=$3 returning nickname as name",
+              [name, user.id, row.password_hash],
+            );
+            if (!updated) fail("Session modifiée. Actualise la page.", 409);
+            return json(updated);
+          } catch (error) {
+            // The unique index on lower(nickname) also handles concurrent edits.
+            if (error.code === "23505") fail("Ce pseudo est déjà utilisé.", 409);
+            throw error;
+          }
+        }
         if (body.action === "backup") {
           const backup = randomBytes(16).toString("hex");
           await sql("update dartly.players set recovery_hash=$1 where id=$2", [
