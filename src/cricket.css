@@ -35,7 +35,7 @@
   align-items: center;
 }
 .cricketLegend {
-  gap: clamp(10px, 3.2vw, 22px);
+  gap: clamp(10px, 3.2vw, 14px);
   font-weight: 650;
   font-size: clamp(10px, 3vw, 13px);
 }
@@ -53,6 +53,9 @@
   color: var(--green);
   gap: 10px;
   font-size: 32px;
+}
+.cricketGame .players {
+  min-width: 0;
 }
 .players .cricketCount small {
   color: #d2c8e9;
