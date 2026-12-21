@@ -394,7 +394,7 @@ export function Rankings({ state, initial, setup, modal, go }) {
     return () => {
       stop = true;
     };
-  }, [day, friends, refresh, state.user?.id]);
+  }, [day, friends, refresh, state.user?.id, state.user?.name]);
   const done = state.games.find((g) => g.day === day);
   return (
     <section className="narrow">

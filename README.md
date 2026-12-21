@@ -6,6 +6,10 @@ Application web de défis quotidiens de fléchettes en français. L’horloge de
 
 ![Écran d’accueil de Dartly avec le défi et les statistiques](docs/desktop.png)
 
+## Modifier son pseudo
+
+Ouvre ton profil en touchant ton avatar, puis **Modifier mon pseudo**. Indique un pseudo disponible de 3 à 18 caractères (lettres sans accent, chiffres, tiret ou tiret bas), confirme avec ton mot de passe actuel et touche **Enregistrer**. Sur le site, utilise ensuite ce nouveau pseudo pour te connecter ou récupérer ton compte. Les amis et les classements affichent le nouveau nom à leur prochaine actualisation. Les feuilles des parties terminées conservent les noms de l’époque.
+
 ## Calendrier des défis
 
 Ouvrir **Calendrier** depuis l’accueil, la série en cours ou le classement. Balayer les dates horizontalement ou utiliser les boutons pour changer de mois. Le bouton **Aujourd’hui** revient au défi du jour. Une fois la grille sélectionnée, les flèches du clavier changent la date et les touches Page précédente et Page suivante changent le mois.

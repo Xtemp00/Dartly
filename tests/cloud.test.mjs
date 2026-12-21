@@ -124,10 +124,40 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
     (await clubCall(a, A.id, "list")).duels[0].theirs,
     (await guest(route)).rows[0].result,
   );
+  const rename = {
+    action: "rename",
+    owner: A.id,
+    name: "Archer_42",
+    password: credentials.password,
+  };
+  await guest("security", rename, 401);
+  await b("security", rename, 409);
+  await a("security", { ...rename, password: "wrong-pass" }, 400);
+  await a("security", { ...rename, name: "a b" }, 400);
+  await a("security", { ...rename, name: "testb" }, 409);
+  assert.equal((await a("state")).user.name, A.name);
+  await b("security", { ...rename, owner: B.id, name: "testb" });
+  assert.equal((await b("state")).user.name, "testb");
+  const history = (await a("state")).games;
+  const renamed = await a("security", { ...rename, name: " Archer_42 " });
+  assert.equal(renamed.name, rename.name);
+  const updated = await a("state");
+  assert.equal(updated.user.id, A.id);
+  assert.equal(updated.user.name, rename.name);
+  assert.deepEqual(updated.games, history);
+  assert.equal((await b("state")).links[0].name, rename.name);
+  assert.equal((await b(route + "?friends=1")).rows[0].name, rename.name);
+  assert.equal((await guest(route)).rows[0].name, rename.name);
+  assert.equal(
+    (await clubCall(b, B.id, "profile", { other: A.id })).name,
+    rename.name,
+  );
   await a("friends", { owner: A.id, action: "remove", name: B.name });
   assert.equal((await b("state")).links.length, 0);
   await a("logout", {});
   assert.equal((await a("state")).user, null);
+  await a("auth/login", credentials, 401);
+  credentials.name = rename.name;
   await a("auth/login", credentials);
   assert.equal((await a("state")).games.length, 1);
   let pin;

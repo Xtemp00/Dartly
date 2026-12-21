@@ -1,3 +1,4 @@
+import { nickname, nameError, newNickname } from "./src/nickname.js";
 import { checkEntry } from "./src/weekend.js";
 import { cupSQL, weekendTable } from "./api/weekend.mjs";
 import express from "express";
@@ -157,8 +158,7 @@ app.post("/api/auth/:action", async (req, res) => {
   if (action !== "signup") fail("Action inconnue");
   if (!preview && !mail)
     fail("Envoi des e-mails non configuré. Tu peux jouer en invité.", 503);
-  if (typeof name !== "string" || !/^[a-zA-Z0-9_-]{3,18}$/.test(name))
-    fail("Pseudo de 3 à 18 caractères, lettres sans accent, chiffres, _ ou -.");
+  if (typeof name !== "string" || !nickname.test(name)) fail(nameError);
   if (user || query("SELECT id FROM users WHERE name=?").get(name))
     fail("Ce pseudo ou cette adresse est déjà utilisé.");
   limit("signup:" + email, 4);
@@ -260,6 +260,30 @@ app.use("/api", (req, res, next) => {
   if (req.body?.owner !== req.user.id)
     fail("Session modifiée. Actualise la page.", 409);
   next();
+});
+app.post("/api/security", async (req, res) => {
+  const { action, password } = req.body;
+  if (action !== "rename") fail("Action inconnue.");
+  const uid = req.user.id;
+  limit("security:" + uid, 6);
+  const row = query("SELECT salt,hash FROM users WHERE id=?").get(uid);
+  if (
+    typeof password !== "string" ||
+    password.length > 128 ||
+    !timingSafeEqual(
+      await derive(password, row.salt),
+      Buffer.from(row.hash, "hex"),
+    )
+  )
+    fail("Mot de passe incorrect.");
+  const name = newNickname(req.body.name);
+  if (!name) fail(nameError);
+  const result = query("UPDATE OR IGNORE users SET name=? WHERE id=?").run(
+    name,
+    uid,
+  );
+  if (!result.changes) fail("Ce pseudo est déjà utilisé.", 409);
+  res.json({ name });
 });
 app.post("/api/friends", (req, res) => {
   const uid = req.user.id,
