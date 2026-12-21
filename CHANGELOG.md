@@ -1,5 +1,12 @@
 # Historique des versions
 
+## [0.12.0] — Coach et entraînements
+
+- Le 1001 rejoint les modes classiques. En partie libre, choisis une finition sur double ou une finition libre en 301, 501, 701 et 1001. Les défis classés gardent leurs règles.
+- Travaille les triples, le centre ou la zone de ton choix sur 3 à 20 volées. Le contre-la-montre propose des séances de 1, 3 ou 5 minutes. Les suggestions de finition se simplifient pour les premiers niveaux.
+- Le coach compare tes résultats sur 7, 30 ou 90 jours, mesure ta précision sur les cibles imposées et propose un exercice de cinq minutes. Touche un secteur pour isoler tes impacts.
+- Les exercices et leur durée sont enregistrés avec les parties. Aucun changement de schéma de base de données.
+
 ## [0.11.0] — Boutique, DartCoins et coffres
 
 - La boutique propose 40 objets cosmétiques, dont 15 fléchettes et 10 cibles. Prévisualise une pièce, achète-la avec les DartCoins du jeu et équipe-la depuis ton inventaire.

@@ -105,6 +105,56 @@ try {
   await press("Statistiques");
   await page.locator(".map").waitFor();
   await snap("heat");
+  await press("7 jours");
+  await page.getByLabel("Secteur de la carte").selectOption("20");
+  await page.getByText("3 sur 3", { exact: false }).first().waitFor();
+  await press("S’entraîner");
+  await page.getByLabel("Anneau").selectOption("3");
+  await page.locator(".trainingOptions select").nth(2).selectOption("3");
+  await snap("timed-setup");
+  await press("Commencer");
+  await page.locator(".drillTime").waitFor();
+  await page.waitForTimeout(500);
+  await snap("timed");
+  const field = await page.locator(".dartboard").boundingBox();
+  for (let turn = 0; turn < 3; turn++) {
+    for (const [x, y] of [
+      [0, -119],
+      [-48, -150],
+      [0, -151],
+    ])
+      await page.touchscreen.tap(
+        field.x + (field.width * (x + 250)) / 500,
+        field.y + (field.height * (y + 250)) / 500,
+      );
+    await press("Valider");
+  }
+  await page.getByText("Dans les temps", { exact: false }).waitFor();
+  await press("Retour à l’accueil");
+  await page.reload();
+  await press("Statistiques");
+  await page.getByText("Précision par zone visée").click();
+  await page
+    .locator(".recommend")
+    .getByText("Triple 20", { exact: true })
+    .waitFor();
+  await page.locator(".coachPanel").evaluate((el) => el.scrollIntoView());
+  await page.waitForTimeout(460);
+  await snap("coach");
+  assert(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await page.locator(".mapPanel").evaluate((el) => el.scrollIntoView());
+  await snap("heat-touch");
+  await page.setViewportSize({ width: 1280, height: 950 });
+  await page.locator(".coachPanel").evaluate((el) => el.scrollIntoView());
+  await snap("coach-desktop");
+  await page.setViewportSize({ width: 390, height: 844 });
+  console.log(
+    "Timed training, advice, heat filter and PostgreSQL drill persistence OK",
+  );
   await page.locator(".level").click();
   await snap("medals");
   await press("Fermer");

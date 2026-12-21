@@ -1,3 +1,6 @@
+import { Coach } from "./Coach.jsx";
+import { periods } from "./coach.js";
+import { targetLabel } from "./drills.js";
 import { VisitShop } from "./Shop.jsx";
 import { RaceCard } from "./Weekend.jsx";
 import { Club, Standings } from "./Club.jsx";
@@ -233,14 +236,10 @@ function Numbers({ games }) {
     </div>
   );
 }
-export function Stats({ state, go, modal, info }) {
+export function Stats({ state, go, modal, info, setup }) {
   const [filter, set] = useState("");
   const [windowDays, period] = useState(0);
-  const games = state.games.filter(
-    (g) =>
-      (!filter || g.mode === filter) &&
-      (!windowDays || today(new Date(g.created)) > state.day - windowDays),
-  );
+  const games = periods(state.games, state.day, windowDays, filter).now;
   const recent = games
     .filter((g) => !modes[g.mode].precise)
     .slice(0, 10)
@@ -280,6 +279,13 @@ export function Stats({ state, go, modal, info }) {
         Statistiques du premier joueur. La moyenne est calculée sur trois
         fléchettes.
       </p>
+      <Coach
+        all={state.games}
+        day={state.day}
+        days={windowDays}
+        mode={filter}
+        setup={setup}
+      />
       {games.length ? (
         <>
           <Details games={games} />
@@ -321,6 +327,11 @@ export function Stats({ state, go, modal, info }) {
                       : "Défi du " + date(g.day, true)}
                   </small>
                   <strong>{modes[g.mode].title}</strong>
+                  {g.drill && (
+                    <small>
+                      {targetLabel(g.drill)} · {g.drill.rounds} volées
+                    </small>
+                  )}
                 </div>
                 <b>
                   {play(g).result === null

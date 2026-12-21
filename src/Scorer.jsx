@@ -1,3 +1,4 @@
+import { TimerBar } from "./Training.jsx";
 import { playCue } from "./feedback.js";
 import { preview, sectors } from "./practice.js";
 import React, { useEffect, useState } from "react";
@@ -49,7 +50,15 @@ function keepAwake() {
     document.removeEventListener("visibilitychange", request);
   };
 }
-export function Scorer({ game, update, pause, modal, style = {}, extra }) {
+export function Scorer({
+  game,
+  update,
+  pause,
+  modal,
+  style = {},
+  beginner = false,
+  extra,
+}) {
   const state = play(game),
     { history, players, active } = state,
     p = players[active],
@@ -103,7 +112,7 @@ export function Scorer({ game, update, pause, modal, style = {}, extra }) {
     };
   const route =
     !m.rounds && !v.ready && !m.precise && editing < 0
-      ? checkout(v.remaining, 3 - shots.length, m.double)
+      ? checkout(v.remaining, 3 - shots.length, m.double, beginner)
       : [];
   function change(next) {
     const before =
@@ -167,6 +176,14 @@ export function Scorer({ game, update, pause, modal, style = {}, extra }) {
     if (!v.ready) return;
     const t = {
       value: v.value,
+      ...(game.mode === "timed"
+        ? {
+            elapsed: Math.max(
+              state.elapsed,
+              Math.ceil((Date.now() - game.started) / 1000),
+            ),
+          }
+        : {}),
       shots,
       ...(v.finish ? { darts: shots.length } : {}),
       ...(v.bust ? { miss: true } : {}),
@@ -233,7 +250,7 @@ export function Scorer({ game, update, pause, modal, style = {}, extra }) {
                 {i === active && (
                   <span>
                     Volée {pl.rounds + 1}
-                    {m.rounds ? " / " + m.rounds : ""}
+                    {m.rounds ? " / " + (game.drill?.rounds ?? m.rounds) : ""}
                   </span>
                 )}
               </div>
@@ -309,6 +326,7 @@ export function Scorer({ game, update, pause, modal, style = {}, extra }) {
           )}
         </div>
         <div className="controls">
+          {game.mode === "timed" && <TimerBar game={game} />}
           {extra?.detail}
           {!keyboard && (
             <>

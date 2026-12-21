@@ -84,7 +84,7 @@ export async function friendAction(sql, uid, { name, action }) {
 export async function saveGame(
   sql,
   user,
-  { mode, names, turns, id, day, duel = null, weekend = null },
+  { mode, names, turns, id, day, drill, duel = null, weekend = null },
   now = today(),
 ) {
   if (
@@ -124,6 +124,7 @@ export async function saveGame(
     duel,
     weekend,
     created: Date.now(),
+    ...(drill != null ? { drill } : {}),
   };
   let state;
   try {
@@ -134,11 +135,12 @@ export async function saveGame(
   if (!state.done || (day !== null && state.result === null))
     fail("Partie incomplète.");
   game.names[0] = user.name;
-  game.turns = turns.map(({ value, darts, miss, shots }) => ({
+  game.turns = turns.map(({ value, darts, miss, shots, elapsed }) => ({
     value,
     ...(Number.isInteger(darts) ? { darts } : {}),
     ...(miss === true ? { miss: true } : {}),
     ...(shots ? { shots } : {}),
+    ...(mode === "timed" ? { elapsed } : {}),
   }));
   const rows = await sql(
     "insert into dartly.matches(player,uuid,day,result,game,duel,weekend) values ($1,$2,$3,$4,$5::jsonb,$6,$7) on conflict do nothing returning uuid",

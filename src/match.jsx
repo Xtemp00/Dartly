@@ -1,3 +1,5 @@
+import { isDrill } from "./drills.js";
+import { TrainingOptions, TrainingSummary } from "./Training.jsx";
 import { Victory } from "./Progress.jsx";
 import React, { useEffect, useState } from "react";
 import {
@@ -27,29 +29,41 @@ export function Library({ setup, modal }) {
         <ArrowRight />
       </button>
       <div className="grid2 library">
-        {Object.entries(modes).map(([v, m]) => (
-          <button
-            key={v}
-            className={"pastCard tone" + m.badge}
-            onClick={() =>
-              v === "weekend" ? modal({ type: "weekend" }) : setup(v, null)
-            }
-          >
-            <Badge id={m.badge} />
-            <div>
-              <h3>{m.title}</h3>
-              <small>{m.desc}</small>
-            </div>
-            <span className="circle">
-              <ArrowRight />
-            </span>
-          </button>
-        ))}
+        {Object.entries(modes)
+          .filter(([, m]) => !m.base)
+          .map(([v, m]) => (
+            <button
+              key={v}
+              className={"pastCard tone" + m.badge}
+              onClick={() =>
+                v === "weekend" ? modal({ type: "weekend" }) : setup(v, null)
+              }
+            >
+              <Badge id={m.badge} />
+              <div>
+                <h3>{m.title}</h3>
+                <small>{m.desc}</small>
+              </div>
+              <span className="circle">
+                <ArrowRight />
+              </span>
+            </button>
+          ))}
       </div>
     </>
   );
 }
-export function Setup({ mode, day, user, start }) {
+export function Setup({ mode: initialMode, day, user, start, suggestion }) {
+  const [mode, chooseMode] = useState(initialMode);
+  const base = modes[mode].base || mode;
+  const variant = base + "-alt";
+  const [drill, edit] = useState(() => ({
+    n: 20,
+    k: 0,
+    rounds: 5,
+    ...suggestion,
+    seconds: mode === "timed" ? 300 : 0,
+  }));
   const [names, setNames] = useState([
       user?.name || "Moi",
       "Joueur 2",
@@ -66,12 +80,25 @@ export function Setup({ mode, day, user, start }) {
         {m.desc}
         {mode === "weekend" ? " Partie libre sans classement." : ""}
       </p>
+      {day === null && modes[variant] && (
+        <label>
+          Finition
+          <select value={mode} onChange={(e) => chooseMode(e.target.value)}>
+            {[base, variant].map((id) => (
+              <option key={id} value={id}>
+                {modes[id].double ? "Double obligatoire" : "Libre"}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {isDrill(mode) && <TrainingOptions value={drill} edit={edit} />}
       <strong>Joueurs sur cet appareil</strong>
       <div className="tabs">
         {["Solo", "Duo", "Trio"].map((t, i) => (
           <button
             key={i}
-            disabled={i + 1 < (m.min || 1)}
+            disabled={i + 1 < (m.min || 1) || i + 1 > (m.max || 3)}
             className={count === i + 1 ? "on" : ""}
             onClick={() => setCount(i + 1)}
           >
@@ -111,6 +138,8 @@ export function Setup({ mode, day, user, start }) {
           start({
             mode,
             names: chosen,
+            ...(isDrill(mode) ? { drill } : {}),
+            ...(mode === "timed" ? { started: Date.now() } : {}),
             turns: [],
             day,
             id:
@@ -302,6 +331,10 @@ export function Result({
       (g) =>
         g.id !== game.id &&
         g.mode === game.mode &&
+        (!game.drill ||
+          ["n", "k", "rounds", "seconds"].every(
+            (key) => g.drill?.[key] === game.drill[key],
+          )) &&
         countDarts(g.mode, g.names.length) ===
           countDarts(game.mode, players.length),
     )
@@ -350,6 +383,7 @@ export function Result({
                 : "Partie terminée !"}
         </h2>
         <h3>{metric(game.mode, result ?? winners[0].darts, players.length)}</h3>
+        {game.drill && <TrainingSummary game={game} />}
         {players.map((p, i) => (
           <p key={i}>
             {p.name} ·{" "}
@@ -404,7 +438,7 @@ export function Result({
                     ? modal({ type: "weekend" })
                     : game.duel
                       ? go("friends")
-                      : setup(game.mode, game.day)
+                      : setup(game.mode, game.day, game.drill)
               }
             >
               {valid
