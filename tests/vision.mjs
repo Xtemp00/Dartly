@@ -156,6 +156,16 @@ try {
   assert.equal(await page.locator(".vSlots button:enabled").count(), 1);
   await page.setViewportSize({ width: 1150, height: 780 });
   await snap("vision-desktop");
+  await show(empty);
+  await phase("gone");
+  await page.locator(".vSlots button").first().tap();
+  await tap("Raté");
+  await phase("ready");
+  assert.equal(await page.locator(".vSlots button:enabled").count(), 1);
+  await page.locator(".vSlots button").first().tap();
+  await page.getByText("Corrige le tir 1 sur l’image").waitFor();
+  await aim(0, 0);
+  await tap("Corriger");
   await tap("Quitter Vision");
   assert.equal(await page.evaluate(() => window.track.readyState), "ended");
   await page.locator(".darts").getByText("Bull").waitFor();

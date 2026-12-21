@@ -27,7 +27,9 @@ import "./vision.css";
 
 const storage = "vision-layout-v1";
 const inside = (pts, size) =>
-  calibration(pts) && pts.every((p) => p.every((n) => n > 0 && n < size));
+  calibration(pts)
+    ?.path(170)
+    .every((p) => p.every((n) => n > 0 && n < size));
 const load = (size) => {
   try {
     const saved = JSON.parse(localStorage.getItem(storage)).map((p) =>
@@ -37,7 +39,7 @@ const load = (size) => {
   } catch {}
   return null;
 };
-function Guide({ open, error, opening }) {
+function Guide({ open, error }) {
   return (
     <div className="vGuide">
       <div className="vScan">
@@ -60,13 +62,9 @@ function Guide({ open, error, opening }) {
         La vidéo reste sur cet appareil. Aucune image envoyée ou enregistrée.
       </small>
       {error && <p role="alert">{error}</p>}
-      <button disabled={opening} className="primary wide" onClick={open}>
+      <button className="primary wide" onClick={open}>
         <Aperture size={19} />
-        {opening
-          ? "Accès en attente…"
-          : error
-            ? "Réessayer"
-            : "Activer la caméra"}
+        {error ? "Réessayer" : "Activer la caméra"}
       </button>
     </div>
   );
@@ -182,7 +180,11 @@ export default function Vision({
   function record(xy, voice = false) {
     const o = observer.current;
     if (!o?.reference || (slot < 0 && v.ready)) return;
-    if (slot < 0) {
+    if (phase === "gone" && o.previous) {
+      o.reference = o.previous;
+      o.count = 0;
+      o.ignore();
+    } else if (slot < 0) {
       if (o.proposal && phase === "dart") o.accept();
       else if (o.proposal) o.ignore();
       else if (o.previous && decode(xy).n) o.reference = o.previous;
@@ -222,10 +224,10 @@ export default function Vision({
     const o = observer.current;
     if (!o || review || v.ready || phase === "gone" || phase === "bounce")
       return;
-    const frame = read();
-    if (!frame) return;
     let r;
     try {
+      const frame = read();
+      if (!frame) return;
       r = o.push(frame);
     } catch {
       setup();
@@ -318,8 +320,9 @@ export default function Vision({
             <X size={21} />
           </button>
         </div>
-        {!size && <Guide open={start} opening={opening} error={error} />}
-        <div className="vContent" hidden={!size}>
+        {!size && !opening && <Guide open={start} error={error} />}
+        {opening && <p role="status">Accès à la caméra en attente…</p>}
+        <div className="vContent" hidden={!size && !opening}>
           <div className="vPreview">
             <video
               ref={video}
@@ -350,7 +353,7 @@ export default function Vision({
               </strong>
             )}
           </div>
-          <div className="vPanel">
+          <div className="vPanel" hidden={!size}>
             {live ? (
               <>
                 <div className="vLine">
@@ -408,7 +411,10 @@ export default function Vision({
                             ? "isNext"
                             : ""
                         }
-                        disabled={!shot}
+                        disabled={
+                          !shot ||
+                          ["start", "wait", "blocked", "remove"].includes(phase)
+                        }
                         onClick={() => {
                           propose(null);
                           edit(i === slot ? -1 : i);

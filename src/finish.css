@@ -1,0 +1,249 @@
+.torch {
+  overflow: visible;
+  flex-shrink: 0;
+}
+.fireSpark {
+  animation: ember 1.6s ease-out infinite;
+}
+.fireSpark.late {
+  animation-delay: -0.8s;
+}
+@keyframes ember {
+  0% {
+    opacity: 0;
+    transform: translate(1px, 9px);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-3px, -7px);
+  }
+}
+.runStage {
+  text-align: center;
+}
+.runStage h2 {
+  justify-content: center;
+  margin: 10px auto 15px;
+}
+.runStage .torch {
+  margin-top: 5px;
+  filter: drop-shadow(0 6px 21px var(--aura, #ff6e2180));
+  animation: flame 2.3s ease-in-out infinite;
+  transform-origin: 50% 95%;
+}
+.runStage span,
+.runStage strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  line-height: 1.75;
+}
+.runStage span {
+  color: #ffd05c;
+  font-weight: 730;
+}
+.runStage p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.runSteps {
+  display: flex;
+  gap: 5px;
+  margin: 12px auto;
+  width: 90%;
+}
+.runSteps i {
+  height: 8px;
+  flex: 1;
+  background: #3d374b;
+  border-radius: 20px;
+}
+.runSteps .lit {
+  background: linear-gradient(
+    100deg,
+    var(--light, #ffd959),
+    var(--deep, #ff672e)
+  );
+  animation: win 0.33s calc(0.05s * var(--i)) backwards;
+}
+.heat3 {
+  --light: #f5bcff;
+  --deep: #a364ff;
+  --aura: #9c4cffb5;
+}
+.heat4 {
+  --light: #f1ff8a;
+  --deep: #80ee28;
+  --aura: #9eff4a96;
+}
+.account .streak.heat3 {
+  border-color: #9c5fff;
+  background: #301e50;
+}
+.account .streak.heat4 {
+  border-color: #9acc40;
+  background: #183620;
+}
+.account .streak.heat4 svg,
+.account .streak.heat3 svg {
+  filter: drop-shadow(0 0 5px var(--aura));
+}
+.impact .board {
+  width: 172px;
+  filter: drop-shadow(0 6px 5px #090520a6);
+}
+.impact .board span {
+  border-color: #141222;
+  background-color: var(--dark, #171722);
+  animation-delay: 0.64s;
+}
+.impact .board span:nth-child(even) {
+  background-color: var(--pale, #ffe2c1);
+}
+.impact .winningDart {
+  width: clamp(128px, 38vw, 180px);
+  left: 50%;
+  top: 50%;
+  line-height: 0;
+  transform-origin: 0 50%;
+  filter: drop-shadow(1px 5px 3px #0e072880);
+  animation: winningShot 0.92s linear both;
+}
+.impact .shock,
+.impact .fissure {
+  pointer-events: none;
+}
+.impact .shock {
+  width: 150px;
+  aspect-ratio: 1;
+  border: 3px solid #e6ffc7;
+  box-shadow:
+    0 0 36px #a5ff3388,
+    inset 0 0 9px #fff;
+  border-radius: 100%;
+  animation: pressure 0.48s 0.54s ease-out both;
+}
+.impact .fissure {
+  width: 172px;
+  stroke: #fff;
+  fill: none;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 3px #ffecab);
+  stroke-dasharray: 110;
+  animation: fracture 0.34s 0.52s ease-out both;
+}
+@keyframes winningShot {
+  0%,
+  24% {
+    transform: translate(330px, -220px) rotate(-35deg) scale(2);
+    opacity: 0;
+  }
+  34% {
+    opacity: 1;
+    transform: translate(230px, -168px) rotate(-31deg) scale(1.61);
+  }
+  54% {
+    transform: translate(24px, calc(-50% - 23px)) rotate(-42deg) scale(1.08);
+  }
+  59% {
+    transform: translateY(-50%) rotate(-43deg);
+  }
+  66% {
+    transform: translateY(-50%) rotate(-30deg);
+  }
+  73% {
+    transform: translateY(-50%) rotate(-37deg);
+    opacity: 1;
+  }
+  85% {
+    transform: translateY(-50%) rotate(-33deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-50%) rotate(-35deg) scale(0.8);
+    opacity: 0;
+  }
+}
+@keyframes pressure {
+  0% {
+    transform: scale(0.07);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.96);
+  }
+}
+@keyframes fracture {
+  0% {
+    stroke-dashoffset: 110;
+    opacity: 0;
+  }
+  45%,
+  68% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+.recordTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #d5ff6685;
+  background: #3b4e2180;
+  font-size: 14px;
+  padding: 7px 14px;
+  border-radius: 24px;
+  font-weight: 760;
+  animation: win 0.55s 0.89s backwards;
+}
+.reveal h3.recordTotal {
+  margin: 12px auto;
+  line-height: 1;
+  color: #e3fdab;
+  font-size: clamp(40px, 11vw, 59px);
+  animation: rewardBounce 0.63s 0.83s backwards;
+  text-shadow:
+    0 3px #5f813e,
+    0 0 18px #98ff2430;
+}
+@keyframes rewardBounce {
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  56% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  85% {
+    transform: scale(0.98);
+  }
+}
+.reveal .levelUp {
+  font-size: 16px;
+  animation-name: rewardBounce;
+}
+.spot0 svg {
+  animation: crownDrop 0.55s 0.32s ease-out backwards;
+}
+@keyframes crownDrop {
+  from {
+    transform: translateY(-22px) rotate(-15deg);
+    opacity: 0;
+  }
+  68% {
+    transform: translateY(3px) rotate(4deg);
+  }
+}

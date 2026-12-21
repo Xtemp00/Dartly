@@ -24,7 +24,6 @@ import {
   Users,
   ChartNoAxesColumn,
   ChevronDown,
-  Flame,
   LogOut,
   Pencil,
   Play,
@@ -33,6 +32,7 @@ import {
 import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "@fontsource/barlow-condensed/latin-900-italic.css";
 import "./style.css";
+import { Fire, Streak, stage } from "./Streak.jsx";
 import { today, modes, play, rules, streak } from "./game.js";
 import {
   api,
@@ -502,12 +502,14 @@ function App() {
           <div className="account">
             <button
               className={
-                "streak" + (run >= 7 ? " blazing" : run >= 3 ? " warming" : "")
+                "streak heat" +
+                stage(run) +
+                (run >= 7 ? " blazing" : run >= 3 ? " warming" : "")
               }
               aria-label="Série en cours"
               onClick={() => modal({ type: "streak" })}
             >
-              <Flame size={21} color="#ff9d34" fill="#ff8429" />
+              <Fire run={run} />
               {run}
             </button>
             <button
@@ -755,14 +757,7 @@ function App() {
             </>
           ) : show === "streak" ? (
             <>
-              <Badge id={1} />
-              <h2>
-                {run} jour{run > 1 ? "s" : ""} de suite
-              </h2>
-              <p>
-                Valide un défi chaque jour pour prolonger ta série. Les défis
-                rattrapés comptent pour leur date d’origine.
-              </p>
+              <Streak run={run} />
               <button
                 className="primary wide"
                 onClick={() => modal({ type: "calendar" })}

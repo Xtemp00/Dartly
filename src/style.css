@@ -846,9 +846,6 @@ summary {
   aspect-ratio: 1;
   border-radius: 100%;
 }
-.impact img {
-  width: 125px;
-}
 .impact i {
   height: 13px;
   width: 7px;
@@ -877,14 +874,6 @@ summary {
   from {
     opacity: 0;
     transform: scale(0.65);
-  }
-}
-@keyframes throw {
-  from {
-    transform: translate(560px, -460px);
-  }
-  to {
-    transform: translate(54px, -49px);
   }
 }
 @keyframes burst {
@@ -1394,11 +1383,11 @@ nav button {
     radial-gradient(
       circle,
       #beff45 5%,
-      #7646de 6% 10%,
+      var(--ring, #7646de) 6% 10%,
       transparent 11% 42%,
-      #9f74ff 43% 48%,
+      var(--triple, #9f74ff) 43% 48%,
       transparent 49% 62%,
-      #93c425 63%
+      var(--double, #93c425) 63%
     ),
     #15151f;
   clip-path: polygon(50% 50%, 41.8% -1%, 58.2% -1%);
@@ -1407,11 +1396,6 @@ nav button {
 }
 .board span:nth-child(even) {
   background-color: #faeed8;
-}
-.impact img {
-  animation:
-    throw 0.63s cubic-bezier(0.78, 0, 0.8, 0.42) both,
-    vanish 0.22s 0.64s forwards;
 }
 .impact:after {
   content: "";
@@ -1426,11 +1410,6 @@ nav button {
     opacity: 0;
     transform: rotate(var(--angle)) translateY(calc(-1 * var(--length)))
       rotate(90deg) scale(0.5);
-  }
-}
-@keyframes vanish {
-  to {
-    opacity: 0;
   }
 }
 .profile span {

@@ -23,3 +23,9 @@ gh release create "$version" --verify-tag --prerelease --title "Dartly $version"
 ```
 
 Préparer `notes.md` à partir de la section correspondante du journal avant la commande GitHub. Retirer `--prerelease` pour une version stable. Conserver les tags publiés. En cas de régression, faire une correction ou un commit d’annulation et publier une nouvelle version. Sauvegarder la base avant toute migration.
+
+## Vérifier la production
+
+Après le déploiement manuel sur le site existant, utilise le commit publié et exécute `npm run build` puis `npm run verify:production`. Cette seconde commande contacte le site public. Elle compare le nom du fichier JavaScript compilé, vérifie les ressources et les accès en invité, puis simule un triple 20 dans Vision. Elle vérifie aussi la page TV et le redémarrage hors connexion. Elle ne crée aucun compte et ne valide aucune partie. Le dossier indiqué par `CAPTURE`, s’il existe, peut recevoir les captures de contrôle.
+
+Conserve dans les notes de publication le commit et l’identifiant du déploiement Netlify vérifié. En cas d’écart, contrôle le déploiement actif avant d’en relancer un.

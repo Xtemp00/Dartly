@@ -1,6 +1,6 @@
 {
   "name": "dartly",
-  "version": "0.19.0",
+  "version": "1.0.0",
   "description": "Défis quotidiens de fléchettes",
   "main": "server.js",
   "scripts": {
@@ -16,7 +16,8 @@
     "race": "node tests/race.mjs",
     "atelier": "node scripts/atelier.mjs",
     "shop": "node tests/shop.mjs",
-    "vision": "node tests/vision.mjs"
+    "vision": "node tests/vision.mjs",
+    "verify:production": "node tests/production.mjs"
   },
   "keywords": [],
   "author": "",
