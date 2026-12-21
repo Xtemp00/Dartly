@@ -26,15 +26,19 @@ import { Pad } from "./match.jsx";
 import "./target.css";
 const Vision = React.lazy(() => import("./vision/Vision.jsx"));
 function speak(value) {
-  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-  const voice = new SpeechSynthesisUtterance(
-    value === 180 ? "One hundred and eighty!" : value + " points",
-  );
-  voice.lang = value === 180 ? "en-GB" : "fr-FR";
-  voice.rate = value === 180 ? 0.81 : 1;
-  voice.pitch = 0.8;
-  speechSynthesis.cancel();
-  speechSynthesis.speak(voice);
+  try {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    const voice = new SpeechSynthesisUtterance(
+      value === 180 ? "One hundred and eighty!" : value + " points",
+    );
+    voice.lang = value === 180 ? "en-GB" : "fr-FR";
+    voice.rate = value === 180 ? 0.81 : 1;
+    voice.pitch = 0.8;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(voice);
+  } catch {
+    /* Announcements must never prevent a score being saved. */
+  }
 }
 function keepAwake() {
   let lock,
@@ -127,7 +131,6 @@ export function Scorer({
         ? play(next).history.at(-1)
         : null;
     if (before) {
-      if (sound) speak(before.points);
       if (before.points === 180) playCue("max");
       else if (play(next).done) playCue("win");
       if (before.points >= 100 || before.bust)
@@ -141,6 +144,7 @@ export function Scorer({
     }
     setEdit(-1);
     update({ ...next, pending: [], declared: 0 });
+    if (before && sound) speak(before.points);
   }
   function setShots(list, mask = game.declared || 0) {
     update({

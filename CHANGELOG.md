@@ -1,5 +1,12 @@
 # Historique des versions
 
+## [1.0.1] — Dictée iOS et stabilisation de Vision
+
+- **Dictée sur iPhone et iPad.** Touche « Dicter un lancer », utilise le micro du clavier, puis vérifie la zone et le score avant de confirmer. Dartly n’ouvre plus le moteur de reconnaissance vocale du navigateur sur ces appareils. Une panne de l’annonce sonore ne bloque plus la validation de la volée.
+- **Dartly Vision en bêta.** Le filtre distingue mieux le bruit vidéo du mouvement et compense de petits décalages de la caméra. Le score reste à confirmer si l’image a dû être corrigée. La détection se met en pause pendant la dictée.
+- **En cas de blocage.** Confirme « Cible vide » uniquement si aucune fléchette n’est plantée. Après un lancer, « Analyser » compare l’image à la référence et te laisse vérifier ou déplacer la pointe.
+- Les contrôles utilisent Chromium avec un profil iPhone simulé et des séquences synthétiques. La dictée iOS, les performances et la précision sur cible réelle restent à vérifier sur appareil. Aucun changement de schéma ni envoi d’image.
+
 ## [1.0.0] — Première version stable
 
 - Les étapes 0.20 et 1.0 sont réunies. La cible se fissure à l’arrivée de la fléchette. Le record, la progression de niveau et le podium ont chacun une animation. La flamme et sa jauge suivent les défis consécutifs.

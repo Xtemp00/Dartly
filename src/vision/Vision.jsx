@@ -54,8 +54,8 @@ function Guide({ open, error }) {
         pointes.
       </p>
       <p>
-        Vérifie le résultat après chaque lancer. Un fil, une ombre ou deux
-        fléchettes proches peuvent fausser le score.
+        Attends le feu vert avant chaque lancer. Si le score ne s’affiche pas,
+        touche <strong>Analyser</strong>, puis vérifie la pointe.
       </p>
       <small>
         <ShieldCheck size={18} />
@@ -104,6 +104,16 @@ export default function Vision({
   const [phase, setPhase] = useState("start"),
     [proposal, propose] = useState(null),
     [slot, edit] = useState(-1);
+  const [voiceBusy, setVoiceBusy] = useState(false);
+  const [held, hold] = useState(false);
+  const [delayed, setDelayed] = useState(false);
+  const waitingForEmpty = phase === "start" || phase === "remove";
+  useEffect(() => {
+    setDelayed(false);
+    if (!live || !waitingForEmpty) return;
+    const timeout = setTimeout(() => setDelayed(true), 2200);
+    return () => clearTimeout(timeout);
+  }, [phase, live, waitingForEmpty]);
   const observer = useRef(null),
     previous = useRef(null);
   const grid = useMemo(() => calibration(points), [points]);
@@ -166,6 +176,8 @@ export default function Vision({
     watch(true);
   }
   function clear() {
+    hold(false);
+    notify("");
     previous.current = null;
     propose(null);
     edit(-1);
@@ -203,6 +215,47 @@ export default function Vision({
     clear();
     setPhase("ready");
   }
+  function inspect() {
+    const o = observer.current;
+    try {
+      const frame = read();
+      if (!frame) {
+        notify("Flux interrompu. Ferme Vision puis relance la caméra.");
+        return;
+      }
+      if (waitingForEmpty) {
+        if (o.reference && !o.clearing) return;
+        o.captureEmpty(frame);
+        clear();
+        automate(false);
+        setPhase("ready");
+
+        return;
+      }
+      const result = o.inspect(frame);
+      previous.current = null;
+      hold(true);
+      propose(result.type === "dart" ? result : null);
+      setPhase(
+        result.type === "dart"
+          ? "dart"
+          : result.type === "gone"
+            ? "gone"
+            : "uncertain",
+      );
+      notify(
+        result.type === "dart"
+          ? ""
+          : result.type === "blocked"
+            ? "Si le téléphone a bougé, recale la grille."
+            : result.type === "clear"
+              ? "Aucun impact net. Touche la pointe sur l’image."
+              : result.message,
+      );
+    } catch {
+      notify("Image illisible. Recale la grille sur la cible vide.");
+    }
+  }
   function pick(point) {
     if (!canEnter) return;
     try {
@@ -215,14 +268,20 @@ export default function Vision({
   const canEnter =
     live &&
     phase !== "start" &&
-    phase !== "wait" &&
     phase !== "remove" &&
     phase !== "blocked" &&
     (!v.ready || slot >= 0);
-  const review = proposal?.manual || slot >= 0;
+  const review = held || proposal?.manual || slot >= 0;
   const onTick = React.useEffectEvent(() => {
     const o = observer.current;
-    if (!o || review || v.ready || phase === "gone" || phase === "bounce")
+    if (
+      !o ||
+      review ||
+      voiceBusy ||
+      v.ready ||
+      phase === "gone" ||
+      phase === "bounce"
+    )
       return;
     let r;
     try {
@@ -260,10 +319,10 @@ export default function Vision({
     if (!same || prior.auto !== r.auto) propose(r);
   });
   useEffect(() => {
-    if (!live || v.ready || review) return;
+    if (!live || v.ready || review || voiceBusy) return;
     const t = setInterval(() => onTick(), eco ? 250 : 125);
     return () => clearInterval(t);
-  }, [live, eco, v.ready, review]);
+  }, [live, eco, v.ready, review, voiceBusy]);
   const total = v.points ?? v.value;
   const readyText = v.bust
     ? "Volée annulée"
@@ -276,6 +335,35 @@ export default function Vision({
       : v.ready
         ? readyText
         : status[phase];
+  function guidance() {
+    if (proposal) {
+      if (proposal.manual) return "Correction tactile";
+      return (
+        "Confiance " +
+        Math.round(proposal.confidence * 100) +
+        " % · " +
+        (proposal.reasons.join(", ") || "Pointe détectée")
+      );
+    }
+    if (v.ready) return "Vérifie les tirs, puis valide la volée.";
+    if (note) return note;
+    if (waitingForEmpty)
+      return delayed
+        ? "Si la cible est bien vide, confirme-la."
+        : "Garde la cible vide jusqu’au feu vert.";
+    if (phase === "wait")
+      return "Si la fléchette est plantée, lance l’analyse.";
+    if (phase === "blocked")
+      return "Si le téléphone a bougé, recale la grille.";
+    if (phase === "ready")
+      return (
+        hint ||
+        (auto
+          ? "Les impacts nets sont ajoutés automatiquement."
+          : "Touche l’image pour ajuster un lancer.")
+      );
+    return "";
+  }
   const tools = [
     ["Réduire", Minus, { scale: 0.98 }],
     ["Agrandir", Plus, { scale: 1.02 }],
@@ -376,28 +464,36 @@ export default function Vision({
                   </div>
                   <span className="vPts">{total} pts</span>
                 </div>
-                <div className="vStatus" aria-live="polite" data-stage={phase}>
-                  <strong>
-                    {proposal
-                      ? proposal.hit.label + " · " + proposal.hit.value + " pts"
-                      : focus}
-                  </strong>
-                  <small>
-                    {proposal
-                      ? proposal.manual
-                        ? "Correction tactile"
-                        : `Confiance ${Math.round(proposal.confidence * 100)} % · ${proposal.reasons.join(", ") || "Pointe détectée"}`
-                      : !v.ready && phase === "ready"
-                        ? hint ||
-                          (auto
-                            ? "Les impacts nets sont ajoutés automatiquement."
-                            : "Touche l’image pour ajuster un lancer.")
-                        : phase === "blocked"
-                          ? "Si le téléphone a bougé, recale la grille."
-                          : v.ready
-                            ? "Vérifie les tirs, puis valide la volée."
-                            : ""}
-                  </small>
+                <div className="vStatus" data-stage={phase}>
+                  <div aria-live="polite">
+                    <strong>
+                      {proposal
+                        ? proposal.hit.label +
+                          " · " +
+                          proposal.hit.value +
+                          " pts"
+                        : focus}
+                    </strong>
+                    <small>{guidance()}</small>
+                  </div>
+                  {!v.ready &&
+                    !review &&
+                    !voiceBusy &&
+                    (!waitingForEmpty || delayed) && (
+                      <button
+                        className="vAnalyze"
+                        type="button"
+                        onClick={inspect}
+                        aria-label={
+                          waitingForEmpty
+                            ? "Confirmer la cible vide"
+                            : "Analyser le lancer"
+                        }
+                      >
+                        <ScanLine size={17} />
+                        {waitingForEmpty ? "Cible vide" : "Analyser"}
+                      </button>
+                    )}
                 </div>
                 <div className="vSlots">
                   {[0, 1, 2].map((i) => {
@@ -480,8 +576,14 @@ export default function Vision({
                   )}
                 </div>
                 {review ? (
-                  <button className="link" onClick={clear}>
-                    Annuler la correction
+                  <button
+                    className="link"
+                    onClick={() => {
+                      clear();
+                      if (held) setPhase("ready");
+                    }}
+                  >
+                    {held ? "Reprendre le direct" : "Annuler la correction"}
                   </button>
                 ) : (
                   ["dart", "uncertain", "bounce", "gone"].includes(phase) &&
@@ -507,6 +609,7 @@ export default function Vision({
                     {eco ? "Éco" : "Fluide"}
                   </button>
                   <Voice
+                    onBusy={setVoiceBusy}
                     turn={
                       player.name +
                       "-" +
@@ -524,7 +627,6 @@ export default function Vision({
                   {size} × {size} · {eco ? 4 : 8} images/s max · Traitement
                   local
                 </small>
-                {note && <small role="status">{note}</small>}
               </>
             ) : (
               <>

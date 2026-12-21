@@ -1,3 +1,4 @@
+import { denoise, stability, landmarks, align, edgeChange } from "./motion.js";
 import { locate } from "./geometry.js";
 const clip = (x, min, max) => Math.max(min, Math.min(x, max));
 const distance = (a, b, i, offset) =>
@@ -6,37 +7,7 @@ const distance = (a, b, i, offset) =>
     Math.abs(a[i + 1] - b[i + 1] - offset),
     Math.abs(a[i + 2] - b[i + 2] - offset),
   );
-// Sample exposure and global camera motion before interpreting a local change.
-export function stability(before, frame) {
-  const { data: a, width, height } = before,
-    b = frame.data;
-  if (width !== frame.width || height !== frame.height) return { moved: true };
-  let sum = 0,
-    n = 0;
-  const step = Math.max(2, Math.floor(Math.min(width, height) / 100));
-  for (let y = 2; y < height; y += step)
-    for (let x = 2; x < width; x += step) {
-      const i = (y * width + x) * 4;
-      n++;
-      sum += b[i + 1] - a[i + 1];
-    }
-  const offset = Math.round(sum / n);
-  let changed = 0,
-    scatter = 0;
-  for (let y = 2; y < height; y += step)
-    for (let x = 2; x < width; x += step) {
-      const i = (y * width + x) * 4,
-        d = distance(b, a, i, offset);
-      if (d > 33) changed++;
-      scatter += Math.min(50, d);
-    }
-  return {
-    offset,
-    ratio: changed / n,
-    noise: scatter / n,
-    moved: Math.abs(offset) > 38 || changed / n > 0.05 || scatter / n > 17,
-  };
-}
+export { stability };
 function region(grid, width, height) {
   const points = grid.path(207),
     xs = points.map((p) => p[0]),
@@ -206,7 +177,7 @@ function removed(clean, reference, frame, part) {
   }
   return matches > part.length * 0.52;
 }
-export function compare(before, frame, grid, empty = null) {
+export function compare(before, frame, grid, empty = null, sensitive = false) {
   const { width: w, height: h, data } = frame;
   const drift = stability(before, frame);
   if (drift.moved)
@@ -214,7 +185,9 @@ export function compare(before, frame, grid, empty = null) {
       type: "blocked",
       message: "Image déplacée ou cible masquée. Vérifie les repères.",
     };
-  const threshold = clip(32 + drift.noise * 2, 36, 72);
+  const threshold = sensitive
+    ? clip(21 + drift.noise * 4, 24, 64)
+    : clip(30 + drift.noise * 3, 36, 72);
   const mask = new Uint8Array(w * h),
     source = before.data;
   const [left, top, right, bottom] = region(grid, w, h);
@@ -224,6 +197,8 @@ export function compare(before, frame, grid, empty = null) {
       const k = y * w + x,
         i = k * 4;
       if (distance(data, source, i, drift.offset) < threshold) continue;
+      if (drift.shake && edgeChange(source, data, i, w * 4, drift.offset))
+        continue;
       // Broad soft shadows change intensity, without a new sharp edge or colour.
       const chroma =
         Math.abs(data[i] - data[i + 1] - (source[i] - source[i + 1])) +
@@ -247,6 +222,15 @@ export function compare(before, frame, grid, empty = null) {
   const parts = components(mask, w, h, Math.max(12, size * 0.035));
   if (!parts.length) return { type: "clear" };
   const [part, ...rest] = parts;
+  // Background focus changes scatter across many unrelated wires. A dart
+  // remains a coherent component even with a noisy halo.
+  const connected = parts.reduce((sum, p) => sum + p.length, 0);
+  if (
+    count > part.length * 6 &&
+    part.length < size * 0.45 &&
+    (drift.shake || frame.shift || before.shift)
+  )
+    return { type: "clear" };
   if (empty && empty !== before && removed(empty, before, frame, part))
     return { type: "gone", message: "Retrait ou rebond. Vérifie les scores." };
   const feature = profile(part, w);
@@ -256,7 +240,7 @@ export function compare(before, frame, grid, empty = null) {
     length < size * 0.025 ||
     aspect < 1.6 ||
     length > size * 0.58 ||
-    part.length < count * 0.32
+    part.length < connected * 0.3
   ) {
     return {
       type: "uncertain",
@@ -284,7 +268,8 @@ export function compare(before, frame, grid, empty = null) {
     reasons.push("Plusieurs changements");
   if (zone.margin < 3.2) reasons.push("Près d’un fil");
   if (!zone.hit.n) reasons.push("Hors cible");
-  if (drift.ratio > 0.018 || drift.noise > 8) reasons.push("Image instable");
+  if (drift.shake || drift.ratio > 0.018 || drift.noise > 3.5)
+    reasons.push("Image instable");
   if (
     point[0] - left < 3 ||
     right - point[0] < 3 ||
@@ -307,7 +292,7 @@ export function compare(before, frame, grid, empty = null) {
     confidence,
     reasons,
     feature,
-    auto: !reasons.length && confidence >= 0.89,
+    auto: !sensitive && !reasons.length && confidence >= 0.89,
   };
 }
 // All frames live only in this object. No video, photo or image data enters the match.
@@ -319,9 +304,12 @@ export class Observer {
   reset() {
     this.empty = this.reference = this.previous = this.proposal = null;
     this.stable = 0;
+    this.features = null;
+    this.manualBase = false;
     this.clearing = false;
     this.movement = false;
     this.blocked = false;
+    this.reviewRequired = false;
     this.count = 0;
   }
   // The accepted image is already stable. Only a new movement or turn
@@ -333,46 +321,90 @@ export class Observer {
     this.proposal = null;
     this.movement = false;
     this.blocked = false;
+    this.reviewRequired = false;
   }
   ignore() {
     if (this.proposal) this.reference = this.proposal.frame;
     this.proposal = null;
     this.movement = false;
     this.blocked = false;
+    this.reviewRequired = false;
   }
   remove() {
     this.clearing = true;
     this.proposal = null;
     this.stable = 0;
   }
-  push(frame) {
-    const shift = this.previous && stability(this.previous, frame);
+  // Explicit fallback for a noisy setup. Only the player can certify that
+  // the board is empty. Do not auto-score from a forced reference.
+  captureEmpty(raw) {
+    this.reset();
+    this.features = landmarks(raw, this.grid);
+    this.previous = this.reference = this.empty = raw;
+    this.stable = 3;
+    this.manualBase = true;
+  }
+  inspect(raw) {
+    if (!this.reference || this.clearing)
+      throw Error("La cible vide doit être confirmée.");
+    const frame = align(raw, this.features);
     this.previous = frame;
-    if (!shift || shift.moved || shift.ratio > 0.00055 || shift.noise > 6) {
+    this.proposal = null;
+    let result = compare(this.reference, frame, this.grid, this.empty);
+    if (result.type === "clear" || result.type === "uncertain") {
+      const retry = compare(this.reference, frame, this.grid, this.empty, true);
+      if (retry.type === "dart") result = retry;
+    }
+    if (result.type === "dart") {
+      result.auto = false;
+      result.reasons.push("À confirmer");
+      this.reviewRequired = true;
+      this.proposal = { ...result, frame };
+    }
+    return result;
+  }
+  push(raw) {
+    this.features ??= landmarks(raw, this.grid);
+    const prev = this.previous;
+    let frame = align(raw, this.features);
+    const shift = prev && stability(prev, frame);
+    this.previous = frame;
+    if (
+      !shift ||
+      shift.moved ||
+      shift.ratio > (shift.shake ? 0.0025 : 0.0006) ||
+      shift.noise > 10
+    ) {
       if (this.reference && shift?.moved) this.blocked = true;
-      if (this.reference && shift?.ratio > 0.0006) this.movement = true;
+      if (this.reference && shift?.ratio > 0.0006 && !shift.shake)
+        this.movement = true;
+      this.proposal = null;
       this.stable = 0;
       return { type: "wait" };
     }
     if (++this.stable < 3) return { type: "wait" };
+    frame = denoise(prev, frame, shift);
     if (!this.reference) {
       this.empty = this.reference = frame;
       return { type: "ready" };
     }
-    const emptyChange =
-      this.clearing || this.count > 0
-        ? compare(this.empty, frame, this.grid)
-        : null;
+
     if (this.clearing) {
-      if (emptyChange.type === "clear") {
+      if (compare(this.empty, frame, this.grid).type === "clear") {
         this.reset();
         this.empty = this.reference = this.previous = frame;
+        this.features = landmarks(frame, this.grid);
         this.stable = 3;
         return { type: "ready" };
       }
       return { type: "remove" };
     }
-    if (this.count && emptyChange.type === "clear") {
+    const result = compare(this.reference, frame, this.grid, this.empty);
+    if (
+      this.count &&
+      result.type !== "clear" &&
+      compare(this.empty, frame, this.grid).type === "clear"
+    ) {
       this.proposal = null;
       return {
         type: "gone",
@@ -380,7 +412,6 @@ export class Observer {
           "Une fléchette a disparu. Vérifie la volée avant de continuer.",
       };
     }
-    const result = compare(this.reference, frame, this.grid, this.empty);
     if (result.type === "clear") {
       const possibleBounce = this.movement || this.proposal;
       this.movement = false;
@@ -396,11 +427,39 @@ export class Observer {
       this.blocked = true;
       return result;
     }
+    if (
+      result.type === "dart" &&
+      (frame.shift || this.reference.shift || this.empty.shift)
+    ) {
+      result.auto = false;
+      result.reasons.push("Image réalignée");
+      result.confidence = Math.min(0.75, result.confidence);
+    }
+    if (
+      result.type === "dart" &&
+      (frame.noisy || this.reference.noisy || shift.shake)
+    ) {
+      result.auto = false;
+      if (!result.reasons.includes("Image instable"))
+        result.reasons.push("Bruit vidéo");
+      result.confidence = Math.min(0.76, result.confidence);
+    }
+    if (this.manualBase && result.type === "dart") {
+      result.auto = false;
+      result.reasons.push("Référence manuelle");
+    }
     if (this.blocked && result.type === "dart") {
       result.auto = false;
       result.reasons.push("Vue interrompue");
       result.confidence = Math.min(0.68, result.confidence);
     }
+    // A briefly clearer frame must not remove an earlier call for review.
+    if (this.reviewRequired && result.auto) {
+      result.auto = false;
+      result.reasons.push("Détection à confirmer");
+      result.confidence = Math.min(0.76, result.confidence);
+    }
+    if (!result.auto) this.reviewRequired = true;
     this.proposal = { ...result, frame };
     return result;
   }

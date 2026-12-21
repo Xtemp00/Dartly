@@ -180,3 +180,48 @@ main.tvView {
     linear-gradient(112deg, #583595ef, #2a174cdb),
     url("/hero.webp") right center/cover;
 }
+dialog.voiceSheet {
+  background:
+    radial-gradient(ellipse at 75% -14%, #352254, transparent 71%), #1a1924;
+  border: 1px solid #494255;
+  margin: min(9dvh, 64px) auto auto;
+}
+.voiceSheet form {
+  padding: 21px;
+}
+.voiceSheet form > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--green);
+}
+.voiceSheet h2 {
+  flex: 1;
+  color: white;
+  font-size: 19px;
+  margin: 0;
+}
+.voiceSheet p {
+  line-height: 1.55;
+  color: #cec9df;
+  font-size: 14px;
+}
+.voiceSheet input {
+  width: 100%;
+  font-size: 17px;
+  padding: 14px;
+  border: 1px solid #686077;
+  border-radius: 12px;
+  background: #11101c;
+}
+.voiceSheet input:focus {
+  outline: 2px solid var(--purple);
+}
+.voiceSheet small {
+  display: block;
+  color: #cfbef8;
+  margin: 14px 0 20px;
+}
+.voiceSheet .primary {
+  margin: 0;
+}

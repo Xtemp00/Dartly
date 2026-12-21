@@ -454,3 +454,40 @@ dialog.vision {
     padding: 0 12px;
   }
 }
+.vStatus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.vAnalyze {
+  min-height: 44px;
+  padding: 7px 10px;
+  gap: 5px;
+  border: 1px solid #b599ff4d;
+  color: #e3d8ff;
+  border-radius: 12px;
+  background: #a178ff24;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.vAnalyze:active {
+  background: #7854ca;
+}
+.vStatus[data-stage="ready"] strong:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+  box-shadow: 0 0 9px #baff4780;
+  border-radius: 50%;
+  margin: 0 7px 2px 0;
+}
+@media (max-width: 355px) {
+  .vAnalyze {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+  }
+}
