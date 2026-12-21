@@ -10,9 +10,11 @@ L'application en français sert les joueurs sur cible traditionnelle. La journé
 
 ## 0.11 · Boutique et récompenses
 
-- [ ] Calculer côté serveur les DartCoins issus de l'historique, 50 par défi, 100 par succès, 300 par victoire du week-end, 500 par tranche de sept jours consécutifs. Conserver les 250 XP et les fléchettes dorées.
-- [ ] Permettre l'achat, l'aperçu et l'équipement de 15 modèles de fléchettes et 10 cibles, de cadres, d'avatars, de titres et d'effets. Garantir l'unicité des achats sur deux appareils.
-- [ ] Animer le déblocage de coffres gratuits bronze, argent, or, épique et légendaire. Enregistrer les lots avant de les révéler et compenser les doublons.
+- [x] Calculer côté serveur les DartCoins issus de l'historique, 50 par défi, 100 par succès, 300 par victoire du week-end, 500 par tranche de sept jours consécutifs. Conserver les 250 XP et les fléchettes dorées.
+- [x] Permettre l'achat, l'aperçu et l'équipement de 15 modèles de fléchettes et 10 cibles, de cadres, d'avatars, de titres et d'effets. Garantir l'unicité des achats sur deux appareils.
+- [x] Animer le déblocage de coffres gratuits bronze, argent, or, épique et légendaire. Enregistrer les lots avant de les révéler et compenser les doublons.
+
+- [ ] Relier les droits au coffre épique au classement définitif des saisons en 0.14.
 
 ## 0.12 · Statistiques et entraînement
 
