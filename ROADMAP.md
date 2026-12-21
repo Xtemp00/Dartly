@@ -66,3 +66,10 @@ L'application en français sert les joueurs sur cible traditionnelle. La journé
 - Lancer `npm run check` sur la branche de livraison et sur le commit intégré. Conserver les résultats du contrôle public `npm run verify:production` dans les notes de la version GitHub. Voir [le guide de publication](docs/versions.md).
 - Les essais de comptes et de récompenses utilisent des bases isolées. Les migrations PostgreSQL n’ont pas changé depuis la 0.10.0. La démo SQLite sauvegarde la base existante avant la création de la table des achats.
 - Vision reste expérimentale. Le [protocole de validation](README.md#validation) décrit les mesures à relever sur des cibles physiques. Les essais de la dictée et des rappels sont simulés. Les services de reconnaissance, les notifications et les vibrations dépendent du navigateur et du téléphone.
+
+## 1.0.1 · Retours sur iPhone
+
+- [x] Éviter la reconnaissance vocale du navigateur sur iOS, accepter la dictée du clavier, confirmer la zone et isoler les erreurs de l’annonce sonore.
+- [x] Reproduire le blocage de stabilisation avec du bruit de capteur simulé. Filtrer les petites variations d’éclairage et de position, conserver la confirmation dans le doute et permettre la prise de référence et l’analyse à la demande.
+- [x] Tester les erreurs du moteur vocal, le profil iPhone simulé, les changements d’image, les rebonds et les corrections tactiles. Vérifier la production en invité avec un flux synthétique.
+- [ ] Mesurer sur un iPhone physique avec des lancers réels, la dictée système et les différentes conditions d’éclairage. Garder Vision en bêta jusque-là.

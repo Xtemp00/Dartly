@@ -35,6 +35,7 @@ function number(t) {
     : words.get(t.replace(/vingts$/, "vingt"));
 }
 export function parseVoice(text, total = false) {
+  if (typeof text !== "string" || text.length > 100) return null;
   const t = normalize(text);
   if (total) {
     const n = number(t.replace(/ points?$/, ""));

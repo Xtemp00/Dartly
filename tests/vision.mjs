@@ -13,6 +13,8 @@ const browser = await chromium.launch({
 const page = await browser.newPage({
   viewport: { width: 390, height: 844 },
   hasTouch: true,
+  userAgent:
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
   serviceWorkers: "block",
 });
 page.setDefaultTimeout(7500);
@@ -115,13 +117,25 @@ try {
     JSON.parse(localStorage.getItem("vision-layout-v1")),
   );
   assert.equal(saved.flat().length, 8);
+  await snap("vision-ready101");
+  await tap("Analyser le lancer");
+  await page.getByText(/Aucun impact net/).waitFor();
+  await tap("Reprendre le direct");
+  await tap("Dicter un lancer");
+  await page.getByLabel("Zone dictée").waitFor();
   await show(t20);
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator(".vSlots button:enabled").count(), 0);
+  await tap("Fermer la dictée");
   await phase("dart");
   await snap("vision-assist");
   assert.equal(
     await page.locator(".vStatus strong").innerText(),
     "T20 · 60 pts",
   );
+  await tap("Analyser le lancer");
+  await page.getByText(/À confirmer/).waitFor();
+  assert.equal(await page.locator(".vSlots button:enabled").count(), 0);
   await tap("Ajouter");
   await phase("ready");
   await tap("Auto");
@@ -172,6 +186,26 @@ try {
   await tap("Dartly Vision");
   await tap("Activer la caméra");
   await page.getByText(/Repères chargés/).waitFor();
+  // Force movement on every read so the camera never reaches three quiet frames.
+  await page.evaluate(() => {
+    const read = CanvasRenderingContext2D.prototype.getImageData;
+    let tick = 0;
+    CanvasRenderingContext2D.prototype.getImageData = function (...args) {
+      const image = read.apply(this, args);
+      if (window.shaking && ++tick % 2) image.data.fill(0);
+      return image;
+    };
+    window.shaking = true;
+  });
+  await tap("Cible vide et alignée");
+  await button("Confirmer la cible vide").waitFor();
+  await page.evaluate(() => (window.shaking = false));
+  await tap("Confirmer la cible vide");
+  await phase("ready");
+  await show(t20);
+  await phase("dart");
+  await page.getByText(/Référence manuelle/).waitFor();
+  assert.equal(await page.locator(".vSlots button:enabled").count(), 1);
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   assert.equal(await page.evaluate(() => window.track.readyState), "ended");
   await page.evaluate(() => (window.delay = true));

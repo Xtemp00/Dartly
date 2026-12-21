@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { phoneFrame } from "./phone-frame.mjs";
 import { board, corners, dart } from "./board.mjs";
 import {
   geometry,
@@ -142,4 +143,78 @@ test("Vision uses the same early checkout and double bust rules as touch input",
   assert(bust.ready && bust.bust && bust.remaining === 20);
   assert.throws(() => visit(41, [double20, single20], mode), /terminée/);
   assert.throws(() => visit(40, [double20, single20], mode), /terminée/);
+});
+
+test("A fixed phone reaches ready with grain, light flicker and stabiliser jitter, then proposes the correct triple", () => {
+  const grid = geometry(corners),
+    empty = board(),
+    hit = dart(empty, grid.toImage([0, -103]), 25);
+  for (const [grain, shift, stripe] of [
+    [0, 0, 0],
+    [6, 0, 0],
+    [12, 0, 0],
+    [18, 0, 3],
+    [8, 1, 1],
+    [9, 0.3, 2],
+    [9, 1.25, 1],
+    [14, 2, 2],
+  ]) {
+    const o = new Observer(grid);
+    const simulate = (base, n) =>
+      phoneFrame(base, n, {
+        grain,
+        dx: ((n % 3) - 1) * shift,
+        dy: (n % 2) * shift,
+        exposure: ((n % 4) - 2) * 3,
+        stripe,
+      });
+    for (let i = 0; i < 16; i++) {
+      const observation = o.push(simulate(i < 8 ? empty : hit, i));
+      if (i < 8) assert.equal(observation.type, i < 3 ? "wait" : "ready");
+      if (i >= 11) {
+        assert.equal(
+          observation.hit?.label,
+          "T20",
+          "grain " + grain + " shift " + shift + " frame " + i,
+        );
+        if (grain >= 18) assert.equal(observation.auto, false);
+      }
+    }
+    o.accept();
+    for (let i = 16; i < 20; i++)
+      assert.notEqual(
+        o.push(simulate(hit, i)).type,
+        "dart",
+        "duplicate on noisy view",
+      );
+    o.remove();
+    for (let i = 20; i < 28; i++) o.push(simulate(empty, i));
+    assert.equal(o.clearing, false);
+  }
+});
+test("Inspection never auto-scores a forced setup or a single frame and never promotes it before confirmation", () => {
+  const grid = geometry(corners),
+    empty = board(),
+    hit = dart(empty, grid.toImage([0, -103]), 25);
+  const o = new Observer(grid);
+  assert.throws(() => o.inspect(empty), /confirmée/);
+  o.captureEmpty(empty);
+  assert.equal(o.inspect(empty).type, "clear");
+  assert.equal(o.count, 0);
+  const r = o.inspect(hit);
+  assert.equal(r.hit.label, "T20");
+  assert.equal(r.auto, false);
+  assert.equal(o.reference, empty);
+  assert.equal(o.push(hit).auto, false);
+  o.accept();
+  assert.equal(o.count, 1);
+  assert.equal(o.inspect(hit).type, "clear");
+  o.remove();
+  assert.throws(() => o.inspect(empty), /confirmée/);
+  o.captureEmpty(empty);
+  const masked = { ...empty, data: new Uint8ClampedArray(empty.data.length) };
+  assert.equal(o.inspect(masked).type, "blocked");
+  assert.equal(o.count, 0);
+  o.reset();
+  assert.equal(o.features, null);
 });

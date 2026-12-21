@@ -13,6 +13,8 @@ const browser = await chromium.launch({
 try {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
     hasTouch: true,
   });
   const page = await context.newPage();
@@ -86,6 +88,8 @@ try {
       "Division emblems, club crests and optional checkout rules confirmed on public site.",
     );
   }
+  await page.locator(".raceCard").waitFor();
+  await page.waitForTimeout(500);
   if (process.env.CAPTURE)
     await page.screenshot({
       path: process.env.CAPTURE + "/live-" + version + ".png",
@@ -129,6 +133,12 @@ try {
     await tap("Jouer");
     await page.getByText("501 Classique", { exact: true }).tap();
     await tap("Commencer");
+    await tap("Dicter un lancer");
+    await page.getByLabel("Zone dictée").fill("triple vingt");
+    await page.getByRole("dialog").getByText("T20 · 60 pts").waitFor();
+    await tap("Fermer la dictée");
+    assert.equal(await page.locator(".pin").count(), 0);
+    console.log("Simulated iPhone dictation input and cancel OK.");
     await tap("Dartly Vision");
     await page
       .getByRole("button", { name: "Activer la caméra", exact: true })
@@ -188,6 +198,8 @@ try {
       await page.screenshot({
         path: process.env.CAPTURE + "/live-vision-score.png",
       });
+    await tap("Analyser le lancer");
+    await page.getByText(/À confirmer/).waitFor();
     await tap("Ajouter");
     await tap("Quitter Vision");
     assert.equal(
