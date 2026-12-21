@@ -1,5 +1,13 @@
 # Historique des versions
 
+## [0.13.0] — Club, profils et fantômes
+
+- Choisis qui peut consulter ton profil, publier tes défis dans le fil ou affronter ton fantôme. La présence en ligne et le partage des volées sont désactivés par défaut.
+- Retrouve les records de tes amis, tes réactions, le bilan de vos duels et une revanche en un geste. Les ligues privées proposent huit blasons originaux.
+- Rejoue un défi terminé contre ton fantôme depuis le classement. Depuis le fil, joue contre un ami qui partage ses scores. Les parties restent libres.
+- Modifie ton mot de passe dans le profil. Les autres sessions sont fermées et l’ancien code de secours est invalidé. Pense à en générer un nouveau.
+- Ces ajouts utilisent les tables existantes sur Netlify. Les tests vérifient les autorisations, les appareils déconnectés et la conservation des équipements.
+
 ## [0.12.0] — Coach et entraînements
 
 - Le 1001 rejoint les modes classiques. En partie libre, choisis une finition sur double ou une finition libre en 301, 501, 701 et 1001. Les défis classés gardent leurs règles.

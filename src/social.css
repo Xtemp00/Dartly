@@ -1,0 +1,181 @@
+.privacy,
+.rivalry {
+  margin: 18px auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  text-align: left;
+  background: #13121c;
+  padding: 14px;
+}
+.privacy summary,
+.rivalry summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: #d4beff;
+  font-weight: 650;
+}
+.privacy label {
+  justify-content: flex-start;
+  align-items: flex-start;
+  font-size: 14px;
+}
+.privacy input {
+  flex-shrink: 0;
+}
+.privacy small {
+  line-height: 1.55;
+}
+.crests {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+  margin: 12px auto;
+}
+.crests button {
+  padding: 7px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: #292536;
+  transition: background 0.2s;
+}
+.crests img {
+  width: 100%;
+  max-width: 60px;
+  display: block;
+  margin: auto;
+  transition: transform 0.25s cubic-bezier(0.15, 1.56, 0.54, 1);
+}
+.crests button[aria-pressed="true"],
+.reactions button[aria-pressed="true"] {
+  border-color: var(--green);
+  background: #c0fa4023;
+}
+.crests button[aria-pressed="true"] img {
+  transform: translateY(-3px) rotate(-6deg);
+}
+.rivalry,
+.leagueTitle {
+  background:
+    radial-gradient(closest-side at 12% 40%, #974af969, transparent),
+    repeating-linear-gradient(124deg, #ffffff06 1px, transparent 1px 14px),
+    linear-gradient(110deg, #352853, #1d1b32);
+  border: 1px solid #554179;
+}
+.leagueTitle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 16px;
+  margin: 16px 0;
+}
+.leagueTitle small,
+.duelScore b {
+  color: var(--green);
+}
+.leagueTitle h3 {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 23px;
+}
+.leagueTitle img {
+  width: 60px;
+  filter: drop-shadow(0 5px 6px #0005);
+}
+.duelScore {
+  display: flex;
+  gap: 8px;
+  margin: 12px auto;
+}
+.duelScore div {
+  flex: 1;
+  background: #100d2090;
+  border-radius: 12px;
+  padding: 8px;
+  text-align: center;
+  font-size: 12px;
+}
+.duelScore b {
+  display: block;
+  font-size: 22px;
+}
+.club .listItem button.playerLink {
+  color: #c3aaff;
+  padding: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.moment {
+  background: #12121a;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.friendResult,
+.reactions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+.friendResult img {
+  width: 42px;
+}
+.friendResult div {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.friendResult small {
+  display: block;
+  margin-top: 3px;
+}
+.friendResult strong {
+  font-size: 14px;
+  color: var(--green);
+  max-width: 36%;
+}
+.reactions {
+  gap: 7px;
+  justify-content: flex-end;
+  margin-top: 9px;
+}
+.reactions small {
+  margin-right: auto;
+  color: #ffd780;
+}
+.reactions button {
+  background: #292536;
+  border: 1px solid transparent;
+  padding: 8px;
+  border-radius: 11px;
+  width: 44px;
+  height: 42px;
+}
+@media (max-width: 550px) {
+  .crests {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .crests img {
+    width: 38px;
+  }
+}
+.players > div.shadowScore {
+  background: linear-gradient(112deg, #18333c, #1c2633);
+  border: 1px dashed #88e6eb90;
+}
+.players .shadowScore svg {
+  vertical-align: middle;
+}
+.players .shadowScore b {
+  color: #8cfaff;
+  animation: ghostScore 0.35s ease-out;
+}
+@keyframes ghostScore {
+  from {
+    transform: translateY(-7px);
+    opacity: 0.2;
+  }
+}

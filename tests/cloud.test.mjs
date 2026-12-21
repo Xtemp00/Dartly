@@ -106,13 +106,58 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
   assert.equal((await b(route + "?friends=1")).count, 1);
   const clubCall = (f, owner, action, data = {}, status = 200) =>
     f("club", { owner, action, ...data }, status);
-  const { code } = await clubCall(a, A.id, "create", { title: "Friday" });
+  await clubCall(a, A.id, "create", { title: "Friday", crest: 8 }, 400);
+  const { code } = await clubCall(a, A.id, "create", {
+    title: "Friday",
+    crest: 5,
+  });
   await clubCall(b, B.id, "table", { code }, 403);
   assert.equal((await clubCall(b, B.id, "join", { code })).league, code);
   assert.equal((await clubCall(b, B.id, "table", { code })).rows[0].points, 5);
   await clubCall(b, B.id, "react", { other: A.id, day, emoji: "🔥" });
   assert.equal((await clubCall(a, A.id, "list")).reactions.length, 1);
   assert((await clubCall(b, B.id, "profile", { other: A.id })).hidden);
+  const pref = (setting, visible, status) =>
+    clubCall(a, A.id, "preference", { setting, visible }, status);
+  assert.equal((await clubCall(b, B.id, "list")).leagues[0].crest, 5);
+  assert.equal((await clubCall(b, B.id, "list")).feed[0].emoji, "🔥");
+  const ghost = (status) =>
+    clubCall(b, B.id, "ghost", { other: A.id, day }, status);
+  await ghost(403);
+  await pref("ghost", true);
+  assert.equal((await clubCall(b, B.id, "list")).feed[0].ghost, true);
+  const replay = await ghost(200);
+  assert.deepEqual(Object.keys(replay).sort(), [
+    "mode",
+    "name",
+    "result",
+    "scores",
+  ]);
+  assert.equal(replay.scores.length, scores.length);
+  assert.equal(replay.scores.at(-1), m.rounds ? m.rounds * 60 : 0);
+  await pref("feed", false);
+  await ghost(403);
+  assert.equal((await clubCall(b, B.id, "list")).feed.length, 0);
+  await clubCall(b, B.id, "react", { other: A.id, day, emoji: "👏" }, 403);
+  await pref("seen", true, 400);
+  await pref("online", true);
+  await clubCall(a, A.id, "presence");
+  assert.equal((await b("state")).links[0].online, true);
+  await clubCall(a, A.id, "style", {
+    style: { prefs: { feed: true }, vault: {} },
+  });
+  const me = (await a("state")).user;
+  assert.equal(me.prefs.feed, false);
+  assert.equal(me.prefs.crests, undefined);
+  assert.equal(me.look.prefs, undefined);
+  assert.equal((await clubCall(a, A.id, "list")).leagues[0].crest, 5);
+  await pref("friends", true);
+  const friendProfile = await clubCall(b, B.id, "profile", { other: A.id });
+  assert.equal(friendProfile.stats.total, 1);
+  assert.equal(friendProfile.look.prefs, undefined);
+  assert.equal(friendProfile.look.vault, undefined);
+  await pref("online", false);
+  assert.equal((await b("state")).links[0].online, false);
   await clubCall(a, A.id, "visibility", { visible: true });
   assert.equal(
     (await clubCall(b, B.id, "profile", { other: A.id })).stats.total,
@@ -152,8 +197,13 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
     (await clubCall(b, B.id, "profile", { other: A.id })).name,
     rename.name,
   );
+  await clubCall(a, A.id, "visibility", { visible: false });
+  await pref("feed", true);
   await a("friends", { owner: A.id, action: "remove", name: B.name });
+  assert((await clubCall(b, B.id, "profile", { other: A.id })).hidden);
+  assert.equal((await clubCall(a, A.id, "list")).reactions.length, 0);
   assert.equal((await b("state")).links.length, 0);
+  await ghost(403);
   await a("logout", {});
   assert.equal((await a("state")).user, null);
   await a("auth/login", credentials, 401);
@@ -179,6 +229,56 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
   await c("auth/verify", { email, ticket, code: pin });
   await c("auth/verify", { email, ticket, code: pin }, 400);
   assert.equal((await c("state")).user.name, "TestC");
+  const C = (await c("state")).user;
+  const second = client();
+  await second("auth/login", { email, password: credentials.password });
+  const reset = {
+    owner: C.id,
+    password: credentials.password,
+    action: "password",
+    next: "Fictional-5678",
+  };
+  const old = await c("security", { ...reset, action: "backup" });
+  await c("security", { ...reset, next: "short" }, 400);
+  await c("security", { ...reset, password: "badpassword" }, 400);
+  await c("security", reset);
+  assert.equal((await c("state")).user.id, C.id);
+  assert.equal((await second("state")).user, null);
+  await second(
+    "auth/recover",
+    { name: C.name, password: credentials.password, backup: old.backup },
+    400,
+  );
+  await second("auth/login", { email, password: credentials.password }, 401);
+  await second("auth/login", { email, password: reset.next });
+  const match = await clubCall(c, C.id, "duel", { mode: "301" });
+  await clubCall(b, B.id, "join", { code: match.code });
+  for (const [f, owner, turns] of [
+    [c, C.id, [180, 121]],
+    [b, B.id, [1, 180, 120]],
+  ]) {
+    await f("game", {
+      ...game,
+      owner,
+      duel: match.code,
+      mode: "301",
+      day: null,
+      id: "headtohead",
+      turns: turns.map((value) => ({ value, darts: 3 })),
+    });
+  }
+  const both = await clubCall(b, B.id, "profile", { other: C.id });
+  assert.equal(both.hidden, true);
+  assert.equal(both.versus.loss, 1);
+  assert.equal(
+    (await clubCall(c, C.id, "profile", { other: B.id })).versus.win,
+    1,
+  );
+  assert.equal(
+    (await clubCall(a, A.id, "profile", { other: B.id })).versus,
+    null,
+  );
+  await clubCall(b, B.id, "duel", { mode: "301", other: C.id }, 400);
   const { key } = await a("mobile", { owner: A.id, action: "key" });
   assert.equal(key.length, 87);
   await a("mobile", {

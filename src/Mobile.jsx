@@ -204,9 +204,31 @@ export function Security({ state, finish, go, recover }) {
     [name, edit] = useState(""),
     [backup, key] = useState(""),
     [message, set] = useState(""),
-    [removing, remove] = useState(false);
+    [kind, choose] = useState("backup"),
+    [next, change] = useState(""),
+    [repeat, confirmNext] = useState(""),
+    [busy, wait] = useState(false);
+  const changing = kind === "password",
+    removing = kind === "delete";
+  function reset(value) {
+    choose(value);
+    key("");
+    set("");
+    edit("");
+    secret("");
+    change("");
+    confirmNext("");
+  }
+
   async function action(e) {
     e.preventDefault();
+    if (busy) return;
+    if (changing && next !== repeat) {
+      set("Les mots de passe ne correspondent pas.");
+      return;
+    }
+    wait(true);
+    set("");
     try {
       const owner = state.user?.id;
       if (recover) {
@@ -224,7 +246,8 @@ export function Security({ state, finish, go, recover }) {
       const r = await api("security", {
         owner,
         password,
-        action: removing ? "delete" : "backup",
+        action: kind,
+        next: changing ? next : undefined,
         confirm: name,
       });
       if (removing) {
@@ -239,18 +262,50 @@ export function Security({ state, finish, go, recover }) {
         localStorage.removeItem(cached);
         await finish();
         go("home");
-      } else key(r.backup);
+      } else if (changing) {
+        reset("backup");
+        set(
+          "Mot de passe modifié. Les autres appareils ont été déconnectés. Génère un nouveau code de secours.",
+        );
+      } else {
+        key(r.backup);
+        secret("");
+      }
     } catch (e) {
       set(e.message);
+    } finally {
+      wait(false);
     }
   }
   return (
     <>
       <h2>{recover ? "Récupérer mon compte" : "Sécurité"}</h2>
+      {!recover && (
+        <div className="tabs">
+          <button
+            disabled={busy}
+            className={kind === "backup" ? "on" : ""}
+            onClick={() => reset("backup")}
+          >
+            Code de secours
+          </button>
+          <button
+            disabled={busy}
+            className={changing ? "on" : ""}
+            onClick={() => reset("password")}
+          >
+            Mot de passe
+          </button>
+        </div>
+      )}
       <p>
-        {recover
-          ? "Utilise ton code de secours pour définir un nouveau mot de passe."
-          : "Génère un code à conserver hors de Dartly. Chaque nouveau code remplace le précédent. Il te permettra de réinitialiser ton mot de passe une fois."}
+        {changing
+          ? "Les autres appareils seront déconnectés et ton ancien code de secours sera invalidé."
+          : removing
+            ? "Cette suppression est définitive."
+            : recover
+              ? "Utilise ton code de secours pour définir un nouveau mot de passe."
+              : "Génère un code à conserver hors de Dartly. Chaque nouveau code remplace le précédent. Il te permettra de réinitialiser ton mot de passe une fois."}
       </p>
       <form onSubmit={action}>
         {(recover || removing) && (
@@ -284,12 +339,42 @@ export function Security({ state, finish, go, recover }) {
             onChange={(e) => secret(e.target.value)}
           />
         </label>
-        <button className="primary wide">
-          {recover
-            ? "Réinitialiser"
-            : removing
-              ? "Supprimer définitivement"
-              : "Générer mon code"}
+        {changing && (
+          <>
+            <label>
+              Nouveau mot de passe
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={next}
+                required
+                minLength={8}
+                maxLength={128}
+                onChange={(e) => change(e.target.value)}
+              />
+            </label>
+            <label>
+              Confirme le nouveau mot de passe
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={repeat}
+                required
+                minLength={8}
+                maxLength={128}
+                onChange={(e) => confirmNext(e.target.value)}
+              />
+            </label>
+          </>
+        )}
+        <button disabled={busy} className="primary wide">
+          {changing
+            ? "Modifier mon mot de passe"
+            : recover
+              ? "Réinitialiser"
+              : removing
+                ? "Supprimer définitivement"
+                : "Générer mon code"}
         </button>
       </form>
       {message && <p role="alert">{message}</p>}
@@ -299,7 +384,11 @@ export function Security({ state, finish, go, recover }) {
         </p>
       )}
       {!recover && (
-        <button className="link wide" onClick={() => remove(!removing)}>
+        <button
+          className="link wide"
+          disabled={busy}
+          onClick={() => reset(removing ? "backup" : "delete")}
+        >
           {removing ? "Annuler" : "Supprimer mon compte"}
         </button>
       )}

@@ -33,6 +33,18 @@ Les coffres contiennent un équipement et des pièces. Un doublon donne en plus 
 
 <img src="docs/boutique.png" width="300" alt="Catalogue de fléchettes"> <img src="docs/coffres.png" width="300" alt="Coffres et conditions d’obtention">
 
+## Club et confidentialité
+
+Dans **Amis → Mon club**, consulte les réactions et les records du fil, crée une ligue privée avec son blason et lance un duel en 24 h. Touche le nom de ton adversaire pour voir votre bilan ou choisis **Revanche** pour défier à nouveau un ami. Les deux participants voient leurs duels communs même si les profils sont privés. Les ligues se rejoignent avec un code privé, un lien ou son QR. Ne transmets l’invitation qu’aux membres souhaités.
+
+Dans le profil, déplie **Confidentialité et activité**. Les statistiques sont privées par défaut. Tu peux les réserver aux amis ou les ouvrir à tous les joueurs connectés. Les résultats des défis sont publics et apparaissent par défaut dans le fil de tes amis. Tu peux couper la publication dans le fil et les réactions. L’indicateur de présence est facultatif. Il signale les trois dernières minutes d’activité, sans révéler l’heure de ta dernière visite.
+
+Depuis le classement d’un défi terminé, choisis **Affronter mon fantôme**. Pour proposer ton fantôme à tes amis depuis leur fil, active le partage des défis et **Fantôme entre amis**. L’autre joueur reçoit uniquement les scores de tes volées, ton pseudo, le mode et le résultat. Cette copie reste utilisable pendant la partie, y compris si elle est en pause. Le serveur vérifie l’amitié et les réglages à chaque nouveau départ. Les coordonnées et les coéquipiers restent privés.
+
+Dans **Sécurité et code de secours**, le changement de mot de passe demande le mot de passe actuel et déconnecte les autres appareils. Génère ensuite un nouveau code de secours, car l’ancien est invalidé. Ces services de compte et de club utilisent l’API Netlify.
+
+<img src="docs/club.png" width="300" alt="Choix du blason dans le club">
+
 ## Modifier son pseudo
 
 Ouvre ton profil en touchant ton avatar, puis **Modifier mon pseudo**. Indique un pseudo disponible de 3 à 18 caractères (lettres sans accent, chiffres, tiret ou tiret bas), confirme avec ton mot de passe actuel et touche **Enregistrer**. Sur le site, utilise ensuite ce nouveau pseudo pour te connecter ou récupérer ton compte. Les amis et les classements affichent le nouveau nom à leur prochaine actualisation. Les feuilles des parties terminées conservent les noms de l’époque.
@@ -53,7 +65,7 @@ Dans **Jouer**, sélectionne un mode. Touche chaque zone atteinte ou maintiens l
 
 - Les statistiques se filtrent par période et par mode. Ouvre la jauge de niveau pour consulter les 81 succès et changer de cible ou de fléchettes.
 - Les entraînements comprennent Cricket, Shanghai, Killer, Around the Clock, Bob’s 27, les doubles, les finitions et le défi du week-end. Un tournoi en 301 accepte quatre ou huit personnes et reste sur cet appareil.
-- Sur Netlify, **Amis** regroupe les duels de 24 h, les ligues privées et les réactions. Les invitations fonctionnent par code, lien et QR code. Seuls les titulaires de compte qui activent leur profil public partagent leurs statistiques détaillées. Les classements des défis restent publics.
+- Sur Netlify, **Amis** regroupe les duels de 24 h, les ligues privées et les réactions. Les invitations fonctionnent par code, lien et QR code. Les classements des défis restent publics.
 - Les points de classement périodique valent 5, 3 et 2 pour les trois premières places de chaque défi et 1 pour les autres. Le classement d’une ligue se calcule entre ses membres.
 
 ## Course du week-end et collection

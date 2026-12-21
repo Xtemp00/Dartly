@@ -1,10 +1,21 @@
+import { ghostMatch } from "./ghost.js";
+import { Ghost } from "lucide-react";
+import {
+  crests,
+  defaultPrefs,
+  options,
+  duelModes,
+  resultNames,
+  outcome,
+} from "./social.js";
+import "./social.css";
 import { badgeTitle, frameStyle } from "./catalog.js";
 import React, { useEffect, useRef, useState } from "react";
 import { Crown, Copy, Swords, RefreshCw } from "lucide-react";
 import { api, date } from "./ui.jsx";
 import { Medals } from "./Progress.jsx";
 import { picture, titles, awards } from "./progress.js";
-import { metric, modes, daily } from "./game.js";
+import { metric, modes } from "./game.js";
 
 export const inviteCode = () =>
   location.hash.match(/^#join=([a-f0-9]{16})$/)?.[1] || "";
@@ -55,6 +66,34 @@ export function Compare({ user, other, info }) {
   return (
     <>
       <h2>{p.name}</h2>
+      {p.versus && (
+        <div className="rivalry">
+          <h3>Vos duels</h3>
+          <div className="duelScore">
+            {["win", "draw", "loss"].map((key) => (
+              <div key={key}>
+                <b>{p.versus[key]}</b>
+                {resultNames[key]}
+                {p.versus[key] > 1 ? "s" : ""}
+              </div>
+            ))}
+          </div>
+          <details>
+            <summary>Dernières confrontations</summary>
+            {p.versus.recent.map((d, i) => (
+              <div className="listItem" key={i}>
+                <div>
+                  {modes[d.mode].title}
+                  <small>{resultNames[outcome(d)]}</small>
+                </div>
+                <b>
+                  {d.mine} · {d.theirs}
+                </b>
+              </div>
+            ))}
+          </details>
+        </div>
+      )}
       {p.hidden ? (
         <p>Ce joueur garde ses statistiques privées.</p>
       ) : (
@@ -89,41 +128,91 @@ export function Compare({ user, other, info }) {
               <b>{info.stats[k] ?? "—"}</b>
             </div>
           ))}
+          <div className="listItem">
+            <div>Week-ends gagnés</div>
+            <b>{p.cups}</b>
+            <b>{info.prizes.length}</b>
+          </div>
+          <div className="listItem">
+            <div>Succès</div>
+            <b>{p.unlocked.filter(Boolean).length}</b>
+            <b>{info.unlocked.filter(Boolean).length}</b>
+          </div>
           <Medals unlocked={p.unlocked} />
         </>
       )}
     </>
   );
 }
+export function usePresence(state) {
+  const id = state?.user?.id,
+    enabled = state?.cloud && state.user?.prefs?.online && !state.offline;
+  useEffect(() => {
+    if (!enabled) return;
+    const ping = () => {
+      if (!document.hidden && navigator.onLine)
+        call({ id }, "presence").catch(() => {});
+    };
+    ping();
+    const timer = setInterval(ping, 120000);
+    document.addEventListener("visibilitychange", ping);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", ping);
+    };
+  }, [id, enabled]);
+}
 export function Visibility({ state, load }) {
-  const [message, set] = useState("");
+  const [message, set] = useState(""),
+    [busy, wait] = useState(false);
+  const items = {
+    public: [
+      "Profil public",
+      "Les joueurs connectés pourront comparer tes statistiques et tes succès aux leurs.",
+    ],
+    ...options,
+  };
+  const prefs = {
+    ...defaultPrefs,
+    ...state.user.prefs,
+    public: state.user.public_stats,
+  };
   return (
-    <>
-      <label className="visibility">
-        <input
-          type="checkbox"
-          checked={!!state.user.public_stats}
-          onChange={async (e) => {
-            try {
-              await call(state.user, "visibility", {
-                visible: e.target.checked,
-              });
-              await load();
-            } catch (e) {
-              set(e.message);
+    <details className="privacy">
+      <summary>Confidentialité et activité</summary>
+      {Object.entries(items).map(([setting, [title, help]]) => (
+        <label key={setting} className="visibility">
+          <input
+            type="checkbox"
+            disabled={busy || (setting === "friends" && prefs.public)}
+            checked={
+              !!prefs[setting] || (setting === "friends" && prefs.public)
             }
-          }}
-        />
-        <span>
-          Profil public
-          <small>
-            Les joueurs connectés pourront comparer tes statistiques et tes
-            succès aux leurs.
-          </small>
-        </span>
-      </label>
-      {message && <p>{message}</p>}
-    </>
+            onChange={async (e) => {
+              wait(true);
+              set("");
+              try {
+                await call(
+                  state.user,
+                  setting === "public" ? "visibility" : "preference",
+                  { setting, visible: e.target.checked },
+                );
+                await load();
+              } catch (e) {
+                set(e.message);
+              } finally {
+                wait(false);
+              }
+            }}
+          />
+          <span>
+            {title}
+            <small>{help}</small>
+          </span>
+        </label>
+      ))}
+      {message && <p role="alert">{message}</p>}
+    </details>
   );
 }
 export function Standings({ user, modal, code }) {
@@ -197,6 +286,7 @@ export function Club({ state, modal, start }) {
     [tab, pick] = useState(inviteCode() ? 1 : 0),
     [code, change] = useState(inviteCode),
     [title, name] = useState(""),
+    [crest, emblem] = useState(0),
     [mode, choose] = useState("count"),
     [opponent, target] = useState(""),
     [notice, warn] = useState(""),
@@ -208,6 +298,7 @@ export function Club({ state, modal, start }) {
     warn("");
     try {
       const r = await call(user, action, options);
+      if (action === "ghost") return start(ghostMatch(r, user));
       set(action === "list" ? r : await call(user, "list"));
       if (action === "join") {
         history.replaceState(null, "", location.pathname);
@@ -220,7 +311,9 @@ export function Club({ state, modal, start }) {
         name("");
         show(r.code);
       }
-      if ((action === "duel" && !opponent) || action === "create")
+      if (action === "duel" && options.other)
+        warn("Duel envoyé. Vous avez 24 h pour jouer.");
+      if ((action === "duel" && !options.other) || action === "create")
         modal({ type: "invite", code: r.code });
       if (action === "react") warn("Réaction envoyée !");
     } catch (e) {
@@ -294,7 +387,7 @@ export function Club({ state, modal, start }) {
               value={mode}
               onChange={(e) => choose(e.target.value)}
             >
-              {["count", "501", "301", "sprint", "701"].map((m) => (
+              {duelModes.map((m) => (
                 <option key={m} value={m}>
                   {modes[m].title}
                 </option>
@@ -329,12 +422,11 @@ export function Club({ state, modal, start }) {
             const end = new Date(d.expires),
               expired = end <= new Date(),
               ready = d.mine != null && d.theirs != null;
+            const other = d.creator === user.id ? d.opponent : d.creator;
+            const canReplay =
+              ready && links.some((l) => l.accepted && l.id === other);
             const result = ready
-              ? d.mine === d.theirs
-                ? "Égalité"
-                : d.mine > d.theirs === !!modes[d.mode].rounds
-                  ? "Victoire"
-                  : "Défaite"
+              ? resultNames[outcome(d)]
               : expired
                 ? "Expiré"
                 : "Fin le " +
@@ -347,13 +439,31 @@ export function Club({ state, modal, start }) {
             return (
               <div className="listItem" key={d.code}>
                 <div>
-                  {d.creator === user.id ? d.guest || "En attente" : d.host} ·{" "}
-                  {modes[d.mode].title}
+                  {other ? (
+                    <button
+                      className="playerLink"
+                      onClick={() => modal({ type: "compare", other })}
+                    >
+                      {d.creator === user.id ? d.guest : d.host}
+                    </button>
+                  ) : (
+                    "En attente"
+                  )}{" "}
+                  · {modes[d.mode].title}
                   <small>{result}</small>
                   <small>
                     Toi {d.mine ?? "—"} · Adversaire {d.theirs ?? "—"}
                   </small>
                 </div>
+                {canReplay && (
+                  <button
+                    className="chip selected"
+                    disabled={busy}
+                    onClick={() => act("duel", { mode: d.mode, other })}
+                  >
+                    Revanche
+                  </button>
+                )}
                 {!expired && !d.opponent && (
                   <button
                     className="link"
@@ -389,11 +499,22 @@ export function Club({ state, modal, start }) {
             Une ligue privée rassemble les scores des défis quotidiens. Donne le
             code uniquement aux joueurs invités.
           </p>
+          <div role="group" aria-label="Blason de la ligue" className="crests">
+            {crests.map((c, i) => (
+              <button
+                key={c}
+                aria-pressed={i === crest}
+                onClick={() => emblem(i)}
+              >
+                <img alt={c} src={"/club/" + i + ".svg"} />
+              </button>
+            ))}
+          </div>
           <form
             className="featureRow"
             onSubmit={(e) => {
               e.preventDefault();
-              act("create", { title });
+              act("create", { title, crest });
             }}
           >
             <input
@@ -442,6 +563,18 @@ export function Club({ state, modal, start }) {
                   </button>
                 )}
               </div>
+              <div className="leagueTitle">
+                <img
+                  src={"/club/" + current.crest + ".svg"}
+                  alt={crests[current.crest]}
+                />
+                <div>
+                  <small>
+                    {current.size} membre{current.size > 1 ? "s" : ""}
+                  </small>
+                  <h3>{current.title}</h3>
+                </div>
+              </div>
               <Standings user={user} modal={modal} code={current.code} />
             </>
           )}
@@ -457,23 +590,45 @@ export function Club({ state, modal, start }) {
             <p>Les défis de tes amis apparaîtront ici.</p>
           ) : (
             data.feed.map((r) => (
-              <div className="listItem" key={r.id + "-" + r.day}>
-                <div>
-                  {r.name} · {date(r.day, true)}
-                  <small>{metric(daily(r.day, state.epoch), r.result)}</small>
+              <article className="moment" key={r.id + "-" + r.day}>
+                <button
+                  className="friendResult"
+                  onClick={() => modal({ type: "compare", other: r.id })}
+                >
+                  <img alt="" src={picture(r.avatar)} />
+                  <div>
+                    <b>{r.name}</b>
+                    <small>
+                      {modes[r.mode].title} · {date(r.day, true)}
+                    </small>
+                  </div>
+                  <strong>{metric(r.mode, r.result)}</strong>
+                </button>
+                <div className="reactions">
+                  {r.record && <small>Record en défi</small>}
+                  {["👏", "🔥", "🎯"].map((emoji) => (
+                    <button
+                      key={emoji}
+                      aria-pressed={r.emoji === emoji}
+                      disabled={busy}
+                      onClick={() =>
+                        act("react", { other: r.id, day: r.day, emoji })
+                      }
+                    >
+                      {emoji}
+                    </button>
+                  ))}
                 </div>
-                {["👏", "🔥", "🎯"].map((emoji) => (
+                {r.ghost && (
                   <button
-                    key={emoji}
+                    className="link wide"
                     disabled={busy}
-                    onClick={() =>
-                      act("react", { other: r.id, day: r.day, emoji })
-                    }
+                    onClick={() => act("ghost", { day: r.day, other: r.id })}
                   >
-                    {emoji}
+                    <Ghost size={18} /> Affronter son fantôme
                   </button>
-                ))}
-              </div>
+                )}
+              </article>
             ))
           )}
         </>

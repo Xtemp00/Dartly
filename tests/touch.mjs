@@ -167,10 +167,37 @@ try {
   await snap("qr");
   await press("Fermer");
   await press("Ligues");
+  await press("Flamme");
   await page.getByPlaceholder("Nom de ligue").fill("Les amis");
   await press("Créer");
   await page.locator("canvas").waitFor();
   await press("Fermer");
+  await page.locator('.leagueTitle img[alt="Flamme"]').waitFor();
+  await page.locator(".club").evaluate((el) => el.scrollIntoView());
+  await page.waitForTimeout(360);
+  await snap("league13");
+  assert(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await press("Mon profil");
+  await page.getByText("Confidentialité et activité").click();
+  const status = page.getByRole("checkbox", { name: /Présence en ligne/ });
+  assert.equal(await status.isChecked(), false);
+  await status.click();
+  await page.locator(".privacy input:checked").nth(1).waitFor();
+  await snap("privacy13");
+  await press("Sécurité et code de secours");
+  await press("Mot de passe");
+  const fields = page.locator("input[type=password]");
+  await fields.nth(0).fill("fictional-pass-12");
+  await fields.nth(1).fill("fictional-pass-13");
+  await fields.nth(2).fill("fictional-pass-13");
+  await press("Modifier mon mot de passe");
+  await page.getByText(/Mot de passe modifié/).waitFor();
+  await press("Fermer");
+  console.log("Club badge, presence opt-in, password rotation OK");
   await press("Jouer");
   await page.getByText("Cricket", { exact: true }).click();
   await press("Commencer");
@@ -256,6 +283,15 @@ try {
     await dialog.evaluate((el) => el.scrollWidth > el.clientWidth),
     false,
   );
+  await click("Fermer");
+  await picker.selectOption(String(day - 1));
+  await click("Affronter mon fantôme");
+  await calendar.locator(".shadowScore").waitFor();
+  for (let i = 0; i < 3; i++) await click("Raté");
+  await click("Valider");
+  await calendar.locator(".shadowScore").getByText("-60 pts").waitFor();
+  if (process.env.CAPTURE)
+    await calendar.screenshot({ path: process.env.CAPTURE + "/ghost13.png" });
   await calendar.close();
   console.log(
     "Calendar navigation, carry-over, scores and archived ranking OK",
