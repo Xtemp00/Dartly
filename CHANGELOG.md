@@ -1,5 +1,12 @@
 # Historique des versions
 
+## [0.15.0] — 200 succès et événements
+
+- La collection passe de 81 à 200 succès illustrés, avec cinq raretés et neuf secrets. Les anciennes médailles conservent leurs identifiants. L’historique des parties compte, selon les informations effectivement saisies.
+- Les défis de la Saint-Patrick, d’Halloween, de l’Avent et de Noël débloquent dix avatars saisonniers. Une fois obtenus, ils restent équipables après l’événement.
+- Suis l’objectif de la communauté et les dix premiers du championnat. Le premier week-end de chaque mois, le défi quotidien vaut 150 XP. Les pièces ne sont pas multipliées.
+- Les récompenses sont calculées depuis les parties validées, sans migration. Les nouveaux tests couvrent les conditions secrètes, les changements d’année, les avatars et le rendu sur téléphone.
+
 ## [0.14.0] — Saisons, calendrier et courses
 
 - Les défis quotidiens alimentent six divisions mensuelles illustrées, de Bronze à Légende. Suis ton rival, tes records classés, les podiums et tes trophées depuis **Classement**.

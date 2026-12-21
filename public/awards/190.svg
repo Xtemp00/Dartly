@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+ <title>Haut du podium</title>
+ <defs>
+ <linearGradient id="metal" x2=".35" y2="1"><stop stop-color="#ecfbff"/><stop offset=".23" stop-color="#83d2fc"/><stop offset=".45" stop-color="#ecfbff"/><stop offset=".6" stop-color="#83d2fc"/><stop offset=".85" stop-color="#2b4470"/><stop offset="1" stop-color="#83d2fc"/></linearGradient>
+ <radialGradient id="gem" cx=".35" cy=".14" r=".92"><stop stop-color="#ffda56"/><stop offset=".43" stop-color="#f45822"/><stop offset=".85" stop-color="#470e2b"/><stop offset="1" stop-color="#f45822"/></radialGradient>
+ <linearGradient id="gloss" x2=".75" y2="1"><stop stop-color="white" stop-opacity=".6"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <g id="mark" transform="translate(66 61) scale(2.84)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"></path><path d="M11 12 5.12 2.2"></path><path d="m13 12 5.88-9.8"></path><path d="M8 7h8"></path><circle cx="12" cy="17" r="5"></circle><path d="M12 18v-2h-.5"></path></g>
+ <g id="side">
+ <path d="M64 120 33 185 70 177 84 197 103 151Z" fill="url(#gem)" stroke="#83d2fc" stroke-width="3"/>
+ </g></defs>
+ <use href="#side"/><use href="#side" transform="translate(200 0) scale(-1 1)"/>
+ <polygon points="126.6,13.2 169.6,44.5 186,95 169.6,145.5 126.6,176.8 73.4,176.8 30.4,145.5 14,95 30.4,44.5 73.4,13.2" transform="translate(0 6)" fill="#2b4470" stroke="#470e2b" stroke-width="9" stroke-linejoin="round"/>
+ <polygon points="126.6,13.2 169.6,44.5 186,95 169.6,145.5 126.6,176.8 73.4,176.8 30.4,145.5 14,95 30.4,44.5 73.4,13.2" fill="url(#metal)" stroke="url(#metal)" stroke-width="6" stroke-linejoin="round"/>
+ <polygon points="126.6,13.2 169.6,44.5 160.7,50.9 123.2,23.7" fill="#83d2fc" opacity=".60"/><polygon points="169.6,44.5 186,95 175,95 160.7,50.9" fill="#ecfbff" opacity=".60"/><polygon points="186,95 169.6,145.5 160.7,139.1 175,95" fill="#83d2fc" opacity=".60"/><polygon points="169.6,145.5 126.6,176.8 123.2,166.3 160.7,139.1" fill="#2b4470" opacity=".60"/><polygon points="126.6,176.8 73.4,176.8 76.8,166.3 123.2,166.3" fill="#83d2fc" opacity=".60"/><polygon points="73.4,176.8 30.4,145.5 39.3,139.1 76.8,166.3" fill="#ecfbff" opacity=".60"/><polygon points="30.4,145.5 14,95 25,95 39.3,139.1" fill="#83d2fc" opacity=".60"/><polygon points="14,95 30.4,44.5 39.3,50.9 25,95" fill="#2b4470" opacity=".60"/><polygon points="30.4,44.5 73.4,13.2 76.8,23.7 39.3,50.9" fill="#83d2fc" opacity=".60"/><polygon points="73.4,13.2 126.6,13.2 123.2,23.7 76.8,23.7" fill="#ecfbff" opacity=".60"/>
+ <polygon points="123.2,23.7 160.7,50.9 175,95 160.7,139.1 123.2,166.3 76.8,166.3 39.3,139.1 25,95 39.3,50.9 76.8,23.7" fill="url(#gem)" stroke="#2b4470" stroke-width="3"/>
+ <circle cx="100" cy="95" r="63" fill="#470e2b" stroke="url(#metal)" stroke-width="3"/>
+ <circle cx="100" cy="95" r="56" fill="url(#gem)" stroke="#ffda56" stroke-width="2"/>
+ <circle cx="100" cy="95" r="60" fill="none" stroke="#ffda56" stroke-dasharray="1 9" stroke-width="3"/>
+ <path d="M47 86Q60 18 140 57Q108 57 47 108Z" fill="url(#gloss)" opacity=".55"/>
+ <use href="#mark" transform="translate(0 4)" stroke="#470e2b" stroke-width="3.3"/>
+ <use href="#mark" stroke="url(#metal)" stroke-width="2.7"/>
+ <use href="#mark" stroke="#ecfbff" stroke-width="1.15"/>
+ <g fill="url(#metal)" stroke="#2b4470" stroke-width="2"><path transform="translate(100 159)" d="M0-10 9 0 0 11 -9 0Z"/></g>
+ <path d="M0-12 3-3 12 0 3 3 0 12 -3 3 -12 0 -3-3Z" transform="translate(37 48) scale(1)" fill="white"/><path d="M0-12 3-3 12 0 3 3 0 12 -3 3 -12 0 -3-3Z" transform="translate(160 129) scale(0.63)" fill="white"/><path d="M0-12 3-3 12 0 3 3 0 12 -3 3 -12 0 -3-3Z" transform="translate(51 35) scale(0.4)" fill="white"/>
+ </svg>

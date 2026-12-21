@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+ <title>Le grand chelem</title>
+ <defs>
+ <linearGradient id="metal" x2=".35" y2="1"><stop stop-color="#fffddd"/><stop offset=".23" stop-color="#ffda54"/><stop offset=".45" stop-color="#fffddd"/><stop offset=".6" stop-color="#ffda54"/><stop offset=".85" stop-color="#a44a06"/><stop offset="1" stop-color="#ffda54"/></linearGradient>
+ <radialGradient id="gem" cx=".35" cy=".14" r=".92"><stop stop-color="#ffe892"/><stop offset=".43" stop-color="#db8319"/><stop offset=".85" stop-color="#4d1020"/><stop offset="1" stop-color="#db8319"/></radialGradient>
+ <linearGradient id="gloss" x2=".75" y2="1"><stop stop-color="white" stop-opacity=".6"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <g id="mark" transform="translate(66 61) scale(2.84)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20.341 6.484A10 10 0 0 1 10.266 21.85"></path><path d="M3.659 17.516A10 10 0 0 1 13.74 2.152"></path><circle cx="12" cy="12" r="3"></circle><circle cx="19" cy="5" r="2"></circle><circle cx="5" cy="19" r="2"></circle></g>
+ <g id="side">
+ <path d="M56 87 6 55 18 105 53 130Z" fill="url(#metal)" stroke="#a44a06" stroke-width="3"/><path d="M17 79 53 101 21 93Z M20 100 48 109 26 113Z" fill="#4d1020"/>
+ </g></defs>
+ <use href="#side"/><use href="#side" transform="translate(200 0) scale(-1 1)"/>
+ <polygon points="124.2,12.5 165,38.7 185.1,82.8 178.2,130.7 146.5,167.3 100,181 53.5,167.3 21.8,130.7 14.9,82.8 35,38.7 75.8,12.5" transform="translate(0 6)" fill="#a44a06" stroke="#4d1020" stroke-width="9" stroke-linejoin="round"/>
+ <polygon points="124.2,12.5 165,38.7 185.1,82.8 178.2,130.7 146.5,167.3 100,181 53.5,167.3 21.8,130.7 14.9,82.8 35,38.7 75.8,12.5" fill="url(#metal)" stroke="url(#metal)" stroke-width="6" stroke-linejoin="round"/>
+ <polygon points="124.2,12.5 165,38.7 156.7,45.9 121.1,23" fill="#ffda54" opacity=".60"/><polygon points="165,38.7 185.1,82.8 174.2,84.3 156.7,45.9" fill="#a44a06" opacity=".60"/><polygon points="185.1,82.8 178.2,130.7 168.2,126.2 174.2,84.3" fill="#ffda54" opacity=".60"/><polygon points="178.2,130.7 146.5,167.3 140.5,158.1 168.2,126.2" fill="#fffddd" opacity=".60"/><polygon points="146.5,167.3 100,181 100,170 140.5,158.1" fill="#ffda54" opacity=".60"/><polygon points="100,181 53.5,167.3 59.5,158.1 100,170" fill="#a44a06" opacity=".60"/><polygon points="53.5,167.3 21.8,130.7 31.8,126.2 59.5,158.1" fill="#ffda54" opacity=".60"/><polygon points="21.8,130.7 14.9,82.8 25.8,84.3 31.8,126.2" fill="#fffddd" opacity=".60"/><polygon points="14.9,82.8 35,38.7 43.3,45.9 25.8,84.3" fill="#ffda54" opacity=".60"/><polygon points="35,38.7 75.8,12.5 78.9,23 43.3,45.9" fill="#a44a06" opacity=".60"/><polygon points="75.8,12.5 124.2,12.5 121.1,23 78.9,23" fill="#ffda54" opacity=".60"/>
+ <polygon points="121.1,23 156.7,45.9 174.2,84.3 168.2,126.2 140.5,158.1 100,170 59.5,158.1 31.8,126.2 25.8,84.3 43.3,45.9 78.9,23" fill="url(#gem)" stroke="#a44a06" stroke-width="3"/>
+ <circle cx="100" cy="95" r="63" fill="#4d1020" stroke="url(#metal)" stroke-width="3"/>
+ <circle cx="100" cy="95" r="56" fill="url(#gem)" stroke="#ffe892" stroke-width="2"/>
+ <circle cx="100" cy="95" r="60" fill="none" stroke="#ffe892" stroke-dasharray="1 9" stroke-width="3"/>
+ <path d="M47 86Q60 18 140 57Q108 57 47 108Z" fill="url(#gloss)" opacity=".55"/>
+ <use href="#mark" transform="translate(0 4)" stroke="#4d1020" stroke-width="3.3"/>
+ <use href="#mark" stroke="url(#metal)" stroke-width="2.7"/>
+ <use href="#mark" stroke="#fffddd" stroke-width="1.15"/>
+ <g fill="url(#metal)" stroke="#a44a06" stroke-width="2"><path transform="translate(79 159)" d="M0-10 9 0 0 11 -9 0Z"/><path transform="translate(100 159)" d="M0-10 9 0 0 11 -9 0Z"/><path transform="translate(121 159)" d="M0-10 9 0 0 11 -9 0Z"/></g>
+ <path d="M0-12 3-3 12 0 3 3 0 12 -3 3 -12 0 -3-3Z" transform="translate(37 48) scale(1)" fill="white"/><path d="M0-12 3-3 12 0 3 3 0 12 -3 3 -12 0 -3-3Z" transform="translate(160 129) scale(0.63)" fill="white"/><path d="M0-12 3-3 12 0 3 3 0 12 -3 3 -12 0 -3-3Z" transform="translate(51 35) scale(0.4)" fill="white"/>
+ </svg>

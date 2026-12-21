@@ -38,15 +38,15 @@ test("Weekend opens Saturday and closes Monday, including Paris summer time chan
   assert(!checkEntry({ ...solo(5), names: ["A", "B"] }, sat));
   assert(!checkEntry({ ...solo(5), weekend: sat - 7 }, sat));
 });
-test("All 81 medal assets exist, old avatars are stable and only ranked games count in the race", () => {
-  assert.equal(awards.length, 81);
-  assert.equal(new Set(awards.map((a) => a.name)).size, 81);
+test("All 200 medal assets exist, old avatars are stable and only ranked games count in the race", () => {
+  assert.equal(awards.length, 200);
+  assert.equal(new Set(awards.map((a) => a.name)).size, 200);
   assert.equal(picture(9), "/medal8.webp");
   assert.equal(
     new Set(
       awards.map((a, i) => readFileSync("public" + picture(i + 1), "base64")),
     ).size,
-    81,
+    200,
   );
   const old = breakdown([]);
   assert.equal(old.xp, 0);

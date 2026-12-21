@@ -1,3 +1,4 @@
+import { Festival } from "./Festival.jsx";
 import { Season } from "./Season.jsx";
 import { Shop } from "./Shop.jsx";
 import { badgeTitle, frameStyle } from "./catalog.js";
@@ -598,6 +599,8 @@ function App() {
               }}
               close={close}
             />
+          ) : show === "festival" ? (
+            <Festival {...props} />
           ) : show === "season" ? (
             user && <Season {...props} />
           ) : show === "weekend" ? (

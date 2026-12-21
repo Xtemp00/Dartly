@@ -8,6 +8,8 @@ L'application en français sert les joueurs sur cible traditionnelle. La journé
 - [x] 0.10.0 sur main (a06ee29) avec modification du pseudo protégée par mot de passe.
 - [x] 0.11.0 publiée avec le pseudo (6cf60ad). 21 tests, parcours Chromium locaux et vérification mobile de la boutique en production. Le compte utilisé pour les essais privés était fictif et local.
 
+- [x] 0.12.0 (33b1027), 0.13.0 (f670b90) et 0.14.0 (08343ec) déployées ensemble sur le site existant. Les 30 tests et les parcours navigateur de la 0.14 ont réussi en CI. Script public, 6 emblèmes, 8 blasons, boutique, finition 1001 et cache revérifiés en session invitée.
+
 ## 0.11 · Boutique et récompenses
 
 - [x] Calculer côté serveur les DartCoins issus de l'historique, 50 par défi, 100 par succès, 300 par victoire du week-end, 500 par tranche de sept jours consécutifs. Conserver les 250 XP et les fléchettes dorées.
@@ -34,8 +36,8 @@ L'application en français sert les joueurs sur cible traditionnelle. La journé
 
 ## 0.15 · Collection et événements
 
-- [ ] 200 succès illustrés avec rareté et progression, dont des secrets, rétroactivité selon les données disponibles, identifiants historiques préservés.
-- [ ] Halloween, Noël et Avent, Saint-Patrick, week-ends double XP, championnats communautaires, collections limitées et défis collectifs configurables.
+- [x] 200 succès illustrés avec rareté et progression, dont des secrets, rétroactivité selon les données disponibles, identifiants historiques préservés.
+- [x] Halloween, Noël et Avent, Saint-Patrick, week-ends double XP, championnats communautaires, collections limitées et défis collectifs configurables.
 
 ## 0.16 · Expérience de jeu
 

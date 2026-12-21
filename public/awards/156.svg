@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+ <title>Quart de tour</title>
+ <defs>
+ <linearGradient id="metal" x2=".35" y2="1"><stop stop-color="#ecfbff"/><stop offset=".23" stop-color="#83d2fc"/><stop offset=".45" stop-color="#ecfbff"/><stop offset=".6" stop-color="#83d2fc"/><stop offset=".85" stop-color="#2b4470"/><stop offset="1" stop-color="#83d2fc"/></linearGradient>
+ <radialGradient id="gem" cx=".35" cy=".14" r=".92"><stop stop-color="#adc4ff"/><stop offset=".43" stop-color="#544af0"/><stop offset=".85" stop-color="#131553"/><stop offset="1" stop-color="#544af0"/></radialGradient>
+ <linearGradient id="gloss" x2=".75" y2="1"><stop stop-color="white" stop-opacity=".6"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <g id="mark" transform="translate(66 61) scale(2.84)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></g>
+ <g id="side">
+ <path d="M64 120 33 185 70 177 84 197 103 151Z" fill="url(#gem)" stroke="#83d2fc" stroke-width="3"/>
+ </g></defs>
+ <use href="#side"/><use href="#side" transform="translate(200 0) scale(-1 1)"/>
+ <polygon points="100,9 137.3,17.5 167.2,41.4 183.8,75.9 183.8,114.1 167.2,148.6 137.3,172.5 100,181 62.7,172.5 32.8,148.6 16.2,114.1 16.2,75.9 32.8,41.4 62.7,17.5" transform="translate(0 6)" fill="#2b4470" stroke="#131553" stroke-width="9" stroke-linejoin="round"/>
+ <polygon points="100,9 137.3,17.5 167.2,41.4 183.8,75.9 183.8,114.1 167.2,148.6 137.3,172.5 100,181 62.7,172.5 32.8,148.6 16.2,114.1 16.2,75.9 32.8,41.4 62.7,17.5" fill="url(#metal)" stroke="url(#metal)" stroke-width="6" stroke-linejoin="round"/>
+ <polygon points="100,9 137.3,17.5 132.5,27.4 100,20" fill="#ecfbff" opacity=".60"/><polygon points="137.3,17.5 167.2,41.4 158.6,48.2 132.5,27.4" fill="#83d2fc" opacity=".60"/><polygon points="167.2,41.4 183.8,75.9 173.1,78.3 158.6,48.2" fill="#2b4470" opacity=".60"/><polygon points="183.8,75.9 183.8,114.1 173.1,111.7 173.1,78.3" fill="#83d2fc" opacity=".60"/><polygon points="183.8,114.1 167.2,148.6 158.6,141.8 173.1,111.7" fill="#ecfbff" opacity=".60"/><polygon points="167.2,148.6 137.3,172.5 132.5,162.6 158.6,141.8" fill="#83d2fc" opacity=".60"/><polygon points="137.3,172.5 100,181 100,170 132.5,162.6" fill="#2b4470" opacity=".60"/><polygon points="100,181 62.7,172.5 67.5,162.6 100,170" fill="#83d2fc" opacity=".60"/><polygon points="62.7,172.5 32.8,148.6 41.4,141.8 67.5,162.6" fill="#ecfbff" opacity=".60"/><polygon points="32.8,148.6 16.2,114.1 26.9,111.7 41.4,141.8" fill="#83d2fc" opacity=".60"/><polygon points="16.2,114.1 16.2,75.9 26.9,78.3 26.9,111.7" fill="#2b4470" opacity=".60"/><polygon points="16.2,75.9 32.8,41.4 41.4,48.2 26.9,78.3" fill="#83d2fc" opacity=".60"/><polygon points="32.8,41.4 62.7,17.5 67.5,27.4 41.4,48.2" fill="#ecfbff" opacity=".60"/><polygon points="62.7,17.5 100,9 100,20 67.5,27.4" fill="#83d2fc" opacity=".60"/>
+ <polygon points="100,20 132.5,27.4 158.6,48.2 173.1,78.3 173.1,111.7 158.6,141.8 132.5,162.6 100,170 67.5,162.6 41.4,141.8 26.9,111.7 26.9,78.3 41.4,48.2 67.5,27.4" fill="url(#gem)" stroke="#2b4470" stroke-width="3"/>
+ <circle cx="100" cy="95" r="63" fill="#131553" stroke="url(#metal)" stroke-width="3"/>
+ <circle cx="100" cy="95" r="56" fill="url(#gem)" stroke="#adc4ff" stroke-width="2"/>
+ <circle cx="100" cy="95" r="60" fill="none" stroke="#adc4ff" stroke-dasharray="1 9" stroke-width="3"/>
+ <path d="M47 86Q60 18 140 57Q108 57 47 108Z" fill="url(#gloss)" opacity=".55"/>
+ <use href="#mark" transform="translate(0 4)" stroke="#131553" stroke-width="3.3"/>
+ <use href="#mark" stroke="url(#metal)" stroke-width="2.7"/>
+ <use href="#mark" stroke="#ecfbff" stroke-width="1.15"/>
+ <g fill="url(#metal)" stroke="#2b4470" stroke-width="2"><path transform="translate(100 159)" d="M0-10 9 0 0 11 -9 0Z"/></g>
+ <path d="M0-12 3-3 12 0 3 3 0 12 -3 3 -12 0 -3-3Z" transform="translate(37 48) scale(1)" fill="white"/><path d="M0-12 3-3 12 0 3 3 0 12 -3 3 -12 0 -3-3Z" transform="translate(160 129) scale(0.63)" fill="white"/><path d="M0-12 3-3 12 0 3 3 0 12 -3 3 -12 0 -3-3Z" transform="translate(51 35) scale(0.4)" fill="white"/>
+ </svg>

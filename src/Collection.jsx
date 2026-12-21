@@ -1,4 +1,5 @@
-import { badgeTitle, frameStyle } from "./catalog.js";
+import { rarities, badgeTitle, frameStyle } from "./catalog.js";
+import { festivalTitle } from "./events.js";
 import React, { useState } from "react";
 import { Check, ChevronRight, Lock, Sparkles, Trophy } from "lucide-react";
 import { awards, picture, groups } from "./achievements.js";
@@ -48,7 +49,7 @@ export function Medals({ unlocked, values, onEquip }) {
                 setFilter(i);
                 e.currentTarget
                   .closest(".collection")
-                  ?.scrollIntoView({ block: "nearest" });
+                  ?.scrollIntoView({ block: "start" });
               }}
             >
               {name}
@@ -62,7 +63,7 @@ export function Medals({ unlocked, values, onEquip }) {
             selectGroup(Number(e.target.value));
             e.currentTarget
               .closest(".collection")
-              ?.scrollIntoView({ block: "nearest" });
+              ?.scrollIntoView({ block: "start" });
           }}
         >
           <option value={-1}>
@@ -95,7 +96,8 @@ export function Medals({ unlocked, values, onEquip }) {
               <span>{entries.length} succès</span>
             </h4>
             <div className="medals">
-              {entries.map(({ i, name, desc, goal }) => {
+              {entries.map(({ i, name, desc, goal, rarity, secret }) => {
+                const hidden = secret && !unlocked[i];
                 const ok = unlocked[i],
                   click = ok && onEquip;
                 const Tag = click ? "button" : "div";
@@ -109,25 +111,30 @@ export function Medals({ unlocked, values, onEquip }) {
                       {ok ? <Check size={14} /> : <Lock size={12} />}
                     </span>
                     <img
+                      className={hidden ? "veiled" : ""}
                       loading="lazy"
                       decoding="async"
                       src={picture(i + 1)}
                       alt=""
                     />
-                    <strong>{name}</strong>
-                    <small>{desc}</small>
+                    <span className={"medalTier tier" + rarity}>
+                      {rarities[rarity]}
+                    </span>
+                    <strong>{hidden ? "Succès secret" : name}</strong>
+                    <small>{hidden ? "À découvrir en jouant" : desc}</small>
                     {ok ? (
                       <span className="medalValue">
                         {click ? "Équiper" : "Obtenu"}
                       </span>
                     ) : (
+                      !hidden &&
                       values && (
                         <span className="medalValue">
                           {values[i]} / {goal}
                         </span>
                       )
                     )}
-                    {values && (
+                    {!hidden && values && (
                       <progress
                         value={values[i]}
                         max={goal}
@@ -252,6 +259,16 @@ export function Closet({ info, look, apply, modal, initial = false }) {
           )}
           <strong>Avatar et titre</strong>
           <div className="picker">
+            {info.event.items.map((id) => (
+              <button
+                key={id}
+                title={festivalTitle(id)}
+                className={id === style.avatar ? "selected" : ""}
+                onClick={() => edit({ ...style, avatar: id })}
+              >
+                <img src={picture(id)} width="42" alt={festivalTitle(id)} />
+              </button>
+            ))}
             {[true, ...info.unlocked].map(
               (ok, i) =>
                 ok && (

@@ -36,7 +36,9 @@ awards.forEach(({ name, emblem, group: g }, i) => {
       : index < 6
         ? ["#fff4d0", "#ff964e", "#882647"]
         : ["#fffddd", "#ffda54", "#a44a06"];
-  const n = [0, 8, 12, 6, 16, 10, 8, 6, 10][g];
+  const n = [
+    0, 8, 12, 6, 16, 10, 8, 6, 10, 11, 12, 8, 16, 9, 6, 10, 14, 12, 8, 10, 7,
+  ][g];
   const outline = ring(n, 86, g % 2 ? 0.5 : 0),
     core = ring(n, 75, g % 2 ? 0.5 : 0);
   const seal = renderToStaticMarkup(

@@ -57,7 +57,9 @@ export function verifyStyle(style, info, owned) {
     const value = style?.[kind] ?? 0;
     const valid =
       kind === "avatar"
-        ? value === 0 || info.unlocked[value - 1]
+        ? value === 0 ||
+          info.unlocked[value - 1] ||
+          info.event?.items.includes(value)
         : info.level >= limits[kind][value];
     if (
       !Number.isInteger(value) ||

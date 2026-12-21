@@ -1,3 +1,4 @@
+import { eventAt } from "../src/events.js";
 import { predictionWindow } from "../src/weekend.js";
 import { seasonTable, records } from "./seasons.mjs";
 import { replay } from "../src/ghost.js";
@@ -47,6 +48,23 @@ export async function club(
     (typeof code !== "string" || !/^[a-f0-9]{16}$/.test(code))
   )
     fail("Code invalide.");
+  if (action === "event") {
+    const current = today();
+    if (!Number.isInteger(day) || day < current - 2 || day > current)
+      fail("Événement indisponible.");
+    const event = eventAt(day);
+    const rows = await sql(
+      `with ranked as (
+      select id,nickname as name,count(*)::int as played,
+      (rank() over(order by count(*) desc))::int as place,
+      (sum(count(*)) over())::int as total,
+      row_number() over(order by count(*) desc,id) as pos
+      from dartly.matches join dartly.players on player=id where day between $1 and $2 group by id,nickname
+    ) select id,name,played,place,total from ranked where pos<=10 or id=$3 order by pos`,
+      [event.first, event.last, uid],
+    );
+    return { rows, total: rows[0]?.total || 0 };
+  }
   if (action === "predict") {
     if (
       !Number.isInteger(day) ||

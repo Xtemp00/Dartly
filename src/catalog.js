@@ -1,3 +1,4 @@
+import { festivalTitle } from "./events.js";
 // The first numbers of each category belong to the original level rewards.
 // Persist item keys, never array positions in a filtered storefront.
 export const rarities = ["Commun", "Rare", "Épique", "Légendaire", "Mythique"];
@@ -104,7 +105,8 @@ export const cosmetic = (kind, value) => findItem(kind + "-" + value);
 export function badgeTitle(look) {
   return (
     cosmetic("title", look?.title)?.name ||
-    cosmetic("avatar", look?.avatar)?.name
+    cosmetic("avatar", look?.avatar)?.name ||
+    festivalTitle(look?.avatar)
   );
 }
 export function frameStyle(frame) {
