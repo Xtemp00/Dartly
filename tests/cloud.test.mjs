@@ -136,8 +136,8 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
   await a("security", { ...rename, name: "a b" }, 400);
   await a("security", { ...rename, name: "testb" }, 409);
   assert.equal((await a("state")).user.name, A.name);
-  await a("security", { ...rename, name: "testa" });
-  assert.equal((await a("state")).user.name, "testa");
+  await b("security", { ...rename, owner: B.id, name: "testb" });
+  assert.equal((await b("state")).user.name, "testb");
   const history = (await a("state")).games;
   const renamed = await a("security", { ...rename, name: " Archer_42 " });
   assert.equal(renamed.name, rename.name);
