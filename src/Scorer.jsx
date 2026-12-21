@@ -1,3 +1,5 @@
+import { Voice } from "./Voice.jsx";
+import { Tv } from "lucide-react";
 import { gapToGhost } from "./ghost.js";
 import { Ghost } from "lucide-react";
 import { TimerBar } from "./Training.jsx";
@@ -60,6 +62,7 @@ export function Scorer({
   style = {},
   beginner = false,
   extra,
+  broadcast,
 }) {
   const state = play(game),
     { history, players, active } = state,
@@ -135,12 +138,16 @@ export function Scorer({
         );
     }
     setEdit(-1);
-    update({ ...next, pending: [] });
+    update({ ...next, pending: [], declared: 0 });
   }
-  function setShots(list) {
-    update({ ...game, pending: list });
+  function setShots(list, mask = game.declared || 0) {
+    update({
+      ...game,
+      pending: list,
+      declared: mask & ((1 << list.length) - 1),
+    });
   }
-  function hit(xy) {
+  function hit(xy, voice = false) {
     if (v.ready && editing < 0) return;
     const bull = decode(xy).value === 50;
     playCue(bull ? "bull" : "dart");
@@ -162,7 +169,12 @@ export function Scorer({
         }
     }
     setEdit(-1);
-    setShots(list);
+    const flag = 1 << (editing < 0 ? shots.length : editing);
+    const mask =
+      voice === true
+        ? (game.declared || 0) | flag
+        : (game.declared || 0) & ~flag;
+    setShots(list, mask);
   }
   function undo() {
     setEdit(-1);
@@ -171,6 +183,7 @@ export function Scorer({
       update({
         ...game,
         pending: last.shots || [],
+        declared: last.declared || 0,
         turns: game.turns.slice(0, -1),
       });
   }
@@ -187,6 +200,7 @@ export function Scorer({
           }
         : {}),
       shots,
+      ...(game.declared ? { declared: game.declared } : {}),
       ...(v.finish ? { darts: shots.length } : {}),
       ...(v.bust ? { miss: true } : {}),
     };
@@ -443,6 +457,31 @@ export function Scorer({
               )}
             </button>
           )}
+          <div className="gameTools">
+            {!keyboard && (
+              <Voice
+                turn={
+                  game.id +
+                  "-" +
+                  history.length +
+                  "-" +
+                  shots.length +
+                  "-" +
+                  editing
+                }
+                disabled={v.ready && editing < 0}
+                accept={(xy) => hit(xy, true)}
+              />
+            )}
+            {broadcast?.allowed && (
+              <button
+                className={broadcast.room ? "broadcasting" : ""}
+                onClick={() => modal({ type: "tv" })}
+              >
+                <Tv size={16} /> {broadcast.room ? "En diffusion" : "Mode TV"}
+              </button>
+            )}
+          </div>
           {last && (
             <details className="turnLog">
               <summary>

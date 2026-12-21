@@ -505,3 +505,57 @@ main:has(.arena) {
     0 0 0 9px #bffa459c,
     0 0 30px #a252ff;
 }
+@media (min-width: 580px) and (max-height: 520px) and (orientation: landscape) {
+  main:has(.arena) {
+    max-width: none;
+    width: 97%;
+    padding: 5px 0;
+  }
+  .arenaTop {
+    margin: 0;
+    padding: 2px 6px 6px;
+  }
+  .arenaTop h2 {
+    font-size: 17px;
+  }
+  .arenaLayout {
+    grid-template-columns: 45% 53%;
+    grid-template-areas: "stage players" "stage hints" "stage controls";
+    grid-template-rows: auto auto 1fr;
+    gap: 4px 2%;
+  }
+  .arena .stage {
+    align-self: start;
+    position: sticky;
+    top: 3px;
+  }
+  .arena .targetFrame {
+    width: min(100%, calc(100dvh - 65px));
+  }
+  .arena .players > div,
+  .arena .players:has(> div:nth-child(2)) > div {
+    padding: 4px 8px;
+  }
+  .arena .players b {
+    font-size: 26px;
+  }
+  .arena .hints {
+    font-size: 12px;
+    min-height: 18px;
+  }
+  .arena .throwLine {
+    margin: 0 0 4px;
+  }
+  .arena .darts button,
+  .arena .arenaBtns button {
+    height: 42px;
+    min-height: 40px;
+  }
+  .arena .gameTools {
+    margin: 0;
+  }
+  .arena .toggle {
+    min-height: 34px;
+    margin: 0 auto;
+  }
+}

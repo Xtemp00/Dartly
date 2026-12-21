@@ -1,11 +1,10 @@
 import { festivalTitle } from "./events.js";
 import { income } from "./rewards.js";
 import { Coins } from "./Shop.jsx";
-import React, { useState } from "react";
-import { Share2 } from "lucide-react";
+import React from "react";
+import { Share } from "./Share.jsx";
 import { breakdown, awards, picture } from "./progress.js";
 
-import { play, modes, metric } from "./game.js";
 import "./features.css";
 export { Medals, Level, Closet } from "./Collection.jsx";
 export function Details({ games }) {
@@ -57,52 +56,7 @@ export function Details({ games }) {
     </section>
   );
 }
-async function shareGame(g) {
-  const s = play(g),
-    canvas = document.createElement("canvas"),
-    ctx = canvas.getContext("2d");
-  canvas.width = 1080;
-  canvas.height = 1350;
-  const hero = new Image();
-  hero.src = "/hero.webp";
-  await hero.decode();
-  ctx.fillStyle = "#181327";
-  ctx.fillRect(0, 0, 1080, 1350);
-  ctx.drawImage(hero, -670, 0, 1900, 633);
-  ctx.fillStyle = "white";
-  ctx.font = 'italic 900 78px "Barlow Condensed"';
-  ctx.fillText("DARTLY", 60, 105);
-  ctx.font = "bold 44px Inter";
-  ctx.fillText(modes[g.mode].title, 70, 760);
-  ctx.fillStyle = "#c0fb46";
-  ctx.font = 'italic 800 125px "Barlow Condensed"';
-  ctx.fillText(
-    s.result === null
-      ? "PARTIE TERMINÉE"
-      : metric(g.mode, s.result, g.names.length).toUpperCase(),
-    70,
-    930,
-    935,
-  );
-  ctx.fillStyle = "white";
-  ctx.font = "bold 37px Inter";
-  ctx.fillText("Meilleure volée · " + s.players[0].best + " points", 70, 1050);
-  ctx.font = "30px Inter";
-  ctx.fillText(location.host, 70, 1270);
-  const file = new File(
-    [await new Promise((r) => canvas.toBlob(r))],
-    "Dartly.png",
-    { type: "image/png" },
-  );
-  if (navigator.canShare?.({ files: [file] }))
-    return navigator.share({ files: [file] });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(file);
-  a.download = file.name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-}
-export function Victory({ game, games, prizes, showCoins }) {
+export function Victory({ game, games, prizes, showCoins, avatar, record }) {
   const after = breakdown(games, prizes),
     before = breakdown(
       games.filter((g) => g.id !== game.id),
@@ -114,7 +68,7 @@ export function Victory({ game, games, prizes, showCoins }) {
       games.filter((g) => g.id !== game.id),
       before,
     ).coins;
-  const [error, warn] = useState(false);
+
   return (
     <>
       <strong
@@ -152,16 +106,14 @@ export function Victory({ game, games, prizes, showCoins }) {
           )}
         </div>
       )}
-      <button
-        className="link"
-        onClick={() =>
-          shareGame(game).catch((e) => warn(e.name !== "AbortError"))
-        }
-      >
-        <Share2 size={16} />
-        Partager mon score
-      </button>
-      {error && <small>Partage indisponible sur cet appareil.</small>}
+      <Share
+        game={game}
+        avatar={avatar}
+        record={record}
+        newAwards={after.unlocked.flatMap((ok, i) =>
+          ok && !before.unlocked[i] ? [i] : [],
+        )}
+      />
     </>
   );
 }

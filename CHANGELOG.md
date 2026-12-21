@@ -1,5 +1,13 @@
 # Historique des versions
 
+## [0.16.0] — Mode TV, voix et cartes de score
+
+- Diffuse une partie sur un second écran avec un QR ou un code à usage unique, valable trois minutes. Le spectateur n’a pas besoin de compte. La diffusion en lecture seule expire après deux heures au plus.
+- Dicte une zone ou un total en français sur navigateur compatible. Les annonces vocales restent réglables. La reconnaissance du navigateur peut utiliser son service en ligne et demande un accord avant la première écoute.
+- Partage une carte PNG en portrait ou en story. Aperçu et téléchargement fonctionnent hors connexion après mise en cache des ressources.
+- Sur téléphone, joue en paysage, déplace les commandes pour le pouce gauche et active si tu le souhaites la conservation locale de 40 parties récentes au maximum.
+- Essais automatisés avec deux navigateurs locaux, microphone simulé et base PostgreSQL isolée. Aucun changement de schéma.
+
 ## [0.15.0] — 200 succès et événements
 
 - La collection passe de 81 à 200 succès illustrés, avec cinq raretés et neuf secrets. Les anciennes médailles conservent leurs identifiants. L’historique des parties compte, selon les informations effectivement saisies.

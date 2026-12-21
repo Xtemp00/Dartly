@@ -51,9 +51,10 @@ export function analyze(games) {
       }
       remaining = t.remaining;
       const aim = instructed(g.mode, t.round, g.drill);
-      for (const coord of t.shots || []) {
+      for (const [index, coord] of (t.shots || []).entries()) {
         const h = decode(coord);
-        hits.push(h);
+        const located = !(t.declared & (1 << index));
+        if (located) hits.push(h);
         if (!aim) continue;
         const key = aim.n + "-" + aim.k;
         if (!targets.has(key))
@@ -68,7 +69,7 @@ export function analyze(games) {
         group.total++;
         if (matchesAim(h, aim)) group.made++;
         if (h.n) {
-          group.locations.push(h);
+          if (located) group.locations.push(h);
           if (h.n !== aim.n) group.others[h.n] = (group.others[h.n] || 0) + 1;
         }
       }

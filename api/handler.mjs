@@ -1,3 +1,4 @@
+import { screen, watch } from "./tv.mjs";
 import { finalize } from "./seasons.mjs";
 import { shop } from "./shop.mjs";
 import { nickname, nameError, newNickname } from "../src/nickname.js";
@@ -90,7 +91,7 @@ async function authenticate({ sql, body, action, ip, sendCode }) {
     const salt = token(),
       hash = (await derive(password, salt)).toString("hex");
     const [account] = await sql(
-      "with changed as (update dartly.players set salt=$1,password_hash=$2,recovery_hash=null where lower(nickname)=lower($3) and recovery_hash=$4 returning id), revoked as (delete from dartly.sessions where player in(select id from changed)) select id from changed",
+      "with changed as (update dartly.players set salt=$1,password_hash=$2,recovery_hash=null,look=look #- '{prefs,tv}' where lower(nickname)=lower($3) and recovery_hash=$4 returning id), revoked as (delete from dartly.sessions where player in(select id from changed)) select id from changed",
       [salt, hash, name, digest(body.backup)],
     );
     if (!account) fail("Pseudo ou code de secours incorrect.");
@@ -173,6 +174,10 @@ export async function handle(request, { sql, ip, sendCode }) {
       }
       if (!body || typeof body !== "object" || Array.isArray(body))
         fail("Requête invalide.");
+      if (route === "tv/watch") {
+        if (body.action !== "view") await limit(sql, "tv:" + ip, 12);
+        return json(await watch(sql, body));
+      }
       if (route === "logout") {
         if (session)
           await sql("delete from dartly.sessions where token_hash=$1", [
@@ -204,7 +209,7 @@ export async function handle(request, { sql, ip, sendCode }) {
     const user = session
       ? (
           await sql(
-            "select id,nickname as name,look-'vault'-'prefs' as look,(look->'prefs')-'crests'-'archive' as prefs,public_stats from dartly.sessions join dartly.players on player=id where token_hash=$1 and expires>now()",
+            "select id,nickname as name,look-'vault'-'prefs' as look,(look->'prefs')-'crests'-'archive'-'tv' as prefs,public_stats from dartly.sessions join dartly.players on player=id where token_hash=$1 and expires>now()",
             [session],
           )
         )[0] || null
@@ -234,6 +239,10 @@ export async function handle(request, { sql, ip, sendCode }) {
       if (!user) fail("Connecte-toi pour continuer.", 401);
       if (body.owner !== user.id)
         fail("Session modifiée. Actualise la page.", 409);
+      if (route === "tv") {
+        if (body.action === "open") await limit(sql, "display:" + user.id, 30);
+        return json(await screen(sql, user.id, body));
+      }
       if (route === "mobile") {
         await limit(sql, "mobile:" + user.id, 30);
         return json(await mobile(sql, user, body));
@@ -268,7 +277,7 @@ export async function handle(request, { sql, ip, sendCode }) {
           // Rotate the current cookie and revoke all sessions and the old recovery key atomically.
           const [changed] = await sql(
             `with changed as (
-            update dartly.players set salt=$1,password_hash=$2,recovery_hash=null
+            update dartly.players set salt=$1,password_hash=$2,recovery_hash=null,look=look #- '{prefs,tv}'
             where id=$3 and password_hash=$4 returning id
           ), revoked as (delete from dartly.sessions where player in(select id from changed))
           insert into dartly.sessions(token_hash,player) select $5,id from changed returning player`,

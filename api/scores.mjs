@@ -138,13 +138,16 @@ export async function saveGame(
   if (!state.done || (day !== null && state.result === null))
     fail("Partie incomplète.");
   game.names[0] = user.name;
-  game.turns = turns.map(({ value, darts, miss, shots, elapsed }) => ({
-    value,
-    ...(Number.isInteger(darts) ? { darts } : {}),
-    ...(miss === true ? { miss: true } : {}),
-    ...(shots ? { shots } : {}),
-    ...(mode === "timed" ? { elapsed } : {}),
-  }));
+  game.turns = turns.map(
+    ({ value, darts, miss, shots, elapsed, declared }) => ({
+      value,
+      ...(Number.isInteger(darts) ? { darts } : {}),
+      ...(miss === true ? { miss: true } : {}),
+      ...(shots ? { shots } : {}),
+      ...(declared ? { declared } : {}),
+      ...(mode === "timed" ? { elapsed } : {}),
+    }),
+  );
   const rows = await sql(
     "insert into dartly.matches(player,uuid,day,result,game,duel,weekend) values ($1,$2,$3,$4,$5::jsonb,$6,$7) on conflict do nothing returning uuid",
     [user.id, id, day, state.result, JSON.stringify(game), duel, weekend],

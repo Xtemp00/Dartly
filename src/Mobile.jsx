@@ -20,17 +20,27 @@ export function queue(uid, game) {
   localStorage.setItem(pendingKey(uid), JSON.stringify([...other, game]));
 }
 export function localState() {
-  const { user, epoch, look } = JSON.parse(
-    localStorage.getItem(cached) || "{}",
-  );
+  const {
+    user,
+    epoch,
+    look,
+    history = [],
+    prizes = [],
+  } = JSON.parse(localStorage.getItem(cached) || "{}");
   return {
     user,
     epoch: epoch || 20807,
     look,
     offline: true,
     links: [],
+    prizes,
     games: user
-      ? readQueue(user.id).reverse()
+      ? [
+          ...readQueue(user.id).reverse(),
+          ...history.filter(
+            (g) => !readQueue(user.id).some((o) => o.id === g.id),
+          ),
+        ]
       : JSON.parse(localStorage.getItem("guest") || "[]"),
     day: today(),
     preview: false,
@@ -42,6 +52,26 @@ export function renameCachedPlayer({ id, name }) {
   if (data.user?.id !== id) return;
   data.user.name = name;
   localStorage.setItem(cached, JSON.stringify(data));
+}
+export function cacheScores(data) {
+  if (!data.user || !preference("history-" + data.user.id)) return;
+  const snapshot = JSON.parse(localStorage.getItem(cached) || "{}");
+  if (snapshot.user?.id !== data.user.id) return;
+  // Leave room for drafts. The pending queue always takes priority.
+  const history = data.games.slice(0, 40).map(({ ghost, ...g }) => g);
+  while (history.length && JSON.stringify(history).length > 300000)
+    history.pop();
+  try {
+    localStorage.setItem(
+      cached,
+      JSON.stringify({ ...snapshot, history, prizes: data.prizes || [] }),
+    );
+  } catch {
+    localStorage.setItem(
+      cached,
+      JSON.stringify({ user: data.user, epoch: data.epoch, look: data.look }),
+    );
+  }
 }
 export async function sync(data) {
   localStorage.setItem(
@@ -83,6 +113,7 @@ export async function sync(data) {
   }
   if (data.unsynced)
     data.games = [...readQueue(owner).reverse(), ...data.games];
+  cacheScores(data);
 }
 export function Mobile({ state }) {
   const owner = state.user?.id,
@@ -149,8 +180,37 @@ export function Mobile({ state }) {
         connexion. Rouvre Dartly en ligne avec le même compte pour les
         synchroniser. Un défi expiré devient une partie libre.
       </p>
-      <h2>Effets de jeu</h2>
+      <h2>Sur cet appareil</h2>
+      {owner && (
+        <label className="visibility">
+          <span>
+            Historique hors connexion
+            <small>
+              Conserver jusqu’à 40 parties récentes sur cet appareil jusqu’à ta
+              déconnexion.
+            </small>
+          </span>
+          <input
+            type="checkbox"
+            defaultChecked={preference("history-" + owner)}
+            onChange={(e) => {
+              setPreference("history-" + owner, e.target.checked);
+              if (e.target.checked) cacheScores(state);
+              else
+                localStorage.setItem(
+                  cached,
+                  JSON.stringify({
+                    user: state.user,
+                    epoch: state.epoch,
+                    look: state.look,
+                  }),
+                );
+            }}
+          />
+        </label>
+      )}
       {[
+        ["left", "Valider avec le pouce gauche"],
         ["sound", "Effets sonores"],
         ["haptic", "Vibrations"],
         ["calm", "Réduire les animations"],
@@ -279,6 +339,7 @@ export function Security({ state, finish, go, recover }) {
           "cup-",
           "reminder-",
           "race-",
+          "effect-history-",
         ])
           localStorage.removeItem(prefix + owner);
         localStorage.removeItem(cached);

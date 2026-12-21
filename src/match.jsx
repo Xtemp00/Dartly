@@ -1,3 +1,4 @@
+import { Voice } from "./Voice.jsx";
 import { isDrill } from "./drills.js";
 import { TrainingOptions, TrainingSummary } from "./Training.jsx";
 import { Victory } from "./Progress.jsx";
@@ -268,6 +269,14 @@ export function Pad({ game, update, state }) {
           </button>
         ))}
       </div>
+      <div className="gameTools">
+        <Voice
+          total
+          turn={history.length}
+          disabled={finish}
+          accept={(n) => edit(String(n))}
+        />
+      </div>
       {finish && (
         <Modal close={() => setFinish(false)}>
           <h2>Finition à {value}</h2>
@@ -435,6 +444,8 @@ export function Result({
         ) : games.some((g) => g.id === game.id) ? (
           <>
             <Victory
+              avatar={look?.avatar}
+              record={best}
               game={game}
               games={games}
               prizes={state.prizes}

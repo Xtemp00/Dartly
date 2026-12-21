@@ -3,12 +3,13 @@ let ctx;
 export const preference = (key) =>
   localStorage.getItem("effect-" + key) === "1";
 function motion() {
+  document.documentElement.classList.toggle("leftHanded", preference("left"));
   document.documentElement.classList.toggle("calm", preference("calm"));
 }
 motion();
 export function setPreference(key, enabled) {
   localStorage.setItem("effect-" + key, enabled ? "1" : "0");
-  if (key === "calm") motion();
+  if (key === "calm" || key === "left") motion();
   if (key === "sound" && enabled) playCue("coin");
   if (key === "haptic" && enabled) navigator.vibrate?.(18);
 }
