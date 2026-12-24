@@ -373,7 +373,11 @@ export function Log({ game }) {
             <div>
               {game.names[t.player]}
               {t.shots && (
-                <small>{t.shots.map((s) => decode(s).label).join(" · ")}</small>
+                <small>
+                  {t.shots
+                    .map((s) => decode(s, modes[game.mode]).label)
+                    .join(" · ")}
+                </small>
               )}
             </div>
             {game.mode === "cricket" && <b>{marksLabel(t.marks)}</b>}

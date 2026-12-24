@@ -86,6 +86,8 @@ export default function Vision({
   declared,
   player,
   hint,
+  outs,
+  rules,
   v,
   hit,
   undo,
@@ -324,6 +326,14 @@ export default function Vision({
     return () => clearInterval(t);
   }, [live, eco, v.ready, review, voiceBusy]);
   const total = v.points ?? v.value;
+  const suggested = proposal && decode(proposal.xy, rules);
+  const neighbors = proposal?.neighbors
+    ?.map(({ xy }) => ({ xy, label: decode(xy, rules).label }))
+    .filter(
+      ({ label }, i, all) =>
+        label !== suggested.label &&
+        all.findIndex((n) => n.label === label) === i,
+    );
   const readyText = v.bust
     ? "Volée annulée"
     : v.finish
@@ -428,6 +438,7 @@ export default function Vision({
                   shots,
                   declared,
                   proposal,
+                  outs,
                   pick,
                   slot,
                 }}
@@ -467,11 +478,8 @@ export default function Vision({
                 <div className="vStatus" data-stage={phase}>
                   <div aria-live="polite">
                     <strong>
-                      {proposal
-                        ? proposal.hit.label +
-                          " · " +
-                          proposal.hit.value +
-                          " pts"
+                      {suggested
+                        ? suggested.label + " · " + suggested.value + " pts"
                         : focus}
                     </strong>
                     <small>{guidance()}</small>
@@ -497,7 +505,7 @@ export default function Vision({
                 </div>
                 <div className="vSlots">
                   {[0, 1, 2].map((i) => {
-                    const shot = shots[i] && decode(shots[i]);
+                    const shot = shots[i] && decode(shots[i], rules);
                     return (
                       <button
                         key={i}
@@ -522,10 +530,10 @@ export default function Vision({
                     );
                   })}
                 </div>
-                {proposal?.neighbors?.length > 0 && (
+                {neighbors?.length > 0 && (
                   <div className="vNearby">
                     À côté{" "}
-                    {proposal.neighbors.map(({ xy, label }) => (
+                    {neighbors.map(({ xy, label }) => (
                       <button key={label} onClick={() => record(xy, true)}>
                         {label}
                       </button>
@@ -609,6 +617,7 @@ export default function Vision({
                     {eco ? "Éco" : "Fluide"}
                   </button>
                   <Voice
+                    rules={rules}
                     onBusy={setVoiceBusy}
                     turn={
                       player.name +

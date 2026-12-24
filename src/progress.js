@@ -1,7 +1,7 @@
 import { eventRewards } from "./events.js";
 import { counters } from "./counters.js";
 import { play, modes, today } from "./game.js";
-import { decode } from "./darts.js";
+import { decode, countsAsDouble } from "./darts.js";
 export const titles = [
   "Bronze",
   "Argent",
@@ -79,7 +79,7 @@ export function breakdown(games, prizes = []) {
         bulls = 0;
       const shanghai = new Set();
       for (const coords of t.shots || []) {
-        const hit = decode(coords);
+        const hit = decode(coords, m);
         hits.push(hit);
         if (hit.n === 25) {
           centres++;
@@ -104,7 +104,7 @@ export function breakdown(games, prizes = []) {
               : 0;
         if (target) {
           tries++;
-          const ok = hit.k === 2 && hit.n === target;
+          const ok = countsAsDouble(hit, m) && hit.n === target;
           if (ok) success++;
           if (target <= 20) {
             zones[target][0]++;

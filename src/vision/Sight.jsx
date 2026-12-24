@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import { rings, rays, physical, transform, directions } from "./geometry.js";
 import { decode } from "../darts.js";
+import { FinishZones } from "../FinishZones.jsx";
 
 function Marker({ point, index, selected = false }) {
   const [x, y] = point;
@@ -31,6 +32,7 @@ export default function Sight({
   proposal,
   pick,
   slot,
+  outs,
 }) {
   const drag = useRef(null);
   const unit = size / 480;
@@ -94,6 +96,9 @@ export default function Sight({
               <polyline key={i} points={pair.join(" ")} strokeWidth={unit} />
             ))}
           </g>
+          {!manual && slot < 0 && outs.length > 0 && (
+            <FinishZones outs={outs} rings={rings} path={grid.path} />
+          )}
           {manual ? (
             <g>
               {points.map(([x, y], i) => (

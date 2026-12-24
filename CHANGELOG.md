@@ -1,5 +1,11 @@
 # Historique des versions
 
+## [1.1.0] — Bull à 50 points et sorties en une fléchette
+
+- La case **Bull à 50 points** est disponible en 301, 501 et 701 libres ainsi que dans les tournois locaux en 301. Les deux anneaux permettent de finir à 50, même en double obligatoire. La règle classique reste sélectionnée par défaut.
+- **Sortie en 1** indique chaque zone gagnante sur la cible et dans Dartly Vision. Les repères suivent les corrections et les annulations. La finition double exclut les simples et les triples.
+- Le clavier, la dictée, la TV et l’historique tiennent compte de la variante. Les défis classés et les anciennes parties gardent leurs règles. Aucune migration de données.
+
 ## [1.0.2] — Cible de Cricket et feuille de marques
 
 - En Cricket, les secteurs à fermer apparaissent en violet. Le vert et le signe « + » signalent les secteurs qui rapportent des points. Une fois fermés par tous, ils deviennent gris et hachurés. Ces repères couvrent aussi le Bull.

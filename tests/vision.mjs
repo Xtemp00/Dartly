@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { board, corners, dart } from "./board.mjs";
 import { geometry } from "../src/vision/geometry.js";
+import { checkBull } from "./bull.mjs";
 const server = express().use(express.static("dist")).listen(0, "127.0.0.1");
 await once(server, "listening");
 const host = "http://127.0.0.1:" + server.address().port;
@@ -215,6 +216,33 @@ try {
   await tap("Quitter Vision");
   await page.evaluate(() => window.resolveCamera());
   assert.equal(await page.evaluate(() => window.track.readyState), "ended");
+  await page.evaluate(() => localStorage.removeItem("active-guest"));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await checkBull(page);
+  await tap("Dicter un lancer");
+  await page.getByLabel("Zone dictée").fill("simple bull");
+  await page.getByText("Bull · 50 pts").waitFor();
+  await tap("Fermer la dictée");
+  await page.evaluate(() => (window.denied = false));
+  await show(empty);
+  await tap("Dartly Vision");
+  await tap("Activer la caméra");
+  await page.getByText(/Repères chargés/).waitFor();
+  await tap("Détecter");
+  await page.getByText(/Anneaux ·/).waitFor();
+  await tap("Cible vide et alignée");
+  await phase("ready");
+  await page.locator('.vSight [data-out="Bull"]').waitFor();
+  await aim(0, -12);
+  assert.equal(
+    await page.locator(".vStatus strong").innerText(),
+    "Bull · 50 pts",
+  );
+  await tap("Ajouter");
+  await page.getByText("Finition réussie", { exact: true }).waitFor();
+  assert.equal(await page.locator(".vSight [data-out]").count(), 0);
+  await tap("Quitter Vision");
   assert.deepEqual(errors, []);
   assert.deepEqual(unexpected, []);
   console.log(

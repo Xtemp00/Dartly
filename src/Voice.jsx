@@ -34,6 +34,7 @@ function allowSpeech() {
 }
 export function Voice({
   total = false,
+  rules,
   accept,
   disabled = false,
   turn,
@@ -47,7 +48,7 @@ export function Voice({
     [typing, setTyping] = useState(false),
     [text, write] = useState("");
   const example = total ? "cent vingt" : "triple vingt";
-  const value = typing ? parseVoice(text, total) : null;
+  const value = typing ? parseVoice(text, total, rules) : null;
   const label = total ? "Dicter le total" : "Dicter un lancer";
   function stop(cancel = true) {
     const session = ref.current;
@@ -117,7 +118,7 @@ export function Voice({
         const group = e?.results?.[e.resultIndex ?? 0],
           result = group?.[0];
         if (group?.isFinal === false) return;
-        const hit = parseVoice(result?.transcript, total);
+        const hit = parseVoice(result?.transcript, total, rules);
         if (
           hit === null ||
           (result.confidence > 0 && result.confidence < 0.62)
@@ -125,7 +126,7 @@ export function Voice({
           finish("Pas sûr d’avoir compris. Réessaie ou saisis le score.");
           return;
         }
-        finish(total ? hit + " points" : decode(hit).label);
+        finish(total ? hit + " points" : decode(hit, rules).label);
         accept(hit);
       };
       r.onerror = () =>
@@ -222,9 +223,9 @@ export function Voice({
                     : "Vérifie le score avant de confirmer."
                   : total
                     ? value + " points"
-                    : decode(value).label +
+                    : decode(value, rules).label +
                       " · " +
-                      decode(value).value +
+                      decode(value, rules).value +
                       " pts"}
               </small>
               <button

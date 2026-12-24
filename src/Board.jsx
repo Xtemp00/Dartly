@@ -1,6 +1,7 @@
 import { cosmetic } from "./catalog.js";
 import React, { useId, useState, useRef } from "react";
 import { wheel, radii, identify, polar } from "./darts.js";
+import { FinishZones } from "./FinishZones.jsx";
 const palettes = [
   ["#7243eb", "#b388ff", "#95da24", "#dcff64"],
   ["#c81539", "#ff6477", "#007b68", "#13d49e"],
@@ -161,6 +162,8 @@ export function Board({
   impact = 0,
   aim,
   cricket,
+  rules,
+  outs = [],
 }) {
   const id = "b" + useId().replace(/\W/g, "");
   const [focus, setFocus] = useState(null),
@@ -175,6 +178,7 @@ export function Board({
     return identify(
       Math.round(((e.clientX - rect.left) * 500) / rect.width - 250),
       Math.round(((e.clientY - rect.top) * 500) / rect.height - 250),
+      rules,
     );
   }
   function move(e) {
@@ -202,7 +206,13 @@ export function Board({
         viewBox="-250 -250 500 500"
         role="img"
         aria-label={
-          heat ? "Carte des impacts" : "Cible de fléchettes interactive"
+          heat
+            ? "Carte des impacts"
+            : "Cible de fléchettes interactive" +
+              (outs.length
+                ? ". Sortie en une fléchette. " +
+                  outs.map((o) => o.label).join(" ou ")
+                : "")
         }
         className="dartboard"
         onPointerDown={(e) => {
@@ -391,7 +401,7 @@ export function Board({
               />
             ))}
             <circle r="23" fill={paint("b")} />
-            <circle r="10" fill={paint("a")} />
+            <circle r="10" fill={paint(rules?.fullBull ? "b" : "a")} />
             <circle r="202" fill={paint("grain")} />
             <g fill="none" stroke={paint("wire")} strokeWidth="1.2">
               {radii.map((r) => (
@@ -409,6 +419,53 @@ export function Board({
             ))}
           </g>
           {cricket && <CricketFace zones={cricket} id={id} />}
+          {outs.length > 0 && (
+            <g pointerEvents="none">
+              <circle r="203" fill="#070818" opacity=".58" />
+              <FinishZones outs={outs} />
+              {outs.map(({ n, label }) => {
+                if (n === 25)
+                  return (
+                    <g
+                      key={label}
+                      stroke="var(--green)"
+                      strokeLinecap="round"
+                      strokeWidth="3.5"
+                    >
+                      {[0, 90, 180, 270].map((a) => (
+                        <path
+                          key={a}
+                          transform={"rotate(" + a + ")"}
+                          d="M0 -32V-44"
+                        />
+                      ))}
+                    </g>
+                  );
+                const angle = wheel.indexOf(n) * 18;
+                const [x, y] = polar(220, angle);
+                return (
+                  <g key={label}>
+                    <path
+                      d={segment(205, 236, angle)}
+                      fill="var(--green)"
+                      stroke="#0c1314"
+                      strokeWidth="1.5"
+                    />
+                    <text
+                      x={x}
+                      y={y + 8}
+                      textAnchor="middle"
+                      fill="#172108"
+                      fontSize="23"
+                      fontWeight="850"
+                    >
+                      {n}
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+          )}
           {focus &&
             focus.band >= 0 &&
             (focus.band < 2 ? (
