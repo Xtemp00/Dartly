@@ -1,6 +1,7 @@
 import { cosmetic } from "./catalog.js";
 import { Trophy } from "lucide-react";
 import { Voice } from "./Voice.jsx";
+import { BullOption } from "./BullOption.jsx";
 import { isDrill } from "./drills.js";
 import { TrainingOptions, TrainingSummary } from "./Training.jsx";
 import { Victory } from "./Progress.jsx";
@@ -57,7 +58,10 @@ export function Library({ setup, modal }) {
   );
 }
 export function Setup({ mode: initialMode, day, user, start, suggestion }) {
-  const [mode, chooseMode] = useState(initialMode);
+  const [mode, chooseMode] = useState(
+    modes[initialMode].classic || initialMode,
+  );
+  const [fullBull, setFullBull] = useState(!!modes[initialMode].fullBull);
   const base = modes[mode].base || mode;
   const variant = base + "-alt";
   const [drill, edit] = useState(() => ({
@@ -73,6 +77,7 @@ export function Setup({ mode: initialMode, day, user, start, suggestion }) {
       "Joueur 3",
     ]),
     [count, setCount] = useState(modes[mode].min || 1);
+  const canChooseBull = day === null && !!modes[mode + "-full"];
   const m = modes[mode],
     chosen = names.slice(0, count).map((n) => n.trim());
   return (
@@ -84,7 +89,7 @@ export function Setup({ mode: initialMode, day, user, start, suggestion }) {
         {mode === "weekend" ? " Partie libre sans classement." : ""}
       </p>
       {day === null && modes[variant] && (
-        <label>
+        <label className="outRule">
           Finition
           <select value={mode} onChange={(e) => chooseMode(e.target.value)}>
             {[base, variant].map((id) => (
@@ -94,6 +99,9 @@ export function Setup({ mode: initialMode, day, user, start, suggestion }) {
             ))}
           </select>
         </label>
+      )}
+      {canChooseBull && (
+        <BullOption checked={fullBull} onChange={setFullBull} />
       )}
       {isDrill(mode) && <TrainingOptions value={drill} edit={edit} />}
       <strong>Joueurs sur cet appareil</strong>
@@ -139,7 +147,7 @@ export function Setup({ mode: initialMode, day, user, start, suggestion }) {
         disabled={chosen.includes("") || new Set(chosen).size !== count}
         onClick={() =>
           start({
-            mode,
+            mode: canChooseBull && fullBull ? mode + "-full" : mode,
             names: chosen,
             ...(isDrill(mode) ? { drill } : {}),
             ...(mode === "timed" ? { started: Date.now() } : {}),
@@ -177,7 +185,7 @@ export function Pad({ game, update, state }) {
     setFinish(false);
   }
   function submit() {
-    if (!input || !possible(value))
+    if (!input || !possible(value, m))
       return warn("Entre une volée réalisable de 0 à 180 points.");
     if (!m.rounds && value === p.score) return setFinish(true);
     record({ value });
@@ -274,6 +282,7 @@ export function Pad({ game, update, state }) {
       <div className="gameTools">
         <Voice
           total
+          rules={m}
           turn={history.length}
           disabled={finish}
           accept={(n) => edit(String(n))}

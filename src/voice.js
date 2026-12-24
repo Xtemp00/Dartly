@@ -34,12 +34,12 @@ function number(t) {
     ? Number(t)
     : words.get(t.replace(/vingts$/, "vingt"));
 }
-export function parseVoice(text, total = false) {
+export function parseVoice(text, total = false, rules) {
   if (typeof text !== "string" || text.length > 100) return null;
   const t = normalize(text);
   if (total) {
     const n = number(t.replace(/ points?$/, ""));
-    return possible(n) ? n : null;
+    return possible(n, rules) ? n : null;
   }
   if (["rate", "manque", "zero", "0", "miss"].includes(t)) return miss;
   if (

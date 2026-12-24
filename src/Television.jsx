@@ -22,7 +22,7 @@ export function tvFrame(game) {
       won: winners.includes(players[i]),
     })),
     shots: (game.pending?.length ? game.pending : last?.shots || []).map(
-      (xy) => decode(xy).label,
+      (xy) => decode(xy, modes[game.mode]).label,
     ),
   };
 }

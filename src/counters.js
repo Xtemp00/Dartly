@@ -61,7 +61,7 @@ export function counters({ counts, inc, peak }) {
     for (const t of state.history) {
       if (t.player !== 0) continue;
       if (!t.shots) steady = 0;
-      const shots = t.shots?.map(decode) || [];
+      const shots = t.shots?.map((xy) => decode(xy, m)) || [];
       for (const h of shots) {
         steady = h.n ? steady + 1 : 0;
         peak("steady", steady);

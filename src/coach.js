@@ -52,7 +52,7 @@ export function analyze(games) {
       remaining = t.remaining;
       const aim = instructed(g.mode, t.round, g.drill);
       for (const [index, coord] of (t.shots || []).entries()) {
-        const h = decode(coord);
+        const h = decode(coord, m);
         const located = !(t.declared & (1 << index));
         if (located) hits.push(h);
         if (!aim) continue;

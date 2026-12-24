@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Trophy } from "lucide-react";
+import { BullOption } from "./BullOption.jsx";
 const key = (id) => "cup-" + (id || "guest");
 export function advance(user, g, state) {
   const k = key(user?.id),
@@ -22,6 +23,7 @@ export function Cup({ user, start }) {
     [names, edit] = useState(
       Array.from({ length: 8 }, (_, i) => "Joueur " + (i + 1)),
     );
+  const [fullBull, setFullBull] = useState(false);
   const stage = cup?.stages.at(-1);
   function save(v) {
     localStorage.setItem(k, JSON.stringify(v));
@@ -40,6 +42,7 @@ export function Cup({ user, start }) {
       </p>
       {cup ? (
         <>
+          {cup.fullBull && <strong className="good">Bull à 50 points</strong>}
           {cup.stages.map((s, i) => (
             <div className="bracket" key={i}>
               <strong>
@@ -70,7 +73,7 @@ export function Cup({ user, start }) {
                 start({
                   cup: cup.id,
                   id: cup.match,
-                  mode: "301",
+                  mode: cup.fullBull ? "301-full" : "301",
                   day: null,
                   names: stage.names.slice(
                     stage.results.length * 2,
@@ -105,6 +108,7 @@ export function Cup({ user, start }) {
               </button>
             ))}
           </div>
+          <BullOption checked={fullBull} onChange={setFullBull} />
           {roster.map((n, i) => (
             <label key={i}>
               Joueur {i + 1}
@@ -125,6 +129,7 @@ export function Cup({ user, start }) {
               save({
                 id: crypto.randomUUID(),
                 match: crypto.randomUUID(),
+                fullBull,
                 stages: [{ names: roster, results: [] }],
               })
             }

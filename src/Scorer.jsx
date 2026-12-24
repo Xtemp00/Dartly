@@ -25,7 +25,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { modes, play } from "./game.js";
-import { visit, decode, checkout, miss } from "./darts.js";
+import { visit, decode, checkout, miss, oneDartOuts } from "./darts.js";
 import { Board } from "./Board.jsx";
 import { Log } from "./ui.jsx";
 import { Pad } from "./match.jsx";
@@ -118,9 +118,11 @@ export function Scorer({
         </div>
       ) : null,
     };
+  const canFinish = !m.rounds && !m.precise && !v.ready && editing < 0;
+  const outs = canFinish ? oneDartOuts(v.remaining, m) : [];
   const route =
-    !m.rounds && !v.ready && !m.precise && editing < 0
-      ? checkout(v.remaining, 3 - shots.length, m.double, beginner)
+    canFinish && !outs.length
+      ? checkout(v.remaining, 3 - shots.length, m.double, beginner, m.fullBull)
       : [];
   function change(next) {
     const before =
@@ -152,7 +154,7 @@ export function Scorer({
   }
   function hit(xy, voice = false, slot = editing) {
     if (v.ready && slot < 0) return;
-    const bull = decode(xy).value === 50;
+    const bull = decode(xy, m).value === 50;
     playCue(bull ? "bull" : "dart");
     if (bull && !zones) setFlash("Bull !");
     const list =
@@ -240,8 +242,18 @@ export function Scorer({
                   ? "Partie libre"
                   : "Défi quotidien"}
             {zones && !soloCricket && " · Volée " + (p.rounds + 1)}
+            {m.fullBull && (m.double ? " · Double" : " · Libre")}
           </small>
-          <h2>{m.title}</h2>
+          <h2>
+            {m.fullBull ? (
+              <>
+                {m.start}
+                <span className="fullBullBadge">Bull 50</span>
+              </>
+            ) : (
+              m.title
+            )}
+          </h2>
         </div>
         <button
           className={"circle " + (sound ? "good" : "")}
@@ -317,6 +329,16 @@ export function Scorer({
             <CricketLegend solo={soloCricket} />
           ) : m.precise ? (
             extra.hint
+          ) : outs.length ? (
+            <div className="oneOut" role="status">
+              <Target size={17} /> Sortie en 1
+              {outs.map(({ label }, i) => (
+                <React.Fragment key={label}>
+                  {i > 0 && <span>ou</span>}
+                  <b>{label}</b>
+                </React.Fragment>
+              ))}
+            </div>
           ) : route.length ? (
             <>
               <Target size={16} /> Finition{" "}
@@ -345,9 +367,11 @@ export function Scorer({
               onHit={hit}
               aim={extra?.aim}
               cricket={zones}
+              rules={m}
+              outs={outs}
             />
           )}
-          {flash && (
+          {flash && !outs.length && (
             <div
               className={
                 "shout" +
@@ -396,7 +420,7 @@ export function Scorer({
               </div>
               <div className="darts">
                 {[0, 1, 2].map((i) => {
-                  const h = shots[i] && decode(shots[i]);
+                  const h = shots[i] && decode(shots[i], m);
                   return (
                     <button
                       key={i}
@@ -493,6 +517,7 @@ export function Scorer({
             )}
             {!keyboard && !vision && (
               <Voice
+                rules={m}
                 turn={
                   game.id +
                   "-" +
@@ -537,12 +562,19 @@ export function Scorer({
             shots={shots}
             declared={game.declared || 0}
             player={p}
-            hint={extra?.hint || route.join(" · ")}
+            rules={m}
+            outs={outs}
+            hint={
+              extra?.hint ||
+              (outs.length
+                ? "Sortie en 1 · " + outs.map((o) => o.label).join(" ou ")
+                : route.join(" · "))
+            }
             v={v}
             hit={hit}
             undo={undo}
             validate={validate}
-            flash={flash}
+            flash={outs.length ? "" : flash}
           />
         </React.Suspense>
       )}

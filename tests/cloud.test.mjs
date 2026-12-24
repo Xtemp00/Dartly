@@ -325,6 +325,23 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
     );
   assert.equal(messages.length, 1);
   assert.match(messages[0], /course du week-end/);
+  const fullBull = {
+    ...game,
+    id: "full-bull-outer",
+    mode: "301-alt-full",
+    day: null,
+    turns: [
+      { value: 180 },
+      { value: 71 },
+      { value: 50, darts: 1, shots: [[0, -17]] },
+    ],
+  };
+  await a("game", { ...fullBull, day }, 400);
+  await a("game", { ...fullBull, mode: "301-alt" }, 400);
+  await a("game", fullBull);
+  const savedBull = (await a("state")).games.find((g) => g.id === fullBull.id);
+  assert.equal(savedBull.mode, fullBull.mode);
+  assert.deepEqual(savedBull.turns, fullBull.turns);
   const { backup } = await a("security", {
     owner: A.id,
     action: "backup",

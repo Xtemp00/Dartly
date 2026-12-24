@@ -559,3 +559,133 @@ main:has(.arena) {
     margin: 0 auto;
   }
 }
+
+.outRule {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.outRule select {
+  flex: 1;
+  max-width: 220px;
+}
+.bullOption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: linear-gradient(112deg, #302546, #211e2e);
+  border: 1px solid #55466d;
+  border-radius: 15px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.bullOption:has(input:checked) {
+  border-color: #aeef50a8;
+  background: linear-gradient(110deg, #34422a, #1e2424 88%);
+}
+.bullOption svg {
+  color: #b79afc;
+}
+.bullOption:has(input:checked) svg {
+  color: var(--green);
+  filter: drop-shadow(0 0 7px #c0fb4644);
+}
+.bullOption span {
+  flex: 1;
+  min-width: 0;
+}
+.bullOption strong {
+  font-size: 14px;
+}
+.bullOption small {
+  display: block;
+  color: #d5d2e0;
+  font-size: 12px;
+  font-weight: 480;
+  line-height: 1.35;
+  margin-top: 4px;
+}
+.bullOption input {
+  margin: 0;
+  width: 21px;
+  height: 21px;
+  flex: none;
+  padding: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+.fullBullBadge {
+  background: #24351d;
+  color: var(--green);
+  font:
+    750 11px Inter,
+    sans-serif;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  border: 1px solid #b1db574d;
+  border-radius: 7px;
+  padding: 3px 6px;
+}
+.hints .oneOut {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green);
+  gap: 7px;
+  font-weight: 730;
+}
+.hints .oneOut svg {
+  color: inherit;
+}
+.hints .oneOut span {
+  font-size: 11px;
+  font-weight: 500;
+  color: #c1bbc9;
+}
+.hints .oneOut b {
+  color: #182006;
+  background: var(--green);
+  font-weight: 850;
+}
+.finishZones path {
+  fill: var(--green);
+  stroke: #ffffe1;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px #adff21);
+  animation: outLight 0.8s ease-out 2;
+}
+.dartboard:has(.finishZones) .landed {
+  opacity: 0.68;
+}
+.vSight .finishZones path {
+  fill-opacity: 0.38;
+  stroke: var(--green);
+  stroke-width: 1.6;
+  filter: none;
+}
+@keyframes outLight {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.82;
+  }
+}
+@media (max-width: 375px) {
+  .bullOption {
+    padding: 10px;
+    gap: 8px;
+  }
+  .bullOption svg {
+    width: 35px;
+  }
+  .hints .oneOut {
+    gap: 5px;
+  }
+}

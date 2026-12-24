@@ -1,10 +1,20 @@
-# Dartly 1.0
+# Dartly 1.1
 
 Application web de défis quotidiens de fléchettes en français. L’horloge de référence est celle de Paris.
 
 [Jouer sur Netlify](https://dartly-spk9.netlify.app/) · [Versions](CHANGELOG.md) · [Guide de publication](docs/versions.md) · [Aperçu mobile](docs/mobile.png)
 
 ![Écran d’accueil de Dartly avec le défi et les statistiques](docs/desktop.png)
+
+## Bull à 50 points et sorties en une fléchette
+
+Dans **Jouer**, choisis le 301, le 501 ou le 701 et coche **Bull à 50 points** avant de commencer. Cette option d’entraînement pour les tournois MyBeer donne 50 points au cœur comme à l’anneau extérieur. Les deux permettent de sortir sur un double. Sans la case, l’anneau extérieur vaut 25 et seul le cœur à 50 compte comme double.
+
+Le choix s’applique à tous les joueurs et se conserve à la reprise de la partie. Il existe aussi au début du tournoi local en 301. Les statistiques distinguent les variantes. Les défis classés gardent leurs règles habituelles. Au clavier, indique le total réel de la volée, par exemple 150 pour trois Bulls à 50.
+
+**Sortie en 1** apparaît dès qu’une seule fléchette peut suffire. La cible tactile et la grille de Dartly Vision indiquent toutes les possibilités en vert. Avec 12 points restants, la finition libre autorise le simple 12, le double 6 et le triple 4. En double obligatoire, seul le double 6 s’allume. Les repères se mettent à jour après un lancer, une annulation ou une correction.
+
+<img src="docs/bull-option.png" width="270" alt="Case Bull à 50 points activée en 301 double"> <img src="docs/bull-50.png" width="270" alt="Le centre complet s’allume pour finir à 50 en mode Bull à 50 points"> <img src="docs/sortie-12.png" width="270" alt="Les deux parties du simple 12, le double 6 et le triple 4 en surbrillance">
 
 ## Cricket
 

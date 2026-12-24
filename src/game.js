@@ -1,6 +1,6 @@
 import { validDrill } from "./drills.js";
 import { playPractice, practices } from "./practice.js";
-import { visit } from "./darts.js";
+import { visit, finishBeds } from "./darts.js";
 export const modes = {
   501: {
     title: "501 Classique",
@@ -59,6 +59,18 @@ for (const base of ["301", "501", "701", "1001"]) {
       " à 0 " +
       (double ? "en terminant sur un double." : "avec une finition libre."),
   };
+  if (base !== "1001") {
+    for (const classic of [base, base + "-alt"]) {
+      const m = modes[classic];
+      modes[classic + "-full"] = {
+        ...m,
+        base,
+        classic,
+        fullBull: true,
+        title: base + (m.double ? " · Double" : " · Libre") + " · Bull 50",
+      };
+    }
+  }
 }
 export const DAY = 86400000;
 export function today(date = new Date()) {
@@ -81,6 +93,16 @@ export function rules(mode) {
     ];
   return [
     m.desc,
+    ...(m.fullBull
+      ? [
+          "Bull à 50 points sur toute la zone centrale, anneau extérieur compris. Les deux zones comptent comme un double.",
+        ]
+      : []),
+    ...(!m.rounds
+      ? [
+          "Quand une fléchette suffit, les zones qui permettent de terminer s’allument en vert.",
+        ]
+      : []),
     "Touche la cible pour chaque fléchette. Maintiens et glisse pour viser avec la loupe. Tu peux aussi saisir le total au clavier.",
     m.rounds
       ? "Après " +
@@ -97,22 +119,26 @@ export function rules(mode) {
       : "Le premier à zéro gagne. Pour le classement, chaque fléchette de la dernière volée compte.",
   ];
 }
-const single = Array.from({ length: 20 }, (_, i) => i + 1);
-const doubles = [...single.map((n) => 2 * n), 50];
-const hits = [
-  ...new Set([0, ...single, 25, ...doubles, ...single.map((n) => 3 * n)]),
-];
-const totals = [new Set([0])];
-for (let i = 1; i <= 3; i++)
-  totals.push(
-    new Set([...totals[i - 1]].flatMap((n) => hits.map((v) => v + n))),
-  );
-export const possible = (n) => totals[3].has(n);
+function visitTotals(fullBull) {
+  const hits = [
+    ...new Set([0, ...finishBeds({ fullBull }).map((b) => b.value)]),
+  ];
+  const totals = [new Set([0])];
+  for (let i = 1; i <= 3; i++)
+    totals.push(
+      new Set([...totals[i - 1]].flatMap((n) => hits.map((v) => v + n))),
+    );
+  return totals;
+}
+const standardTotals = visitTotals(false);
+const fullTotals = visitTotals(true);
+const totalsFor = (rules) => (rules?.fullBull ? fullTotals : standardTotals);
+export const possible = (n, rules) => totalsFor(rules)[3].has(n);
 export function finishes(mode, n) {
+  const rules = modes[mode],
+    totals = totalsFor(rules);
   return [1, 2, 3].filter((d) =>
-    (modes[mode].double ? doubles : hits).some(
-      (hit) => hit > 0 && totals[d - 1].has(n - hit),
-    ),
+    finishBeds(rules).some((hit) => totals[d - 1].has(n - hit.value)),
   );
 }
 export function play({ mode, names, turns, drill }) {
@@ -151,7 +177,7 @@ export function play({ mode, names, turns, drill }) {
   let active = 0,
     done = false;
   const history = turns.map((t) => {
-    if (done || !t || typeof t !== "object" || !possible(t.value))
+    if (done || !t || typeof t !== "object" || !possible(t.value, m))
       throw Error("Volée impossible");
     const p = players[active];
     const input = t.shots === undefined ? null : visit(p.score, t.shots, m);

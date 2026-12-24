@@ -1,6 +1,7 @@
 // Run explicitly after the Netlify deployment, never as part of local CI.
 // The clean browser context uses a synthetic camera and never completes a game.
 import { checkCricket } from "./cricket.mjs";
+import { checkBull } from "./bull.mjs";
 import { board, corners, dart } from "./board.mjs";
 import { geometry } from "../src/vision/geometry.js";
 import { chromium } from "playwright";
@@ -224,6 +225,14 @@ try {
     await cricket.goto("https://dartly-spk9.netlify.app/");
     await checkCricket(cricket, "live-cricket");
     await cricket.close();
+    const bull = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+    });
+    bull.on("pageerror", (e) => errors.push(e.message));
+    await bull.goto("https://dartly-spk9.netlify.app/");
+    await checkBull(bull, "live-");
+    await bull.close();
     await page.context().setOffline(true);
     await page.reload();
     await page.locator(".streak").waitFor();
