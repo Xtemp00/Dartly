@@ -384,6 +384,8 @@ try {
   await dialog.getByRole("button", { name: /30 décembre/ }).tap();
   await click("Rattraper le défi");
   await dialog.getByText("Commencer").waitFor();
+  await dialog.getByText("301 MyBeer").waitFor();
+  assert.equal(await dialog.getByRole("checkbox").count(), 0);
   await click("Fermer");
   await click("Calendrier");
   await click("Mois suivant");

@@ -1,6 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { modes, finishes, play, possible } from "../src/game.js";
+import {
+  daily,
+  resumeChallenge,
+  modes,
+  finishes,
+  play,
+  possible,
+} from "../src/game.js";
+import { awards, breakdown } from "../src/progress.js";
 import {
   decode,
   wheel,
@@ -15,7 +23,75 @@ const outer = [0, -17],
   inner = [0, 0];
 const variants = ["301", "501", "701"].flatMap((m) => [m, m + "-alt"]);
 
-test("Full Bull covers both rings, including double out, only in the six opt-in variants", () => {
+test("Daily X01 rotation and catch-ups use MyBeer without changing checkout rules or achievements", () => {
+  const epoch = 20807;
+  const first = epoch + 8;
+  const cycle = [
+    "501-full",
+    "sprint",
+    "701-full",
+    "count",
+    "301-full",
+    "501-full",
+    "301-full",
+    "count",
+  ];
+  assert.equal(daily(first - 3, epoch), "501");
+  assert.equal(daily(first - 2, epoch), "301-full");
+  const games = [];
+  for (const [i, expected] of cycle.entries()) {
+    const day = first + i,
+      mode = daily(day, epoch),
+      rule = modes[mode];
+    assert.equal(mode, expected);
+    if (rule.rounds) {
+      assert.equal(decode(outer, rule).value, 25);
+      continue;
+    }
+    assert.equal(!!rule.double, rule.start !== 301);
+    const setup = {
+      301: [180, 71],
+      501: [180, 180, 91],
+      701: [180, 180, 180, 111],
+    }[rule.start];
+    const turns = setup.map((value) => ({ value }));
+    const game = {
+      mode,
+      day,
+      names: ["A"],
+      created: day * 86400000,
+      turns: [...turns, { value: 50, darts: 1, shots: [outer] }],
+    };
+    assert.equal(play(game).result, turns.length * 3 + 1);
+    assert.equal(resumeChallenge(game, epoch), game);
+    games.push(game);
+  }
+  const { values } = breakdown(games);
+  for (const key of ["classic", "flash501", "won301", "endurance"])
+    assert(values[awards.findIndex((a) => a.key === key)] > 0, key);
+});
+
+test("Existing daily throws keep their original value when resuming across the rule change", () => {
+  const old = {
+    day: 20815,
+    mode: "501",
+    names: ["A"],
+    turns: [{ value: 75, shots: [outer, outer, outer] }],
+  };
+  const resumed = resumeChallenge(old, 20807);
+  assert.equal(resumed.day, null);
+  assert.equal(play(resumed).players[0].score, 426);
+  assert.equal(old.day, 20815);
+  assert.deepEqual(resumeChallenge({ ...old, turns: [] }, 20807), {
+    ...old,
+    turns: [],
+    mode: "501-full",
+  });
+  const free = { ...old, day: null };
+  assert.equal(resumeChallenge(free, 20807), free);
+});
+
+test("Full Bull covers both rings, including double out, only in the six Full Bull variants", () => {
   assert.equal(modes["1001-full"], undefined);
   for (const key of variants) {
     const rules = modes[key + "-full"];

@@ -1,5 +1,46 @@
 import assert from "node:assert/strict";
 
+// At least one of the three open challenges is always an X01.
+export async function checkDailyBull(page, prefix = "") {
+  await page.locator(".hero").waitFor();
+  const day = page
+    .locator(".hero h1, .pastCard h3")
+    .filter({ hasText: /MyBeer/ })
+    .first();
+  const title = await day.textContent();
+  if (
+    await page
+      .locator(".hero h1")
+      .filter({ hasText: /MyBeer/ })
+      .count()
+  )
+    await page.getByRole("button", { name: "Relever le défi" }).tap();
+  else await day.tap();
+  const dialog = page.getByRole("dialog");
+  assert.equal(await dialog.locator("h2").textContent(), title);
+  await dialog.getByText("Bull à 50 points", { exact: true }).waitFor();
+  assert.equal(await dialog.getByRole("checkbox").count(), 0);
+  if (process.env.CAPTURE) {
+    await page.waitForTimeout(500);
+    await page.screenshot({
+      path: process.env.CAPTURE + "/" + prefix + "defi-mybeer.png",
+    });
+  }
+  await dialog.getByRole("button", { name: "Commencer" }).tap();
+  await page.locator(".fullBullBadge").waitFor();
+  const bb = await page.locator(".dartboard").boundingBox();
+  await page.touchscreen.tap(
+    bb.x + bb.width / 2,
+    bb.y + (bb.height * (250 - 17)) / 500,
+  );
+  await page.getByRole("button", { name: "Fléchette 1 Bull" }).waitFor();
+  assert.equal(await page.locator(".throwLine strong").innerText(), "50 pts");
+  console.log(
+    title,
+    "daily challenge, fixed rules and 50 on the outer Bull OK",
+  );
+}
+
 // Use a clean guest session. No score is submitted, even for the live smoke test.
 export async function checkBull(page, prefix = "") {
   const button = (name) => page.getByRole("button", { name, exact: true });

@@ -33,7 +33,15 @@ import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "@fontsource/barlow-condensed/latin-900-italic.css";
 import "./style.css";
 import { Fire, Streak, stage } from "./Streak.jsx";
-import { today, modes, play, rules, streak } from "./game.js";
+import {
+  daily,
+  resumeChallenge,
+  today,
+  modes,
+  play,
+  rules,
+  streak,
+} from "./game.js";
 import {
   api,
   Modal,
@@ -232,6 +240,7 @@ function ImportGuest({ state, finish, close }) {
           g.day !== null &&
           g.day >= state.day - 2 &&
           g.day <= state.day &&
+          g.mode === daily(g.day, state.epoch) &&
           !state.games.some((prev) => prev.day === g.day)
             ? g.day
             : null;
@@ -255,9 +264,9 @@ function ImportGuest({ state, finish, close }) {
         appareil.
       </p>
       <p>
-        Tes défis encore ouverts et non validés sur ton compte seront publiés au
-        classement. Les autres seront enregistrés en parties libres à la date du
-        transfert.
+        Tes défis ouverts joués selon les règles actuelles et non validés sur
+        ton compte seront publiés au classement. Les autres seront enregistrés
+        en parties libres à la date du transfert.
       </p>
       {error && <p role="alert">{error}</p>}
       <button disabled={busy} className="primary" onClick={transfer}>
@@ -311,7 +320,8 @@ function App() {
     [state?.games, state?.prizes],
   );
   const draftKey = "active-" + (state?.user?.id || "guest");
-  const draft = JSON.parse(localStorage.getItem(draftKey) || "null");
+  const saved = JSON.parse(localStorage.getItem(draftKey) || "null");
+  const draft = state ? resumeChallenge(saved, state.epoch) : saved;
   async function load() {
     try {
       const data = await api("state");
@@ -549,7 +559,10 @@ function App() {
           <div className="panel resume">
             <button onClick={() => start(draft)}>
               <Play size={16} />
-              Reprendre · {modes[draft.mode].title}
+              {saved.day !== draft.day
+                ? "Reprendre en partie libre"
+                : "Reprendre"}{" "}
+              · {modes[draft.mode].title}
             </button>
             <button
               aria-label="Abandonner"

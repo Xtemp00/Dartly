@@ -47,9 +47,9 @@ export function Calendar({ state, initial, draft, rank, setup, start }) {
   );
   const status = (d) => challengeStatus(d, day, epoch, completed);
   const kind = status(selected);
-  const mode = daily(selected, epoch);
-  const challenge = modes[mode];
   const game = completed.get(selected);
+  const mode = game?.mode ?? daily(selected, epoch);
+  const challenge = modes[mode];
   const resume = draft?.day === selected;
   const open = kind === "today" || kind === "catchup";
   const archived = kind === "done" || kind === "closed";
@@ -161,7 +161,9 @@ export function Calendar({ state, initial, draft, rank, setup, start }) {
             const description =
               mark === "before"
                 ? labels.before
-                : modes[daily(d, epoch)].title + ", " + labels[mark];
+                : modes[completed.get(d)?.mode ?? daily(d, epoch)].title +
+                  ", " +
+                  labels[mark];
             return (
               <button
                 key={d}

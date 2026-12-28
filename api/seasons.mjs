@@ -128,7 +128,7 @@ export async function records(
     `with attempts as (
    select player,result,coalesce(day,weekend) as day,
     row_number() over(partition by player order by result ${order},created_at) as n
-    from dartly.matches where game->>'mode'=$2 and coalesce(day,weekend)>=$3
+    from dartly.matches where game->>'mode' in ($2, $2 || '-full') and coalesce(day,weekend)>=$3
     and (not $4::boolean or player=$1 or player in (${friends}))
  ), best as (
    select id,nickname as name,result,day,(rank() over(order by result ${order}))::int as place,

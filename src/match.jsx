@@ -59,7 +59,7 @@ export function Library({ setup, modal }) {
 }
 export function Setup({ mode: initialMode, day, user, start, suggestion }) {
   const [mode, chooseMode] = useState(
-    modes[initialMode].classic || initialMode,
+    day === null ? modes[initialMode].classic || initialMode : initialMode,
   );
   const [fullBull, setFullBull] = useState(!!modes[initialMode].fullBull);
   const base = modes[mode].base || mode;
@@ -83,7 +83,7 @@ export function Setup({ mode: initialMode, day, user, start, suggestion }) {
   return (
     <>
       <Badge id={m.badge} />
-      <h2>{m.title}</h2>
+      <h2>{m.challengeTitle ?? m.title}</h2>
       <p>
         {m.desc}
         {mode === "weekend" ? " Partie libre sans classement." : ""}
@@ -103,6 +103,7 @@ export function Setup({ mode: initialMode, day, user, start, suggestion }) {
       {canChooseBull && (
         <BullOption checked={fullBull} onChange={setFullBull} />
       )}
+      {m.fullBull && <BullOption checked />}
       {isDrill(mode) && <TrainingOptions value={drill} edit={edit} />}
       <strong>Joueurs sur cet appareil</strong>
       <div className="tabs">

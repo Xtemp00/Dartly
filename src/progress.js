@@ -39,7 +39,8 @@ export function breakdown(games, prizes = []) {
     const s = play(g),
       p = s.players[0],
       m = modes[g.mode];
-    countExtras(g, s);
+    const format = g.day != null && m.classic ? m.classic : g.mode;
+    countExtras(g, s, format);
     if (g.day != null) {
       dates.add(g.day);
       const day = today(new Date(g.created));
@@ -125,13 +126,13 @@ export function breakdown(games, prizes = []) {
     if (!m.rounds && !m.precise && p.score === 0) {
       const last = s.history.at(-1);
       finishes.push(last.points);
-      if (g.mode === "301" && p.darts <= 12) inc("express");
-      if (g.mode === "501") {
+      if (format === "301" && p.darts <= 12) inc("express");
+      if (format === "501") {
         inc("classic");
         if (p.darts <= 15) inc("fast");
         if (!s.history.some((t) => t.player === 0 && t.bust)) inc("clean");
       }
-      if (g.mode === "701") inc("endurance");
+      if (format === "701") inc("endurance");
       if (m.double) {
         inc("outs");
         peak("doubleFinish", last.points);
@@ -142,7 +143,7 @@ export function breakdown(games, prizes = []) {
           if (hit.n === 25) inc("bullOut");
         }
       }
-      if (g.mode === "501" && p.darts === 9) nine = true;
+      if (format === "501" && p.darts === 9) nine = true;
     }
   }
   const maxFinish = Math.max(0, ...finishes);

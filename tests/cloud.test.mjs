@@ -76,7 +76,7 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
   const scores = m.rounds
     ? Array(m.rounds).fill(60)
     : { 501: [180, 180, 141], 301: [180, 121], 701: [180, 180, 180, 161] }[
-        mode
+        m.start
       ];
   const game = {
     owner: A.id,
@@ -88,6 +88,10 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
   };
   await guest("game", game, 401);
   await b("game", game, 409);
+  if (m.fullBull) {
+    await a("game", { ...game, mode: m.classic }, 400);
+    await a("game", { ...game, mode: m.classic + "-alt-full" }, 400);
+  }
   await a("game", { ...game, turns: [{ value: 190 }] }, 400);
   await a("game", game);
   await a("game", game);
@@ -169,8 +173,18 @@ test("Cloud accounts, cookies, score validation, private history and friends", a
     (await clubCall(b, B.id, "profile", { other: A.id })).stats.total,
     1,
   );
-  const duel = (await clubCall(a, A.id, "duel", { mode, other: B.id })).code;
-  await b("game", { ...game, owner: B.id, id: "987654321", day: null, duel });
+  const duelMode = m.classic || mode;
+  const duel = (
+    await clubCall(a, A.id, "duel", { mode: duelMode, other: B.id })
+  ).code;
+  await b("game", {
+    ...game,
+    mode: duelMode,
+    owner: B.id,
+    id: "987654321",
+    day: null,
+    duel,
+  });
   assert.equal(
     (await clubCall(a, A.id, "list")).duels[0].theirs,
     (await guest(route)).rows[0].result,
