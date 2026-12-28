@@ -85,7 +85,7 @@ try {
       const values = modes[mode].rounds
         ? Array(modes[mode].rounds).fill(60)
         : { 501: [180, 180, 141], 301: [180, 121], 701: [180, 180, 180, 161] }[
-            mode
+            modes[mode].start
           ];
       await api("game", {
         owner: user.id,

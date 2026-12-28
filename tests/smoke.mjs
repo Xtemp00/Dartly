@@ -58,17 +58,25 @@ try {
   };
   const p = await open(390);
   await btn(p, "Relever le défi");
+  await p.getByText("Bull à 50 points", { exact: true }).waitFor();
+  assert.equal(await p.locator("dialog input[type=checkbox]").count(), 0);
   await btn(p, "Commencer");
+  await p.locator(".fullBullBadge").waitFor();
   await score(p, 180);
   await btn(p, "Annuler la dernière volée");
   await score(p, 180);
   await p.reload();
   await p.getByText("Reprendre", { exact: false }).click();
+  await p.locator(".fullBullBadge").waitFor();
   await score(p, 180);
   await score(p, 141);
   await btn(p.locator("dialog"), "3");
   await btn(p, "Retour à l’accueil");
   await p.getByText("Défi réussi", { exact: true }).waitFor();
+  assert.equal(
+    await p.evaluate(() => JSON.parse(localStorage.guest)[0].mode),
+    "501-full",
+  );
   console.log("Guest, undo, resume, finish OK");
   const a = await open(1280),
     b = await open(375);

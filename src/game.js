@@ -45,7 +45,7 @@ export const modes = {
   },
   ...practices,
 };
-// Separate mode IDs keep the rules of old games and daily leaderboards fixed.
+// Each saved game keeps the rules it was played with.
 for (const base of ["301", "501", "701", "1001"]) {
   const double = !modes[base].double;
   modes[base + "-alt"] = {
@@ -67,6 +67,7 @@ for (const base of ["301", "501", "701", "1001"]) {
         base,
         classic,
         fullBull: true,
+        challengeTitle: base + " MyBeer",
         title: base + (m.double ? " · Double" : " · Libre") + " · Bull 50",
       };
     }
@@ -79,9 +80,21 @@ export function today(date = new Date()) {
     DAY
   );
 }
+const cycle = ["501", "sprint", "701", "count", "301", "501", "301", "count"];
+// 26 December 2026 was the oldest open challenge when MyBeer went live.
+const firstMyBeerDay = 20813;
 export function daily(day, epoch) {
-  const cycle = ["501", "sprint", "701", "count", "301", "501", "301", "count"];
-  return cycle[(((day - epoch) % cycle.length) + cycle.length) % cycle.length];
+  const mode =
+    cycle[(((day - epoch) % cycle.length) + cycle.length) % cycle.length];
+  return day >= firstMyBeerDay && modes[mode + "-full"] ? mode + "-full" : mode;
+}
+
+// Never rescore throws from an unfinished or unsynced classic challenge.
+export function resumeChallenge(game, epoch) {
+  if (game?.day == null) return game;
+  const mode = daily(game.day, epoch);
+  if (modes[mode]?.classic !== game.mode) return game;
+  return game.turns.length ? { ...game, day: null } : { ...game, mode };
 }
 export function rules(mode) {
   const m = modes[mode];

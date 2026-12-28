@@ -10,7 +10,7 @@ const hour = new Intl.DateTimeFormat("fr-FR", {
 export function counters({ counts, inc, peak }) {
   const days = new Set(),
     races = new Map();
-  return (game, state) => {
+  return (game, state, format) => {
     const p = state.players[0],
       m = modes[game.mode];
     const won = state.winners.includes(p);
@@ -100,12 +100,12 @@ export function counters({ counts, inc, peak }) {
       previous = t;
     }
     if (won && !m.precise && !m.rounds && p.score === 0) {
-      if (game.mode === "301") {
+      if (format === "301") {
         inc("won301");
         if (p.darts <= 9) inc("quick301");
         if (p.darts <= 6) inc("flash301");
       }
-      if (game.mode === "501" && p.darts <= 12) inc("flash501");
+      if (format === "501" && p.darts <= 12) inc("flash501");
       if (game.mode === "1001") inc("long");
     }
   };

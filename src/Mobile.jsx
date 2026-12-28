@@ -2,7 +2,7 @@ import { preference, setPreference } from "./feedback.js";
 import { liveWeekend } from "./weekend.js";
 import React, { useEffect, useState } from "react";
 import { api } from "./ui.jsx";
-import { today } from "./game.js";
+import { resumeChallenge, today } from "./game.js";
 
 let install;
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -36,7 +36,9 @@ export function localState() {
     prizes,
     games: user
       ? [
-          ...readQueue(user.id).reverse(),
+          ...readQueue(user.id)
+            .reverse()
+            .map((g) => resumeChallenge(g, epoch || 20807)),
           ...history.filter(
             (g) => !readQueue(user.id).some((o) => o.id === g.id),
           ),
@@ -82,6 +84,7 @@ export async function sync(data) {
   const owner = data.user.id;
   for (let g of readQueue(owner)) {
     if (!data.games.some((v) => v.id === g.id)) {
+      g = resumeChallenge(g, data.epoch);
       if (
         g.day !== null &&
         (g.day < today() - 2 || data.games.some((v) => v.day === g.day))

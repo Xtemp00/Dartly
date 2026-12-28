@@ -8,9 +8,13 @@ Application web de défis quotidiens de fléchettes en français. L’horloge de
 
 ## Bull à 50 points et sorties en une fléchette
 
+Les **défis quotidiens 301, 501 et 701** se jouent automatiquement en **MyBeer**, y compris les rattrapages. Le cœur et l’anneau extérieur valent chacun 50 points. À 50 restants, toute la zone centrale s’allume pour finir en une fléchette. La finition reste libre au 301 et en double au 501 et au 701.
+
+<img src="docs/defi-mybeer.png" width="270" alt="Défi quotidien 501 MyBeer avec Bull à 50 points pour tous les joueurs">
+
 Dans **Jouer**, choisis le 301, le 501 ou le 701 et coche **Bull à 50 points** avant de commencer. Cette option d’entraînement pour les tournois MyBeer donne 50 points au cœur comme à l’anneau extérieur. Les deux permettent de sortir sur un double. Sans la case, l’anneau extérieur vaut 25 et seul le cœur à 50 compte comme double.
 
-Le choix s’applique à tous les joueurs et se conserve à la reprise de la partie. Il existe aussi au début du tournoi local en 301. Les statistiques distinguent les variantes. Les défis classés gardent leurs règles habituelles. Au clavier, indique le total réel de la volée, par exemple 150 pour trois Bulls à 50.
+Le choix s’applique à tous les joueurs et se conserve à la reprise de la partie. Il existe aussi au début du tournoi local en 301. Les statistiques distinguent les variantes. Au clavier, indique le total réel de la volée, par exemple 150 pour trois Bulls à 50.
 
 **Sortie en 1** apparaît dès qu’une seule fléchette peut suffire. La cible tactile et la grille de Dartly Vision indiquent toutes les possibilités en vert. Avec 12 points restants, la finition libre autorise le simple 12, le double 6 et le triple 4. En double obligatoire, seul le double 6 s’allume. Les repères se mettent à jour après un lancer, une annulation ou une correction.
 

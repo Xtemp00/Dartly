@@ -1,5 +1,11 @@
 # Historique des versions
 
+## [1.1.1] — Défis quotidiens MyBeer
+
+- En 301, 501 et 701, les défis du jour et les rattrapages passent automatiquement en **MyBeer**. Le cœur et l’anneau extérieur valent 50 points et permettent de finir à 50. La finition reste libre au 301 et en double au 501 et au 701.
+- Les succès et les classements prennent en compte les défis MyBeer. En partie libre, la case **Bull à 50 points** reste facultative. Les autres défis gardent leurs règles.
+- Les résultats validés sont conservés. Les anciens défis classiques encore ouverts passent en MyBeer si aucune volée n’est enregistrée. Avec des volées déjà saisies, la reprise ou la synchronisation se fait en partie libre pour préserver les scores. Aucune migration de données.
+
 ## [1.1.0] — Bull à 50 points et sorties en une fléchette
 
 - La case **Bull à 50 points** est disponible en 301, 501 et 701 libres ainsi que dans les tournois locaux en 301. Les deux anneaux permettent de finir à 50, même en double obligatoire. La règle classique reste sélectionnée par défaut.

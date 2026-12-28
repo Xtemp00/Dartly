@@ -68,7 +68,7 @@ test("Ranked modes, ties, friend filtering, definitive trophy and epic chest sta
   assert.equal(tied.archive.length, 0);
   await add(1, jan - 1, "501", 12);
   await add(3, jan - 1, "501", 13);
-  await add(2, jan, "501", 9);
+  await add(2, jan, "501-full", 9);
   const through = await seasonTable(
     sql,
     1,

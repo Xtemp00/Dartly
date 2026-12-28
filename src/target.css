@@ -572,17 +572,21 @@ main:has(.arena) {
 }
 .bullOption {
   display: flex;
+  margin: 18px 0;
   align-items: center;
   gap: 12px;
   padding: 12px;
   background: linear-gradient(112deg, #302546, #211e2e);
   border: 1px solid #55466d;
   border-radius: 15px;
-  cursor: pointer;
   transition:
     background 0.2s,
     border-color 0.2s;
 }
+label.bullOption {
+  cursor: pointer;
+}
+div.bullOption,
 .bullOption:has(input:checked) {
   border-color: #aeef50a8;
   background: linear-gradient(110deg, #34422a, #1e2424 88%);
@@ -590,6 +594,7 @@ main:has(.arena) {
 .bullOption svg {
   color: #b79afc;
 }
+div.bullOption svg,
 .bullOption:has(input:checked) svg {
   color: var(--green);
   filter: drop-shadow(0 0 7px #c0fb4644);

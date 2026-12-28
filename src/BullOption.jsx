@@ -1,8 +1,9 @@
 import React from "react";
 
 export function BullOption({ checked, onChange }) {
+  const Wrapper = onChange ? "label" : "div";
   return (
-    <label className="bullOption">
+    <Wrapper className="bullOption">
       <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true">
         <circle
           cx="24"
@@ -34,14 +35,20 @@ export function BullOption({ checked, onChange }) {
       </svg>
       <span>
         <strong>Bull à 50 points</strong>
-        <small>Tout le centre vaut 50, même en finition double.</small>
+        <small>
+          {onChange
+            ? "Tout le centre vaut 50, même en finition double."
+            : "Tu peux finir sur le cœur ou l’anneau extérieur."}
+        </small>
       </span>
-      <input
-        type="checkbox"
-        aria-label="Bull à 50 points"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-    </label>
+      {onChange && (
+        <input
+          type="checkbox"
+          aria-label="Bull à 50 points"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+      )}
+    </Wrapper>
   );
 }

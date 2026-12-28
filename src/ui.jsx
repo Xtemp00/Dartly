@@ -89,11 +89,11 @@ export const Start = ({ children, onClick, disabled }) => (
 );
 export function Home({ state, go, setup, modal, rank, info }) {
   const { day, epoch, games } = state;
-  const mode = daily(day, epoch),
-    m = modes[mode];
   const completed = (d) => games.find((g) => g.day === d);
   const click = (d) => (completed(d) ? rank(d) : setup(daily(d, epoch), d));
   const done = completed(day);
+  const mode = done?.mode ?? daily(day, epoch),
+    m = modes[mode];
   return (
     <>
       <section className="hero">
@@ -117,11 +117,19 @@ export function Home({ state, go, setup, modal, rank, info }) {
             </span>
             <b>{date(day)}</b>
           </div>
-          <h1>{m.title}</h1>
+          <h1>{m.challengeTitle ?? m.title}</h1>
           <p>
-            {done
-              ? "Défi validé · " + metric(mode, play(done).result) + " !"
-              : m.desc}
+            {done ? (
+              "Défi validé · " + metric(mode, play(done).result) + " !"
+            ) : m.fullBull ? (
+              <>
+                Tout le Bull vaut 50.
+                <br />
+                {m.double ? "Finition en double." : "Finition libre."}
+              </>
+            ) : (
+              m.desc
+            )}
           </p>
           <div className="actions">
             {done ? (
@@ -155,8 +163,8 @@ export function Home({ state, go, setup, modal, rank, info }) {
       </div>
       <div className="grid2 past">
         {[day - 1, day - 2].map((d, i) => {
-          const challenge = modes[daily(d, epoch)],
-            ok = completed(d);
+          const ok = completed(d),
+            challenge = modes[ok?.mode ?? daily(d, epoch)];
           return (
             <button
               key={d}
@@ -168,7 +176,7 @@ export function Home({ state, go, setup, modal, rank, info }) {
                 <small>
                   {i ? "Avant-hier" : "Hier"} <em>·</em> {date(d, true)}
                 </small>
-                <h3>{challenge.title}</h3>
+                <h3>{challenge.challengeTitle ?? challenge.title}</h3>
                 <span className={"row time " + (ok ? "good" : "")}>
                   {ok ? <Check size={15} /> : <Clock3 size={15} />}
                   {ok ? "Défi réussi" : remaining(d)}
